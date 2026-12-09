@@ -120,11 +120,11 @@ Starting values for B (to tune on screen):
 | border | `#dcd8cb` | `#2b302a` | lines |
 | felt | `#355238` | `#26392a` | the table (stays green in both themes) |
 
-**Q2. A second accent colour?** **Yes, a wax-seal red (`#b3413a`) used sparingly: favour tokens
+**Q2. A second accent colour?** **Decided (2026-12-09): as recommended.** **Yes, a wax-seal red (`#b3413a`) used sparingly: favour tokens
 (the hearts, now grey outlines), "eliminated", destructive buttons.** It's the "love letter" colour.
 Alternative: green only.
 
-**Q3. Seat/series colours (blue, orange, green, magenta)?** **Keep them.** They're tested for contrast in
+**Q3. Seat/series colours (blue, orange, green, magenta)?** **Decided: as recommended.** **Keep them.** They're tested for contrast in
 both themes and are the player identity on the table and in every chart. Only small tweaks if one
 clashes with the new greens (the series green is the most likely candidate).
 
@@ -148,7 +148,7 @@ one-off sizes (0.62rem, 0.72rem, 0.75rem, 0.78rem, ...).** Uppercase letter-spac
 
 ### Shape and components
 
-**Q6. Buttons: pills or rounded rectangles?**
+**Q6. Buttons: pills or rounded rectangles?** **Decided: B.**
 - A. Pills everywhere (current).
 - **B. Rounded rectangles (8px) for buttons, pills only for chips/badges/status.** Then you can tell
   "a fact about this run" from "something you can click" at a glance.
@@ -156,8 +156,12 @@ one-off sizes (0.62rem, 0.72rem, 0.75rem, 0.78rem, ...).** Uppercase letter-spac
 **Q7. Radius and depth?** **One radius scale (6 / 10 / 16 px, cards 16), borders over shadows, and a
 shadow only on things that float (playing cards, dialogs, menus, the sticky "Sit down" bar).**
 
-**Q8. Density?** **Slightly denser on Stats and History (data pages), roomy on Home and Setup.** Today
-both are equally roomy, which makes Stats long to scroll.
+**Q8. Density?** **Decided: dense, and a Stats page that works like a dashboard** (the owner's ask).
+Roomy stays for Home and Setup. Today both are equally roomy, which makes Stats long to scroll.
+A dashboard here means: a row of key-number tiles on top (games, win rates with CI, rounds per game,
+run time), the main charts side by side in a grid of panels instead of one long column, smaller type
+for table cells and axis labels, and the details (per-card tables, performance) one click away in tabs
+or collapsible sections rather than below the fold. History becomes a compact table in the same style.
 
 ### Layout and pages
 
@@ -260,8 +264,9 @@ One commit (or a few) per page; delete the page's `.css` file when done.
 - [ ] ComingSoon, Home (Q12)
 - [ ] Setup: `Field`, `BotTiles`, the summary bar
 - [ ] History: `Table` with checkboxes, `AlertDialog` for deleting runs, status `Badge`s
-- [ ] Stats (`Results`, `Performance`, `parts.tsx`): tiles, section headers, chart panels → `Card`;
-      `charts.css` → Tailwind classes on the SVG wrappers. **Chart maths and SVG stay untouched.**
+- [ ] Stats (`Results`, `Performance`, `parts.tsx`) as a dashboard (Q8): key-number tiles, a grid of
+      chart panels (`Card`), details in `Tabs`; `charts.css` → Tailwind classes on the SVG wrappers.
+      **Chart maths and SVG stay untouched.** Mock the layout first and agree on it before moving code.
 - [ ] Play table last (phase 5)
 
 ### Phase 5: Play / Watch table `[ ]`
