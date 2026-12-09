@@ -69,6 +69,14 @@
   --below-1: #f8dad9;  --below-1-ink: #2a2829;
   --below-2: #ef9a99;  --below-2-ink: #2a2829;
   --below-3: #d43c3b;  --below-3-ink: #fff;
+  /* how a round was lost: warm grey, slate, ochre, hues no player has (validated) */
+  --cause-showdown: #8c887a; --cause-showdown-ink: #1f1e19;
+  --cause-opp-1: #c4c4d8;    --cause-opp-1-ink: #262620;
+  --cause-opp-2: #8e8eb4;    --cause-opp-2-ink: #1f1e19;
+  --cause-opp-3: #56567f;    --cause-opp-3-ink: #fff;
+  --cause-own-1: #ecd49a;    --cause-own-1-ink: #262620;
+  --cause-own-2: #cfa043;    --cause-own-2-ink: #1f1e19;
+  --cause-own-3: #8f6a14;    --cause-own-3-ink: #fff;
 
   --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif; /* headings, labels, card letters */
   --font-body: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
@@ -131,6 +139,13 @@
   --below-1: #4a2524;  --below-1-ink: #f6dcdb;
   --below-2: #933534;  --below-2-ink: #fff;
   --below-3: #ec7a79;  --below-3-ink: #1a1010;
+  --cause-showdown: #7a7668; --cause-showdown-ink: #14130f;
+  --cause-opp-1: #36364f;    --cause-opp-1-ink: #e8e4d8;
+  --cause-opp-2: #62628d;    --cause-opp-2-ink: #fff;
+  --cause-opp-3: #a3a3cc;    --cause-opp-3-ink: #14130f;
+  --cause-own-1: #5c4616;    --cause-own-1-ink: #f3e7c8;
+  --cause-own-2: #9c7524;    --cause-own-2-ink: #14130f;
+  --cause-own-3: #dcb65c;    --cause-own-3-ink: #14130f;
 
   /* the paper of the playing cards in dark mode (the .card rule below) */
   --card-surface: #e6e2d5;

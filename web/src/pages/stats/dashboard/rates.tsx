@@ -18,7 +18,7 @@ import { pc, pts, useDim, type Row } from "./shared";
 
 // ---------- shared ----------
 
-type Cell = { rate: Rate; detail: string };
+type Cell = { rate: Rate; detail: string; note?: string }; // note: an extra tooltip line
 
 // Where v sits on a track from a to b, in %.
 const at = (v: number, a: number, b: number) => `${((v - a) / (b - a)) * 100}%`;
@@ -74,13 +74,15 @@ function Whisker({ rate, a, b }: { rate: NonNullable<Rate>; a: number; b: number
   );
 }
 
-function RowLabel({ row }: { row: Pick<Row, "label" | "sub" | "color"> }) {
+// A row's name; long names (bots with versions) wrap rather than being cut.
+// dot: the line's colour, left out for rows that aren't lines (turn order).
+function RowLabel({ row, dot = true }: { row: Pick<Row, "label" | "sub" | "color">; dot?: boolean }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <span className="size-2.5 flex-none rounded-full" style={{ background: row.color }} />
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate text-small font-medium">{row.label}</span>
-        {row.sub && <span className="truncate text-tiny text-muted-foreground">{row.sub}</span>}
+      {dot && <span className="size-2.5 flex-none rounded-full" style={{ background: row.color }} />}
+      <span className="flex min-w-0 flex-col leading-tight [overflow-wrap:anywhere]">
+        <span className="text-small font-medium">{row.label}</span>
+        {row.sub && <span className="text-tiny text-muted-foreground">{row.sub}</span>}
       </span>
     </span>
   );
@@ -105,19 +107,20 @@ export function DeltaTable<R extends Labelled = Row>({
 }) {
   const tip = useTooltip();
   const dim = useDim();
-  // one symmetric domain per metric, wide enough for every interval
-  const domains = metrics.map((m) => {
-    const far = Math.max(
-      0.02,
-      ...rows.map((r) => {
+  // one symmetric domain around the reference, shared by every metric: side by
+  // side, a point of difference has to look the same size in each column
+  const far = Math.max(
+    0.02,
+    ...metrics.flatMap((m) =>
+      rows.map((r) => {
         const x = m.get(r).rate;
         return x ? Math.max(Math.abs(x.hi - reference), Math.abs(x.lo - reference)) : 0;
       }),
-    );
-    const step = niceStep(far, 2);
-    const span = Math.ceil(far / step) * step;
-    return [reference - span, reference + span] as const;
-  });
+    ),
+  );
+  const step = niceStep(far, 2);
+  const span = Math.ceil(far / step) * step;
+  const domains = metrics.map(() => [reference - span, reference + span] as const);
   const cols = `minmax(8rem, 11rem) ${metrics.map(() => "minmax(0, 1fr) 6.5rem").join(" ")}`;
 
   return (
@@ -132,7 +135,7 @@ export function DeltaTable<R extends Labelled = Row>({
       {rows.map((row, i) => (
         <div key={row.label} className="contents">
           <span style={{ opacity: focusable ? dim(i) : 1 }}>
-            <RowLabel row={row} />
+            <RowLabel row={row} dot={focusable} />
           </span>
           {metrics.map((m, k) => {
             const { rate, detail } = m.get(row);
@@ -316,13 +319,14 @@ export function MeterList({ rows, get }: { rows: Row[]; get: (row: Row) => Cell 
   return (
     <div className="chart grid grid-cols-[minmax(8rem,11rem)_minmax(0,1fr)_6.5rem] items-center gap-x-4 gap-y-2.5">
       {rows.map((row, i) => {
-        const { rate, detail } = get(row);
+        const { rate, detail, note } = get(row);
         const show = (e: PointerEvent | FocusEvent) =>
           tip.show(
             e,
             <>
               <div className="tip__title">{row.label}</div>
               <TipRow color={row.color} value={pc(rate?.p)} label={detail} />
+              {note && <div className="tip__note">{note}</div>}
               {rate && (
                 <div className="tip__note">
                   95% interval {pc(rate.lo)} – {pc(rate.hi)}

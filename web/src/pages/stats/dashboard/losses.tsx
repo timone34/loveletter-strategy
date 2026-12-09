@@ -12,8 +12,9 @@ import { pc, useDim, type Row } from "./shared";
 //
 // The causes are grouped by whose card did it, and coloured by group: the
 // showdown (nobody's card: a higher card won at the end) is the neutral grey
-// first; opponents' cards are blues; the player's own cards are reds, so
-// self-inflicted losses stand out. Validated with the dataviz palette checks
+// first; opponents' cards are slates; the player's own cards are ochres, so
+// self-inflicted losses stand out. None of these hues is a player's colour
+// (blue, orange, green, magenta), so a segment is never mistaken for a player. Validated with the dataviz palette checks
 // (adjacent pairs, colour-blind and normal vision) in light and dark; the
 // palest steps are below 3:1 contrast, so every segment big enough carries
 // its figure, the tooltip has the counts, and "All numbers" has the table.
@@ -22,13 +23,13 @@ import { pc, useDim, type Row } from "./shared";
 // rounds" makes each bar as long as the share of rounds that line lost.
 
 const PARTS: { key: Cause; color: string; ink: string; group: string }[] = [
-  { key: "showdown", color: "var(--text-muted)", ink: "var(--surface)", group: "Nobody" },
-  { key: "guard", color: "var(--blue-2)", ink: "var(--blue-2-ink)", group: "Opponents' cards" },
-  { key: "baron", color: "var(--blue-4)", ink: "var(--blue-4-ink)", group: "Opponents' cards" },
-  { key: "prince", color: "var(--blue-6)", ink: "var(--blue-6-ink)", group: "Opponents' cards" },
-  { key: "ownBaron", color: "var(--below-3)", ink: "var(--below-3-ink)", group: "Own cards" },
-  { key: "ownPrince", color: "var(--below-2)", ink: "var(--below-2-ink)", group: "Own cards" },
-  { key: "princess", color: "var(--below-1)", ink: "var(--below-1-ink)", group: "Own cards" },
+  { key: "showdown", color: "var(--cause-showdown)", ink: "var(--cause-showdown-ink)", group: "Nobody" },
+  { key: "guard", color: "var(--cause-opp-1)", ink: "var(--cause-opp-1-ink)", group: "Opponents' cards" },
+  { key: "baron", color: "var(--cause-opp-2)", ink: "var(--cause-opp-2-ink)", group: "Opponents' cards" },
+  { key: "prince", color: "var(--cause-opp-3)", ink: "var(--cause-opp-3-ink)", group: "Opponents' cards" },
+  { key: "ownBaron", color: "var(--cause-own-1)", ink: "var(--cause-own-1-ink)", group: "Own cards" },
+  { key: "ownPrince", color: "var(--cause-own-2)", ink: "var(--cause-own-2-ink)", group: "Own cards" },
+  { key: "princess", color: "var(--cause-own-3)", ink: "var(--cause-own-3-ink)", group: "Own cards" },
 ];
 
 export function LossBars({ rows }: { rows: Row[] }) {
@@ -60,7 +61,7 @@ export function LossBars({ rows }: { rows: Row[] }) {
             <div key={row.label} className="contents">
               <span className="flex min-w-0 items-center gap-2" style={{ opacity: dim(i) }}>
                 <span className="size-2.5 flex-none rounded-full" style={{ background: row.color }} />
-                <span className="truncate text-small font-medium">{row.label}</span>
+                <span className="text-small leading-tight font-medium [overflow-wrap:anywhere]">{row.label}</span>
               </span>
               <span className="flex h-7 gap-0.5" style={{ opacity: dim(i) }}>
                 {whole > 0 &&

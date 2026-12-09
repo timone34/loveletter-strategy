@@ -15,15 +15,19 @@ export type Series = { label: string; color: string; points: Rate[] }; // points
 const HEIGHT = 260;
 const M = { top: 12, right: 150, bottom: 28, left: 44 }; // margins; right holds the end labels
 const LABEL_GAP = 15; // min px between end labels
+const LABEL_CHARS = 17; // longer names are cut so the label fits the right margin (full name on hover)
+const clip = (t: string) => (t.length > LABEL_CHARS ? `${t.slice(0, LABEL_CHARS - 1).trimEnd()}…` : t);
 
 export function ConvergenceChart({
   games,
   series,
   reference,
+  dim,
 }: {
   games: number[];
   series: Series[];
   reference?: number;
+  dim?: (i: number) => number; // opacity of series i (the dashboard's highlight); default all 1
 }) {
   const { ref: sizeRef, width } = useWidth<HTMLDivElement>();
   const tip = useTooltip();
@@ -107,9 +111,12 @@ export function ConvergenceChart({
               {yTicks.map((v) => (
                 <g key={v}>
                   <line className="grid" x1={0} x2={w} y1={y(v)} y2={y(v)} />
-                  <text className="axis" x={-8} y={y(v)} dy="0.32em" textAnchor="end">
-                    {pct(v, 0)}
-                  </text>
+                  {/* the reference gets its own (bold) label; a tick label too close to it is left out */}
+                  {(reference == null || Math.abs(y(v) - y(reference)) > 12) && (
+                    <text className="axis" x={-8} y={y(v)} dy="0.32em" textAnchor="end">
+                      {pct(v, 0)}
+                    </text>
+                  )}
                 </g>
               ))}
               {xTicks.map((g) => (
@@ -120,19 +127,20 @@ export function ConvergenceChart({
               {reference != null && reference > lo && reference < hi && (
                 <>
                   <line className="ref" x1={0} x2={w} y1={y(reference)} y2={y(reference)} />
-                  <text className="axis" x={4} y={y(reference) - 5}>
-                    fair share
+                  <text className="axis" x={-8} y={y(reference)} dy="0.32em" textAnchor="end" fontWeight={600}>
+                    {pct(reference, 0)}
                   </text>
                 </>
               )}
 
               <g clipPath="url(#conv-clip)">
-                {series.map((s) => (
-                  <path key={`b${s.label}`} d={band(s.points)} fill={s.color} opacity={0.1} />
+                {series.map((s, i) => (
+                  <path key={`b${s.label}`} d={band(s.points)} fill={s.color} opacity={0.1 * (dim?.(i) ?? 1)} />
                 ))}
-                {series.map((s) => (
+                {series.map((s, i) => (
                   <path
                     key={`l${s.label}`}
+                    opacity={dim?.(i) ?? 1}
                     d={path(s.points)}
                     fill="none"
                     stroke={s.color}
@@ -146,11 +154,12 @@ export function ConvergenceChart({
               {hover != null && <line className="crosshair" x1={x(games[hover])} x2={x(games[hover])} y1={0} y2={h} />}
 
               {ends.map((e) => (
-                <g key={e.s.label}>
+                <g key={e.s.label} opacity={dim?.(e.i) ?? 1}>
+                  <title>{e.s.label}</title>
                   <circle cx={w} cy={e.y} r={4} fill={e.s.color} className="ring" />
                   <path className="leader" d={`M${w + 7},${e.y}L${w + 16},${e.labelY}`} />
                   <text className="end-label" x={w + 20} y={e.labelY} dy="0.32em">
-                    <tspan className="end-label__value">{pct(e.last!.p)}</tspan> {e.s.label}
+                    <tspan className="end-label__value">{pct(e.last!.p)}</tspan> {clip(e.s.label)}
                   </text>
                 </g>
               ))}

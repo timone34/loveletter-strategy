@@ -285,9 +285,12 @@ One commit (or a few) per page; delete the page's `.css` file when done.
         the standings as a legend that highlights a line in every chart, and the run's actions. Every stat
         got a form chosen for its question: verdict hero, win rate as difference from 25%, loss causes as
         stacked bars, Guard accuracy as a dumbbell against card counting, Priest follow-up as meters,
-        start card and Baron-by-card as lines over the card values, card choices as one row per pair,
-        think time on a log strip. Waiting for the owner's verdict. Still old inside: the convergence chart,
-        histograms, time lines and heat tables (they don't follow the highlight yet).
+        Barons as one panel (outcomes, and the card kept beside it with its win rate), the card dealt as
+        bars per card, card choices as one row per pair, think time on a log strip. Loss causes have their
+        own colours (`--cause-*`: warm grey, slate, ochre) so no segment looks like a player. Owner liked the
+        layout; first critical pass done. Still old inside: histograms, time lines and heat tables (they
+        don't follow the highlight yet). Known: `--pos`/`--above-3` equal player 1's blue, so the classic
+        page's blue/red charts clash with the players; fix with the stats palette in this phase.
 - [ ] Play table last (phase 5)
 
 ### Phase 5: Play / Watch table `[ ]`

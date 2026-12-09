@@ -1,8 +1,8 @@
+import { CircleCheck, CircleDashed } from "lucide-react";
 import { GAME_CARDS } from "@/components/cardData";
 import { useLineupSpeeds } from "@/sims/api";
 import { count, duration, ORDINALS, secs } from "@/sims/format";
 import type { RunRecord, Stats } from "@/sims/types";
-import { BaronBars } from "../charts/BaronBars";
 import { ConvergenceChart } from "../charts/ConvergenceChart";
 import { Histogram } from "../charts/Histogram";
 import { PerfTable } from "../charts/PerfTable";
@@ -13,12 +13,13 @@ import { TimeLines } from "../charts/TimeLines";
 import { ByStep } from "../Performance";
 import { timePhases } from "../phases";
 import { NumbersTable } from "../Results";
-import { CardLines } from "./cardlines";
+import { BaronPanel } from "./baron";
+import { CardBars } from "./cardbars";
 import { PairChoices } from "./choices";
 import { LossBars } from "./losses";
 import { Caps, Panel, Tile } from "./parts";
 import { DeltaTable, Dumbbell, MeterList } from "./rates";
-import { ofN, pc, pts, type Row } from "./shared";
+import { CARD_NAMES, ofN, pc, pts, useDim, type Row } from "./shared";
 import { TimeStrip } from "./timestrip";
 
 // The dashboard's views, one per tab in the sidebar. Every view gets the same
@@ -33,6 +34,7 @@ const FAIR = 0.25;
 // ---------------------------------------------------------------- Overview
 
 export function OverviewView({ run, stats, rows, group }: ViewProps) {
+  const dim = useDim();
   const ranked = [...rows].sort((x, y) => (y.line.gameWinRate?.p ?? -1) - (x.line.gameWinRate?.p ?? -1));
   const [first, second] = ranked;
   const margin = Math.max(
@@ -91,6 +93,7 @@ export function OverviewView({ run, stats, rows, group }: ViewProps) {
         {stats.convergence && stats.convergence.length > 1 ? (
           <ConvergenceChart
             reference={FAIR}
+            dim={dim}
             games={stats.convergence.map((pt) => pt.games)}
             series={rows.map((r, i) => ({
               label: r.label,
@@ -165,10 +168,11 @@ function Verdict({ first, second, group, className }: { first?: Row; second?: Ro
 function Claim({ ok, title, text }: { ok: boolean; title: string; text: string }) {
   return (
     <div className="flex gap-3 rounded-lg bg-muted/60 p-3">
-      <span
-        className={`mt-1 size-2 flex-none rounded-full ${ok ? "bg-link" : "bg-muted-foreground"}`}
-        aria-hidden="true"
-      />
+      {ok ? (
+        <CircleCheck className="mt-0.5 size-4 flex-none text-link" aria-label="yes" />
+      ) : (
+        <CircleDashed className="mt-0.5 size-4 flex-none text-muted-foreground" aria-label="not clear" />
+      )}
       <div className="flex flex-col gap-0.5">
         <span className="text-small font-semibold">{title}</span>
         <span className="text-label text-muted-foreground">{text}</span>
@@ -208,40 +212,18 @@ export function CardsView({ rows }: ViewProps) {
           rows={rows}
           get={(r) => ({
             rate: r.line.priest.takenRate,
-            detail: `${ofN(r.line.priest.taken, r.line.priest.chances, "chances")}`,
+            detail: ofN(r.line.priest.taken, r.line.priest.chances, "chances"),
+            note: `from ${count(r.line.priest.looks)} Priest looks`,
           })}
         />
-        <p className="text-label text-muted-foreground">
-          Looks: {rows.map((r) => `${r.label} ${count(r.line.priest.looks)}`).join(" · ")}
-        </p>
       </Panel>
 
       <Panel
-        className="xl:col-span-5"
-        title="Baron outcomes"
-        note="What happened when each player played a Baron. Right: Barons played."
+        className="xl:col-span-12"
+        title="Barons"
+        note="What the bot decides and what comes of it. Left: how its Barons went. Right: which card it kept beside the Baron when it played one, and under that how often a comparison with that card was won. The card kept mostly decides a comparison (a Guard never wins it, a Princess always does), so a good Baron player keeps high cards."
       >
-        <BaronBars rows={rows} />
-      </Panel>
-
-      <Panel
-        className="xl:col-span-7"
-        title="Baron wins by the card kept"
-        note="The share of Baron comparisons won, by the card kept beside the Baron (protected targets left out: nothing was compared). Cards kept fewer than 20 times aren't drawn."
-      >
-        <CardLines
-          series={rows.map((r) => ({
-            label: r.label,
-            color: r.color,
-            points: Object.fromEntries(
-              GAME_CARDS.map((c) => {
-                const o = r.line.baronByCard[c.name];
-                const n = o ? o.won + o.tied + o.lost : 0;
-                return [c.name, n ? { p: o!.won / n, n, detail: ofN(o!.won, n, "won") } : null];
-              }),
-            ),
-          }))}
-        />
+        <BaronPanel rows={rows} />
       </Panel>
 
       <Panel
@@ -300,16 +282,22 @@ export function LuckView({ run, stats, rows }: ViewProps) {
         title="Round win rate by the card dealt"
         note="How much the deal decides: the round win rate of a player dealt each card. Cards dealt fewer than 20 times aren't drawn."
       >
-        <CardLines
+        <CardBars
           reference={FAIR}
           referenceLabel="fair 25%"
+          what="rounds won when dealt it"
           series={rows.map((r) => ({
             label: r.label,
             color: r.color,
-            points: Object.fromEntries(
-              GAME_CARDS.map((c) => {
-                const s = r.line.startCard[c.name];
-                return [c.name, s?.rate ? { p: s.rate.p, n: s.rounds, detail: ofN(s.wins, s.rounds, "won") } : null];
+            values: Object.fromEntries(
+              CARD_NAMES.map((card) => {
+                const st = r.line.startCard[card];
+                return [
+                  card,
+                  st?.rate && st.rounds >= 20
+                    ? { p: st.rate.p, detail: `${r.label}: ${ofN(st.wins, st.rounds, "won")}` }
+                    : null,
+                ];
               }),
             ),
           }))}
@@ -324,7 +312,7 @@ export function LuckView({ run, stats, rows }: ViewProps) {
         <DeltaTable
           rows={order.map((t) => ({
             label: ORDINALS[t.position] ?? `Moves ${t.position + 1}th`,
-            color: "var(--primary)",
+            color: "var(--text-muted)",
             t,
           }))}
           focusable={false}
@@ -352,7 +340,7 @@ export function LuckView({ run, stats, rows }: ViewProps) {
         note="Win rate by seat, whoever sat there. Seat 1 deals the first round of each game, so seat 2 moves first in it; later rounds start with the last winner."
       >
         <DeltaTable
-          rows={stats.seats.map((line, i) => ({ label: `Seat ${i + 1}`, color: "var(--primary)", line }))}
+          rows={stats.seats.map((line, i) => ({ label: `Seat ${i + 1}`, color: "var(--text-muted)", line }))}
           focusable={false}
           reference={FAIR}
           metrics={[

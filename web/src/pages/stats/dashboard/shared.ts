@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import { GAME_CARDS } from "@/components/cardData";
 import { count } from "@/sims/format";
 import type { Line } from "@/sims/types";
 
@@ -33,9 +34,11 @@ export function wilson(k: number, n: number) {
 }
 
 // "+4.2 pts" / "−1.0 pts" for a difference of two rates (0-1)
+// (a difference that rounds to zero is "±0.0 pts", never "−0.0 pts")
 export function pts(d: number, digits = 1): string {
   const v = Math.abs(d * 100).toFixed(digits);
-  return `${d >= 0 ? "+" : "−"}${v} pts`;
+  if (Number(v) === 0) return `±${v} pts`;
+  return `${d > 0 ? "+" : "−"}${v} pts`;
 }
 
 // "29.2%" from 0.292
@@ -43,3 +46,6 @@ export const pc = (x: number | null | undefined, digits = 1) => (x == null ? "�
 
 // "1,234 of 5,000 games"
 export const ofN = (k: number, n: number, what: string) => `${count(k)} of ${count(n)} ${what}`;
+
+// The eight cards, in value order
+export const CARD_NAMES = GAME_CARDS.map((c) => c.name);

@@ -68,8 +68,10 @@ export function TimeStrip({ rows, get }: { rows: Row[]; get: (row: Row) => Timin
               <span className="flex min-w-0 items-center gap-2" style={{ opacity: dim(i) }}>
                 <span className="size-2.5 flex-none rounded-full" style={{ background: row.color }} />
                 <span className="flex min-w-0 flex-col leading-tight">
-                  <span className="truncate text-small font-medium">{row.label}</span>
-                  {row.sub && <span className="truncate text-tiny text-muted-foreground">{row.sub}</span>}
+                  <span className="text-small font-medium [overflow-wrap:anywhere]">{row.label}</span>
+                  {row.sub && (
+                    <span className="text-tiny [overflow-wrap:anywhere] text-muted-foreground">{row.sub}</span>
+                  )}
                 </span>
               </span>
               <span
