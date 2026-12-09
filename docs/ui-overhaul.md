@@ -219,11 +219,19 @@ phase 4 anyway.
 - [x] Fonts: Geist and Geist Mono, self-hosted from npm (`@fontsource-variable/*`, no more Google
       Fonts). `--font-display`/`--font-body` are Geist, `--font-code` is Geist Mono (Tailwind's
       `font-mono`); digits are tabular site-wide.
-- [ ] Palette, light + dark (open: earthy, see 0.3). Easiest to settle on the `/styleguide` page below,
-      with a few candidate palettes side by side in the real components.
+- [ ] Palette, light + dark (open: earthy, see 0.3). Four candidates are ready to judge on
+      `/styleguide`: Moss, Sage, Clay and Ink, next to Current (`src/palettes.css`). A pick there applies
+      to the whole site, so every page can be tried in it. Once chosen, its values move into `index.css`
+      and the switcher goes (steps in the header of `palettes.css`).
 - [ ] Type scale, radii, shadows, motion tokens. All in `index.css`, nowhere else.
-- [ ] A hidden `/styleguide` page showing every token and component in both themes: the place to tune
-      colours by eye, and a reference when building pages by hand.
+- [x] A hidden `/styleguide` page showing every token and component in both themes: the place to tune
+      colours by eye, and a reference when building pages by hand. It has a palette and light/dark
+      switcher, a Details view (colours with their values, type, controls, panels, cards and felt) and a
+      Compare all view (every palette in miniature). Added early for it: shadcn `Button`, `Badge`,
+      `Card`, `Input`, `Label`, `Switch`, `Tabs`, `Toggle`/`ToggleGroup`, `Kbd`, `Separator`, still in
+      shadcn's own shapes (phase 3 restyles them). Also new: felt tokens (`--felt-*`) for the Play table,
+      `--card-*` tokens for the cards' paper in dark mode, `text-link`, and `--muted-mix`. The global
+      base rules moved into `@layer base`, so Tailwind classes can override them.
 
 ### Phase 3: Shared components `[ ]`
 Add shadcn components and restyle them to the new look; replace the old ones:

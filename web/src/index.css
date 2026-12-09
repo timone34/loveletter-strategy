@@ -12,7 +12,8 @@
 /* Tailwind's dark: prefix follows our data-theme attribute (theme.ts), not a .dark class */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-:root {
+:root,
+[data-palette="current"] { /* [data-palette]: the "Current" preview on /styleguide (palette.ts) */
   /* Core palette */
   --text: #2a2829;
   --text-muted: #6a6663;
@@ -26,6 +27,11 @@
   --primary-fill: var(--primary); /* olive used as a background (buttons, your seat); --primary is for text and lines */
   --on-primary: #fafaf6; /* text on --primary-fill and on the felt (the felt stays green in both themes) */
   --shadow: 42 40 41; /* RGB channels, used as rgb(var(--shadow) / 45%) */
+
+  /* The Play table's felt (Play.css). Not swapped by the dark theme: the felt stays green in both. */
+  --felt-1: #6f754a;    /* centre */
+  --felt-2: #555b3b;    /* edge */
+  --felt-glow: 148 154 102; /* RGB channels of the light pool in the middle */
 
   /* Status chips and error boxes */
   --warn-bg: #f6ecd2;
@@ -73,7 +79,8 @@
 /* Dark mode: <html data-theme="dark">, set by src/theme.ts (and before the
    first paint by the little script in index.html). Only the tokens change;
    every component reads them, so nothing else needs a dark variant. */
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-theme="dark"] [data-palette="current"] {
   --text: #e9e8e1;
   --text-muted: #a29e96;
   --background: #1a1b16;
@@ -120,18 +127,26 @@
   --below-2: #933534;  --below-2-ink: #fff;
   --below-3: #ec7a79;  --below-3-ink: #1a1010;
 
+  /* the paper of the playing cards in dark mode (the .card rule below) */
+  --card-surface: #e6e5dc;
+  --card-text: #2a2829;
+  --card-text-muted: #6a6663;
+  --card-secondary: #c9c1ad;
+  --card-accent: #939575;
+  --card-accent-soft: #c9cbb2;
+
   color-scheme: dark;
 }
 
 /* Cards are paper in both themes: inside a card the light palette comes
    back, with the face dimmed a little so it doesn't glare on the dark page. */
-:root[data-theme="dark"] .card {
-  --surface: #e6e5dc;
-  --text: #2a2829;
-  --text-muted: #6a6663;
-  --secondary: #c9c1ad;
-  --accent: #939575;
-  --accent-soft: #c9cbb2;
+[data-theme="dark"] .card {
+  --surface: var(--card-surface);
+  --text: var(--card-text);
+  --text-muted: var(--card-text-muted);
+  --secondary: var(--card-secondary);
+  --accent: var(--card-accent);
+  --accent-soft: var(--card-accent-soft);
 }
 
 /* ----- Tailwind / shadcn names for our tokens ---------------------------
@@ -152,9 +167,10 @@
   --color-popover-foreground: var(--text);
   --color-primary: var(--primary-fill);
   --color-primary-foreground: var(--on-primary);
+  --color-link: var(--primary); /* green as text: lighter than the fill in dark mode (text-link) */
   --color-secondary: var(--accent-soft);
   --color-secondary-foreground: var(--text);
-  --color-muted: var(--background);
+  --color-muted: color-mix(in oklab, var(--secondary) var(--muted-mix), var(--background)); /* hover/selected fill: part way from page to border colour */
   --color-muted-foreground: var(--text-muted);
   --color-accent: var(--accent-soft);
   --color-accent-foreground: var(--text);
@@ -191,6 +207,11 @@
 
 :root {
   --radius: 0.625rem; /* 10px: the base corner radius for shadcn components */
+  --muted-mix: 45%; /* how far bg-muted goes from the page towards --secondary */
+}
+
+:root[data-theme="dark"] {
+  --muted-mix: 90%; /* on dark backgrounds the step has to be bigger to show */
 }
 
 /* shadcn's base rules: lines and focus outlines default to the theme colours.
@@ -220,42 +241,48 @@
   }
 }
 
-/* ----- Base rules ----- */
+/* ----- Base rules -----
+   In Tailwind's base layer, after its reset: they still beat the reset, but
+   any Tailwind class (text-sm, text-primary-foreground, outline-none ...) beats
+   them, so shadcn components look as designed. Plain rules in the pages'
+   own .css files are unlayered and still win over these, as before. */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font: 400 1.0625rem/1.55 var(--font-body);
-  font-variant-numeric: tabular-nums; /* equal-width digits, so numbers line up in tables and counters */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font: 400 1.0625rem/1.55 var(--font-body);
+    font-variant-numeric: tabular-nums; /* equal-width digits, so numbers line up in tables and counters */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
 
-#root {
-  min-height: 100svh;
-}
+  #root {
+    min-height: 100svh;
+  }
 
-h1,
-h2,
-p {
-  margin: 0;
-}
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
 
-button {
-  font: inherit;
-  color: inherit;
-}
+  button {
+    font: inherit;
+    color: inherit;
+  }
 
-:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 4px;
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 4px;
+  }
 }

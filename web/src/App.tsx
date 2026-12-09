@@ -4,6 +4,7 @@ import Play from "./pages/play/Play";
 import Setup from "./pages/setup/Setup";
 import History from "./pages/stats/History";
 import Results from "./pages/stats/Results";
+import Styleguide from "./pages/styleguide/Styleguide";
 
 function App() {
   return (
@@ -17,6 +18,8 @@ function App() {
         <Route path="/play/table" element={<Play />} />
         <Route path="/stats" element={<History />} />
         <Route path="/stats/:id" element={<Results />} />
+        {/* the UI overhaul's workbench: tokens, components, candidate palettes (not in the menu) */}
+        <Route path="/styleguide" element={<Styleguide />} />
       </Routes>
     </BrowserRouter>
   );

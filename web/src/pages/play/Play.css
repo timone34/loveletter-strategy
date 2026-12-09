@@ -92,8 +92,8 @@
 
   border-radius: 28px;
   background:
-    radial-gradient(ellipse at 50% 42%, rgb(148 154 102 / 36%), transparent 58%),
-    radial-gradient(ellipse at 50% 45%, #6f754a 0%, #555b3b 78%);
+    radial-gradient(ellipse at 50% 42%, rgb(var(--felt-glow) / 36%), transparent 58%),
+    radial-gradient(ellipse at 50% 45%, var(--felt-1) 0%, var(--felt-2) 78%);
   box-shadow:
     inset 0 0 0 2px rgb(0 0 0 / 18%),       /* dark rim */
     inset 0 0 60px rgb(0 0 0 / 30%),        /* vignette */

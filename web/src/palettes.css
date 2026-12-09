@@ -1,0 +1,193 @@
+/* Candidate colour palettes (UI overhaul, phase 2). TEMPORARY.
+   Each palette swaps the core tokens of index.css, in light and in dark.
+   Switch between them on /styleguide (src/palette.ts); the choice applies to
+   the whole site, so every page can be judged in it.
+
+   When one is picked: copy its values into index.css (light into ":root",
+   dark into ':root[data-theme="dark"]'), then delete this file, palette.ts,
+   the switcher and the index.html line that applies it.
+
+   Imported in main.tsx after index.css on purpose: the selectors here are
+   exactly as specific as index.css's, so being later is what lets them win.
+   Selectors work on <html> (the whole site) and on any element (the
+   "Compare all" previews): [data-palette=x] for light, and the theme either
+   on the same element or on an ancestor for dark.
+
+   Token meanings (see index.css): --text / --text-muted ink; --background
+   page; --surface panels and card faces; --primary green for text and lines;
+   --primary-fill green as a background (buttons); --on-primary text on it;
+   --secondary lines/borders; --accent mid-tone (card art, numbers);
+   --accent-soft pale fill (selected, chips); --felt-* the Play table;
+   --card-* the playing cards' paper in dark mode. */
+
+/* ===================== Moss: beige paper, muted moss ===================== */
+
+[data-palette="moss"] {
+  --text: #262620;
+  --text-muted: #6c6a5d;
+  --background: #f1eee5;
+  --surface: #faf8f2;
+  --primary: #4f5e3e;
+  --primary-fill: #4f5e3e;
+  --on-primary: #faf8f2;
+  --secondary: #d9d3c3;
+  --accent: #97a07e;
+  --accent-soft: #dde1cc;
+  --shadow: 38 38 32;
+  --felt-1: #5e6e4a;
+  --felt-2: #46543a;
+  --felt-glow: 140 156 108;
+}
+
+[data-theme="dark"][data-palette="moss"],
+[data-theme="dark"] [data-palette="moss"] {
+  --text: #e8e4d8;
+  --text-muted: #a29d8e;
+  --background: #171712;
+  --surface: #201f19;
+  --primary: #a9b88e;
+  --primary-fill: #56663f;
+  --on-primary: #f4f1e8;
+  --secondary: #36352c;
+  --accent: #7d8763;
+  --accent-soft: #2d3224;
+  --shadow: 0 0 0;
+  --felt-1: #51603f;
+  --felt-2: #3b4630;
+  --felt-glow: 120 138 92;
+  --card-surface: #e6e2d5;
+  --card-text: #262620;
+  --card-text-muted: #6c6a5d;
+  --card-secondary: #cfc8b6;
+  --card-accent: #97a07e;
+  --card-accent-soft: #dde1cc;
+}
+
+/* ===================== Sage: bone white, soft grey-green ===================== */
+
+[data-palette="sage"] {
+  --text: #1f221f;
+  --text-muted: #676c65;
+  --background: #f3f2ed;
+  --surface: #fbfbf8;
+  --primary: #52684b;
+  --primary-fill: #52684b;
+  --on-primary: #fbfbf8;
+  --secondary: #dddcd3;
+  --accent: #a3b39a;
+  --accent-soft: #e0e8da;
+  --shadow: 31 34 31;
+  --felt-1: #5d7356;
+  --felt-2: #465942;
+  --felt-glow: 150 170 140;
+}
+
+[data-theme="dark"][data-palette="sage"],
+[data-theme="dark"] [data-palette="sage"] {
+  --text: #e3e6df;
+  --text-muted: #959b91;
+  --background: #121411;
+  --surface: #1a1d19;
+  --primary: #9db592;
+  --primary-fill: #4d6347;
+  --on-primary: #f3f5f0;
+  --secondary: #2c312a;
+  --accent: #6c8264;
+  --accent-soft: #252e22;
+  --shadow: 0 0 0;
+  --felt-1: #50654a;
+  --felt-2: #3a4b36;
+  --felt-glow: 130 152 120;
+  --card-surface: #e4e6df;
+  --card-text: #1f221f;
+  --card-text-muted: #676c65;
+  --card-secondary: #cdd0c5;
+  --card-accent: #a3b39a;
+  --card-accent-soft: #e0e8da;
+}
+
+/* ===================== Clay: warm sand, olive ===================== */
+
+[data-palette="clay"] {
+  --text: #2b261f;
+  --text-muted: #74695a;
+  --background: #eee8dc;
+  --surface: #f8f4eb;
+  --primary: #5b6136;
+  --primary-fill: #5b6136;
+  --on-primary: #f8f4eb;
+  --secondary: #d7ccb7;
+  --accent: #a69e76;
+  --accent-soft: #e1dbc3;
+  --shadow: 43 38 31;
+  --felt-1: #6b6e45;
+  --felt-2: #52553a;
+  --felt-glow: 160 158 110;
+}
+
+[data-theme="dark"][data-palette="clay"],
+[data-theme="dark"] [data-palette="clay"] {
+  --text: #ece3d4;
+  --text-muted: #a99c89;
+  --background: #1a1612;
+  --surface: #241f1a;
+  --primary: #b8b682;
+  --primary-fill: #5e6338;
+  --on-primary: #f6f0e4;
+  --secondary: #3b342b;
+  --accent: #8b8560;
+  --accent-soft: #36321f;
+  --shadow: 0 0 0;
+  --felt-1: #5e6140;
+  --felt-2: #454830;
+  --felt-glow: 140 140 96;
+  --card-surface: #e8e1d2;
+  --card-text: #2b261f;
+  --card-text-muted: #74695a;
+  --card-secondary: #d0c4ad;
+  --card-accent: #a69e76;
+  --card-accent-soft: #e1dbc3;
+}
+
+/* ===================== Ink: near-white, near-black, forest green ===================== */
+
+[data-palette="ink"] {
+  --text: #121412;
+  --text-muted: #5e635c;
+  --background: #f6f5f1;
+  --surface: #ffffff;
+  --primary: #2f4a34;
+  --primary-fill: #2f4a34;
+  --on-primary: #ffffff;
+  --secondary: #e3e2dc;
+  --accent: #7f977b;
+  --accent-soft: #dce6d7;
+  --shadow: 18 20 18;
+  --felt-1: #3f5a41;
+  --felt-2: #2c412f;
+  --felt-glow: 110 140 108;
+}
+
+[data-theme="dark"][data-palette="ink"],
+[data-theme="dark"] [data-palette="ink"] {
+  --text: #eceee9;
+  --text-muted: #979d94;
+  --background: #0e0f0d;
+  --surface: #171916;
+  --primary: #8fb28b;
+  --primary-fill: #3a5a3e;
+  --on-primary: #f2f5f0;
+  --secondary: #292d27;
+  --accent: #5e7c5b;
+  --accent-soft: #1e2a1f;
+  --shadow: 0 0 0;
+  --felt-1: #36503a;
+  --felt-2: #25382a;
+  --felt-glow: 96 128 96;
+  --card-surface: #e9ebe6;
+  --card-text: #121412;
+  --card-text-muted: #5e635c;
+  --card-secondary: #d3d6ce;
+  --card-accent: #7f977b;
+  --card-accent-soft: #dce6d7;
+}
