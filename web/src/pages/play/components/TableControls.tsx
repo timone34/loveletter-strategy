@@ -1,6 +1,17 @@
 import type { ReactNode } from "react";
 import {
-  BookOpen, Eye, EyeOff, Maximize2, Minimize2, Pause, Play, Rabbit, RotateCcw, Settings2, Snail, Turtle,
+  BookOpen,
+  Eye,
+  EyeOff,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
+  Rabbit,
+  RotateCcw,
+  Settings2,
+  Snail,
+  Turtle,
 } from "lucide-react";
 import type { Speed } from "../config";
 import type { GameStatus } from "../useGame";
@@ -34,7 +45,12 @@ export function TableControls(props: Props) {
 
   return (
     <div className="controls" role="toolbar" aria-label="Table controls">
-      <button type="button" className="btn btn--primary btn--icon-text" onClick={props.onNewGame} disabled={!status.connected}>
+      <button
+        type="button"
+        className="btn btn--primary btn--icon-text"
+        onClick={props.onNewGame}
+        disabled={!status.connected}
+      >
         <RotateCcw aria-hidden="true" /> New game
       </button>
 
@@ -60,7 +76,12 @@ export function TableControls(props: Props) {
         {status.paused ? <Play /> : <Pause />}
       </IconButton>
 
-      <IconButton label="Reveal hands (R)" pressed={status.reveal} onClick={props.onReveal} disabled={!status.connected}>
+      <IconButton
+        label="Reveal hands (R)"
+        pressed={status.reveal}
+        onClick={props.onReveal}
+        disabled={!status.connected}
+      >
         {status.reveal ? <Eye /> : <EyeOff />}
       </IconButton>
 

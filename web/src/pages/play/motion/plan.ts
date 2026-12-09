@@ -118,7 +118,15 @@ export function planMotion(entry: FeedEntry): MotionPlan | null {
         const was = B(seat).hand[0] ?? null;
         const now = A(seat).hand[0] ?? null;
         if (was === null && now !== null) {
-          flights.push({ kind: "move", from: hand(seat, 0), to: hand(seat, 0), fromCard: null, toCard: now, delay: 0.3 * seat, duration: 1 });
+          flights.push({
+            kind: "move",
+            from: hand(seat, 0),
+            to: hand(seat, 0),
+            fromCard: null,
+            toCard: now,
+            delay: 0.3 * seat,
+            duration: 1,
+          });
         }
       }
       break;
@@ -173,7 +181,12 @@ function planTurn(entry: FeedEntry, flights: Flight[], badges: Badge[]) {
         if (t === null) break; // nobody to target
         const guess = cardName(event.guess);
         const correct = event.outcome === "CORRECT";
-        badges.push({ seat: t, text: correct ? `${guess}? Yes!` : `${guess}? No`, tone: correct ? "bad" : "neutral", delay: 1 });
+        badges.push({
+          seat: t,
+          text: correct ? `${guess}? Yes!` : `${guess}? No`,
+          tone: correct ? "bad" : "neutral",
+          delay: 1,
+        });
         break;
       }
 
@@ -197,8 +210,18 @@ function planTurn(entry: FeedEntry, flights: Flight[], badges: Badge[]) {
         if (t === null) break;
         const tie = event.outcome === "DRAW";
         const won = event.outcome === "WIN";
-        badges.push({ seat: s, text: tie ? "Tie" : won ? "Higher" : "Lower", tone: tie ? "neutral" : won ? "good" : "bad", delay: 1 });
-        badges.push({ seat: t, text: tie ? "Tie" : won ? "Lower" : "Higher", tone: tie ? "neutral" : won ? "bad" : "good", delay: 1 });
+        badges.push({
+          seat: s,
+          text: tie ? "Tie" : won ? "Higher" : "Lower",
+          tone: tie ? "neutral" : won ? "good" : "bad",
+          delay: 1,
+        });
+        badges.push({
+          seat: t,
+          text: tie ? "Tie" : won ? "Lower" : "Higher",
+          tone: tie ? "neutral" : won ? "bad" : "good",
+          delay: 1,
+        });
         break;
       }
 
@@ -213,7 +236,7 @@ function planTurn(entry: FeedEntry, flights: Flight[], badges: Badge[]) {
         const targetAfter = after.players[t];
         // the target's card goes to their discards (for yourself: the kept card)
         const from = t === s ? hand(s, ri) : hand(t, 0);
-        const fromCard = t === s ? actorBefore.hand[ri] ?? null : targetBefore.hand[0] ?? null;
+        const fromCard = t === s ? (actorBefore.hand[ri] ?? null) : (targetBefore.hand[0] ?? null);
         const at = targetBefore.discards.length + (t === s ? 1 : 0);
         if (t !== s) slideKept();
         flights.push(move(from, discard(t, at), fromCard, event.discarded, 1));
@@ -222,7 +245,9 @@ function planTurn(entry: FeedEntry, flights: Flight[], badges: Badge[]) {
         // from the deck, or the burned card once the deck is empty
         if (targetAfter.hand.length > 0) {
           const source = after.burnTaken && !before.burnTaken ? BURN : DECK;
-          flights.push(move(source, hand(t, 0), source === BURN ? before.burn ?? null : null, targetAfter.hand[0], 2));
+          flights.push(
+            move(source, hand(t, 0), source === BURN ? (before.burn ?? null) : null, targetAfter.hand[0], 2),
+          );
         }
         break;
       }
@@ -250,7 +275,7 @@ function planTurn(entry: FeedEntry, flights: Flight[], badges: Badge[]) {
     if (princed.has(r) || (r === s && ri < 0)) continue;
     const discards = after.players[r].discards;
     const from = r === s ? hand(s, ri) : hand(r, 0);
-    const fromCard = r === s ? actorBefore.hand[ri] ?? null : before.players[r].hand[0] ?? null;
+    const fromCard = r === s ? (actorBefore.hand[ri] ?? null) : (before.players[r].hand[0] ?? null);
     flights.push(move(from, discard(r, discards.length - 1), fromCard, discards[discards.length - 1] ?? null, 2));
   }
 }

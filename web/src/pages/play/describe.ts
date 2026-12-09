@@ -67,9 +67,7 @@ function describeTurn(
   } else {
     const target = t.target;
     const object =
-      target === t.seat
-        ? (t.seat === you ? "yourself" : "themself")
-        : target === you ? "you" : name(target);
+      target === t.seat ? (t.seat === you ? "yourself" : "themself") : target === you ? "you" : name(target);
 
     if (t.outcome === "PROTECTED") {
       line += ` on ${object}, but ${target === you ? "you are" : "they are"} protected.`;
@@ -83,9 +81,11 @@ function describeTurn(
           break;
         case "baron": {
           const result =
-            t.outcome === "WIN" ? `${who} ${does("win")} the comparison.`
-            : t.outcome === "LOSE" ? `${who} ${does("lose")} the comparison.`
-            : "It's a tie.";
+            t.outcome === "WIN"
+              ? `${who} ${does("win")} the comparison.`
+              : t.outcome === "LOSE"
+                ? `${who} ${does("lose")} the comparison.`
+                : "It's a tie.";
           line += ` on ${object}. ${result}`;
           break;
         }

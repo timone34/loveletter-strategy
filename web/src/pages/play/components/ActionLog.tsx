@@ -25,7 +25,7 @@ export function ActionLog({ feed, viewing, table, onSelect }: Props) {
   }, [feed.length, viewing]);
 
   const you = table?.youSeat ?? null;
-  const name = (seat: number) => (seat === you ? "You" : table?.players[seat]?.name ?? `Seat ${seat + 1}`);
+  const name = (seat: number) => (seat === you ? "You" : (table?.players[seat]?.name ?? `Seat ${seat + 1}`));
 
   return (
     <aside className="log" aria-label="Action log">
@@ -34,7 +34,12 @@ export function ActionLog({ feed, viewing, table, onSelect }: Props) {
         {viewing === null ? (
           <span className="log__live">Live</span>
         ) : (
-          <button type="button" className="log__back" onClick={() => onSelect(null)} title="Back to the live game (End)">
+          <button
+            type="button"
+            className="log__back"
+            onClick={() => onSelect(null)}
+            title="Back to the live game (End)"
+          >
             Back to live
           </button>
         )}
@@ -74,7 +79,9 @@ export function ActionLog({ feed, viewing, table, onSelect }: Props) {
             "log__entry",
             e.type === "turn_skipped" && "log__entry--skipped",
             (e.type === "round_end" || e.type === "game_end" || e.type === "showdown") && "log__entry--result",
-          ].filter(Boolean).join(" ");
+          ]
+            .filter(Boolean)
+            .join(" ");
 
           return (
             <li key={entry.seq}>

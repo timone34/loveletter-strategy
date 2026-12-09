@@ -43,7 +43,11 @@ export function FlightLayer({ step, root, dim = false }: Props) {
     return step.plan !== undefined ? step.plan : step.entry ? planMotion(step.entry) : null;
   }, [step, reduced]);
 
-  const [active, setActive] = useState<{ seq: number; ghosts: Ghost[]; pops: Pop[] }>({ seq: -1, ghosts: [], pops: [] });
+  const [active, setActive] = useState<{ seq: number; ghosts: Ghost[]; pops: Pop[] }>({
+    seq: -1,
+    ghosts: [],
+    pops: [],
+  });
   const rects = useRef<Rects>(new Map());
   const started = useRef(-1); // the step key whose ghosts were built
   const ids = useRef(0);
@@ -88,10 +92,8 @@ export function FlightLayer({ step, root, dim = false }: Props) {
   const hidden = (!plan ? [] : current ? current.ghosts.map(spot) : plan.flights.map(spot)).filter((s) => s !== "deck");
   const css = hidden.map((slot) => `[data-slot="${slot}"]{visibility:hidden}`).join("\n");
 
-  const land = (id: number) =>
-    setActive((a) => ({ ...a, ghosts: a.ghosts.filter((g) => g.id !== id) }));
-  const fade = (id: number) =>
-    setActive((a) => ({ ...a, pops: a.pops.filter((p) => p.id !== id) }));
+  const land = (id: number) => setActive((a) => ({ ...a, ghosts: a.ghosts.filter((g) => g.id !== id) }));
+  const fade = (id: number) => setActive((a) => ({ ...a, pops: a.pops.filter((p) => p.id !== id) }));
 
   const beat = step?.beat ?? 0.4;
 
@@ -116,8 +118,12 @@ export function FlightLayer({ step, root, dim = false }: Props) {
 function measure(root: HTMLElement | null): Rects {
   const rects: Rects = new Map();
   if (!root) return rects;
-  root.querySelectorAll<HTMLElement>("[data-slot]").forEach((el) => rects.set(el.dataset.slot!, el.getBoundingClientRect()));
-  root.querySelectorAll<HTMLElement>("[data-seat]").forEach((el) => rects.set(`seat${el.dataset.seat}`, el.getBoundingClientRect()));
+  root
+    .querySelectorAll<HTMLElement>("[data-slot]")
+    .forEach((el) => rects.set(el.dataset.slot!, el.getBoundingClientRect()));
+  root
+    .querySelectorAll<HTMLElement>("[data-seat]")
+    .forEach((el) => rects.set(`seat${el.dataset.seat}`, el.getBoundingClientRect()));
   return rects;
 }
 
@@ -156,9 +162,19 @@ function GhostCard({ ghost, beat, onDone }: { ghost: Ghost; beat: number; onDone
         animate={{ rotateY: flips ? turn : 0 }}
         transition={{ ...timing, times }}
       >
-        <Card id={ghost.fromCard ?? undefined} faceDown={ghost.fromCard === null} width={width} className="flight__face" />
+        <Card
+          id={ghost.fromCard ?? undefined}
+          faceDown={ghost.fromCard === null}
+          width={width}
+          className="flight__face"
+        />
         {flips && (
-          <Card id={ghost.toCard ?? undefined} faceDown={ghost.toCard === null} width={width} className="flight__face flight__face--back" />
+          <Card
+            id={ghost.toCard ?? undefined}
+            faceDown={ghost.toCard === null}
+            width={width}
+            className="flight__face flight__face--back"
+          />
         )}
       </motion.div>
     </motion.div>

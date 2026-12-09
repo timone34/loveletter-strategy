@@ -34,7 +34,9 @@ export function StartCardTable({ rows }: { rows: HeatRow[] }) {
           tip: (
             <>
               <TipRow color={row.color} value={pct(s.rate.p)} label={`${row.label} dealt a ${card}`} />
-              <div className="tip__note">won {count(s.wins)} of {count(s.rounds)} rounds · 95% {pct(s.rate.lo)} – {pct(s.rate.hi)}</div>
+              <div className="tip__note">
+                won {count(s.wins)} of {count(s.rounds)} rounds · 95% {pct(s.rate.lo)} – {pct(s.rate.hi)}
+              </div>
               <div className="tip__note">their overall round win rate: {pct(row.line.roundWinRate?.p)}</div>
             </>
           ),
@@ -63,7 +65,9 @@ export function BaronByCardTable({ rows }: { rows: HeatRow[] }) {
           ink,
           tip: (
             <>
-              <div className="tip__title">{row.label}: Baron played, kept a {card}</div>
+              <div className="tip__title">
+                {row.label}: Baron played, kept a {card}
+              </div>
               <TipRow color="var(--pos)" value={count(o.won)} label="won" />
               <TipRow color="var(--grey-1)" value={count(o.tied)} label="tied" />
               <TipRow color="var(--neg)" value={count(o.lost)} label="lost" />

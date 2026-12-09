@@ -20,8 +20,15 @@ export function CardRow({ cards, width, overlap = 0, fit = false, className = ""
   return (
     <div className={`card-row ${fit ? "card-row--fit" : ""} ${className}`} style={style}>
       {cards.map((id, i) => {
-        const card = <Card key={i} id={id ?? undefined} faceDown={id === null} width={width} slot={slot && `${slot}${i}`} />;
-        if (fit) return <div key={i} className="card-row__slot">{card}</div>;
+        const card = (
+          <Card key={i} id={id ?? undefined} faceDown={id === null} width={width} slot={slot && `${slot}${i}`} />
+        );
+        if (fit)
+          return (
+            <div key={i} className="card-row__slot">
+              {card}
+            </div>
+          );
         if (!onPick) return card;
 
         const enabled = pickable?.[i] ?? true;

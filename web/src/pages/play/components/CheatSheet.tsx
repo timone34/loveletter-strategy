@@ -38,7 +38,13 @@ export function CheatSheet({ table, onClose }: Props) {
     <aside className="cheat" aria-label="Cheat sheet">
       <header className="cheat__header">
         <h2 className="cheat__title">Cards</h2>
-        <button type="button" className="cheat__close" onClick={onClose} aria-label="Close the cheat sheet (C)" title="Close (C)">
+        <button
+          type="button"
+          className="cheat__close"
+          onClick={onClose}
+          aria-label="Close the cheat sheet (C)"
+          title="Close (C)"
+        >
           ×
         </button>
       </header>
@@ -68,7 +74,13 @@ export function CheatSheet({ table, onClose }: Props) {
                 <div className="cheat__head">
                   <strong className="cheat__name">{card.name}</strong>
                   <span className="cheat__count" title={`${unseen} of ${card.copies} not seen yet`}>
-                    {seen ? <><b>{unseen}</b>/{card.copies}</> : <>×{card.copies}</>}
+                    {seen ? (
+                      <>
+                        <b>{unseen}</b>/{card.copies}
+                      </>
+                    ) : (
+                      <>×{card.copies}</>
+                    )}
                   </span>
                 </div>
                 <p className="cheat__text">{card.text}</p>

@@ -57,7 +57,9 @@
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .panel__option small {
@@ -134,7 +136,9 @@
 }
 
 .panel__hand--won .card {
-  box-shadow: 0 0 0 2px var(--on-primary), 0 12px 24px -12px rgb(0 0 0 / 55%);
+  box-shadow:
+    0 0 0 2px var(--on-primary),
+    0 12px 24px -12px rgb(0 0 0 / 55%);
 }
 
 @keyframes panel-in {

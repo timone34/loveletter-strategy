@@ -3,15 +3,17 @@
    var(--text) etc. in their .css files, or as Tailwind classes (bg-card,
    text-muted-foreground, ...) through the @theme block further down. */
 
-@import "tailwindcss";      /* Tailwind itself: the reset ("preflight") and the utility classes */
-@import "tw-animate-css";   /* enter/exit animations used by shadcn components (dialogs, menus) */
+@import "tailwindcss"; /* Tailwind itself: the reset ("preflight") and the utility classes */
+@import "tw-animate-css"; /* enter/exit animations used by shadcn components (dialogs, menus) */
 @import "shadcn/tailwind.css"; /* shadcn's helpers: data-open:, data-checked:, ... variants */
-@import "@fontsource-variable/geist";      /* the site font, served from our own bundle (no Google Fonts) */
+@import "@fontsource-variable/geist"; /* the site font, served from our own bundle (no Google Fonts) */
 @import "@fontsource-variable/geist-mono"; /* only for text that must line up like code: LLN lines */
 
 /* Tailwind's dark: prefix follows our data-theme attribute (theme.ts), not a .dark class */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* The two token tables (light and dark) are aligned by hand, so Prettier leaves them alone. */
+/* prettier-ignore */
 :root {
   /* Core palette: "Moss", beige paper and a muted moss green (picked on /styleguide, Dec 2026) */
   --text: #262620;
@@ -78,6 +80,7 @@
 /* Dark mode: <html data-theme="dark">, set by src/theme.ts (and before the
    first paint by the little script in index.html). Only the tokens change;
    every component reads them, so nothing else needs a dark variant. */
+/* prettier-ignore */
 :root[data-theme="dark"] {
   --text: #e8e4d8;
   --text-muted: #a29d8e;
@@ -172,7 +175,11 @@
   --color-link: var(--primary); /* green as text: lighter than the fill in dark mode (text-link) */
   --color-secondary: var(--accent-soft);
   --color-secondary-foreground: var(--text);
-  --color-muted: color-mix(in oklab, var(--secondary) var(--muted-mix), var(--background)); /* hover/selected fill: part way from page to border colour */
+  --color-muted: color-mix(
+    in oklab,
+    var(--secondary) var(--muted-mix),
+    var(--background)
+  ); /* hover/selected fill: part way from page to border colour */
   --color-muted-foreground: var(--text-muted);
   --color-accent: var(--accent-soft);
   --color-accent-foreground: var(--text);
@@ -230,7 +237,12 @@
   /* Legacy: Tailwind's reset (preflight) strips some browser defaults that the
      old per-page .css files rely on. "revert" brings back the browser's own
      value. Delete this block once every page is on Tailwind (roadmap phase 4). */
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-weight: revert;
   }
   a {
@@ -265,7 +277,9 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 
   #root {

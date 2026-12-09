@@ -30,7 +30,10 @@ export function PerfTable({ rows }: { rows: { label: string; color: string; line
             const share = t && all ? t.total / all : null;
             return (
               <tr key={label}>
-                <th scope="row"><span className="swatch" style={{ background: color }} />{label}</th>
+                <th scope="row">
+                  <span className="swatch" style={{ background: color }} />
+                  {label}
+                </th>
                 <td>{t ? count(t.n) : "–"}</td>
                 <td>{t ? `${secs(t.mean)} (${secs(t.lo)}–${secs(t.hi)})` : "–"}</td>
                 <td>{secs(t?.median)}</td>
@@ -40,7 +43,10 @@ export function PerfTable({ rows }: { rows: { label: string; color: string; line
                 <td>
                   <span className="perf-share">
                     <span className="perf-share__track">
-                      <span className="perf-share__bar" style={{ width: `${(share ?? 0) * 100}%`, background: color }} />
+                      <span
+                        className="perf-share__bar"
+                        style={{ width: `${(share ?? 0) * 100}%`, background: color }}
+                      />
                     </span>
                     <span>{pct(share)}</span>
                   </span>

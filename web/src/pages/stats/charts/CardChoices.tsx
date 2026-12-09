@@ -41,10 +41,12 @@ export function CardChoices({ rows }: { rows: Row[] }) {
   const usual = row.line.roundWinRate?.p ?? 0.25;
   const maxDiff = Math.max(
     0.05,
-    ...CARDS.flatMap((r) => CARDS.map((c) => {
-      const x = get(r, c, r);
-      return x.n >= 20 ? Math.abs(x.wins / x.n - usual) : 0; // tiny samples don't set the scale
-    })),
+    ...CARDS.flatMap((r) =>
+      CARDS.map((c) => {
+        const x = get(r, c, r);
+        return x.n >= 20 ? Math.abs(x.wins / x.n - usual) : 0; // tiny samples don't set the scale
+      }),
+    ),
   );
 
   const tipFor = (r: string, c: string) => {
@@ -52,7 +54,9 @@ export function CardChoices({ rows }: { rows: Row[] }) {
     const options = r === c ? [r] : [r, c];
     return (
       <>
-        <div className="tip__title">{row.label} holding {r} + {c} · {count(total)} times</div>
+        <div className="tip__title">
+          {row.label} holding {r} + {c} · {count(total)} times
+        </div>
         {options.map((p) => {
           const x = get(r, c, p);
           return (
@@ -92,7 +96,9 @@ export function CardChoices({ rows }: { rows: Row[] }) {
         <thead>
           <tr>
             <th className="choices__corner">played ↓ · with →</th>
-            {CARDS.map((c) => <th key={c}>{c}</th>)}
+            {CARDS.map((c) => (
+              <th key={c}>{c}</th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -113,7 +119,12 @@ export function CardChoices({ rows }: { rows: Row[] }) {
                   text = pct(rate, 0);
                   [bg, ink] = diverging(mine.n >= 20 ? rate - usual : 0, maxDiff);
                 }
-                if (total === 0) return <td key={c} className="heat__empty">–</td>;
+                if (total === 0)
+                  return (
+                    <td key={c} className="heat__empty">
+                      –
+                    </td>
+                  );
                 return (
                   <td
                     key={c}

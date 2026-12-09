@@ -10,7 +10,13 @@ import { TipRow } from "./TipRow";
 const PARTS = [
   { key: "won", label: "Won", color: "var(--pos)", ink: "var(--pos-ink)", note: "target knocked out" },
   { key: "tied", label: "Tied", color: "var(--grey-1)", ink: "var(--grey-1-ink)", note: "same card, nothing happens" },
-  { key: "protected", label: "Protected", color: "var(--grey-2)", ink: "var(--grey-2-ink)", note: "target had a Handmaid" },
+  {
+    key: "protected",
+    label: "Protected",
+    color: "var(--grey-2)",
+    ink: "var(--grey-2-ink)",
+    note: "target had a Handmaid",
+  },
   { key: "lost", label: "Lost", color: "var(--neg)", ink: "var(--neg-ink)", note: "the Baron's player knocked out" },
 ] as const;
 
@@ -45,7 +51,9 @@ export function BaronBars({ rows }: { rows: { label: string; color: string; line
                 const content = (
                   <>
                     <TipRow color={p.color} value={pct(share)} label={`${p.label} · ${label}`} />
-                    <div className="tip__note">{count(n)} of {count(b.played)} Barons, {p.note}</div>
+                    <div className="tip__note">
+                      {count(n)} of {count(b.played)} Barons, {p.note}
+                    </div>
                   </>
                 );
                 return (

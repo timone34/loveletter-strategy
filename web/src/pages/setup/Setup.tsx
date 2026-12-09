@@ -12,8 +12,16 @@ import { startRun, useLineupSpeeds, useRuns } from "../../sims/api";
 import { count, defaultName, duration, estimate, lineupText, when } from "../../sims/format";
 import { isActive, type LineupSpeed, type RunConfig } from "../../sims/types";
 import {
-  DEFAULT_SETUP, MAX_GAMES, fromRun, loadSetup, saveSetup, toRunConfig, toTableConfig, validate,
-  type Mode, type SetupConfig,
+  DEFAULT_SETUP,
+  MAX_GAMES,
+  fromRun,
+  loadSetup,
+  saveSetup,
+  toRunConfig,
+  toTableConfig,
+  validate,
+  type Mode,
+  type SetupConfig,
 } from "./config";
 import "./Setup.css";
 
@@ -100,7 +108,9 @@ export default function Setup() {
   const randomLineup = () => {
     const listed = (bots ?? []).filter((b) => b.listed);
     if (!listed.length) return;
-    update({ players: config.players.map((p) => ({ ...p, bot: listed[Math.floor(Math.random() * listed.length)].id })) });
+    update({
+      players: config.players.map((p) => ({ ...p, bot: listed[Math.floor(Math.random() * listed.length)].id })),
+    });
   };
   // the ladder setup: the bot in seat 1 against three of a fixed opponent
   const versusField = (opponent: string) =>
@@ -130,7 +140,10 @@ export default function Setup() {
   // Seats in order. In Play your tile goes in your seat (drawn last when random)
   // and the three bots fill the rest, in order.
   const youAt = config.youSeat ?? 3;
-  const seats: ({ kind: "you" } | { kind: "bot"; slot: number })[] = Array.from({ length: slots }, (_, slot) => ({ kind: "bot", slot }));
+  const seats: ({ kind: "you" } | { kind: "bot"; slot: number })[] = Array.from({ length: slots }, (_, slot) => ({
+    kind: "bot",
+    slot,
+  }));
   if (play) seats.splice(youAt, 0, { kind: "you" });
 
   const busy = runs?.filter(isActive).length ?? 0;
@@ -163,20 +176,31 @@ export default function Setup() {
               play
                 ? `You take the place of ${config.players[3].name || "seat 4's bot"}.`
                 : simulate
-                  ? config.rotateSeats ? "Everyone moves one seat after each game." : "Seats stay fixed for every game."
+                  ? config.rotateSeats
+                    ? "Everyone moves one seat after each game."
+                    : "Seats stay fixed for every game."
                   : "Seat 1 deals the first round; seat 2 starts."
             }
             action={
               <span className="sim-presets">
                 {!play && (
                   <>
-                    <button type="button" className="ghost-btn" onClick={() => versusField("RandomChoice")} disabled={!bots}>
+                    <button
+                      type="button"
+                      className="ghost-btn"
+                      onClick={() => versusField("RandomChoice")}
+                      disabled={!bots}
+                    >
                       Seat 1 vs 3× Random
                     </button>
-                    <button type="button" className="ghost-btn" onClick={mirror} disabled={!bots}>Mirror seat 1</button>
+                    <button type="button" className="ghost-btn" onClick={mirror} disabled={!bots}>
+                      Mirror seat 1
+                    </button>
                   </>
                 )}
-                <button type="button" className="ghost-btn" onClick={randomLineup} disabled={!bots?.length}>Random lineup</button>
+                <button type="button" className="ghost-btn" onClick={randomLineup} disabled={!bots?.length}>
+                  Random lineup
+                </button>
               </span>
             }
           />
@@ -211,12 +235,21 @@ export default function Setup() {
           <SectionTitle
             n={sections.bots}
             title="Bots"
-            note={<>Choosing for <strong>{config.players[active].name || `seat ${active + 1}`}</strong>. Click a bot to seat it.</>}
+            note={
+              <>
+                Choosing for <strong>{config.players[active].name || `seat ${active + 1}`}</strong>. Click a bot to seat
+                it.
+              </>
+            }
           />
           {botsError ? (
             <div className="notice">
-              <p>{botsError} Start it from the project root with <code>uvicorn server:app --port 8000</code>.</p>
-              <button type="button" className="ghost-btn" onClick={retry}>Try again</button>
+              <p>
+                {botsError} Start it from the project root with <code>uvicorn server:app --port 8000</code>.
+              </p>
+              <button type="button" className="ghost-btn" onClick={retry}>
+                Try again
+              </button>
             </div>
           ) : !bots ? (
             <p className="notice">Loading bots…</p>
@@ -228,7 +261,8 @@ export default function Setup() {
                 const holdsActive = ids.includes(activeBot); // the seat you're choosing for has one of these
                 const listed = f.versions.filter((v) => v.listed);
                 // shown: the active seat's version, else the one picked in the dropdown, else the latest
-                const shown = botById.get(holdsActive ? activeBot : shownVersion[f.family] ?? "") ?? listed[listed.length - 1];
+                const shown =
+                  botById.get(holdsActive ? activeBot : (shownVersion[f.family] ?? "")) ?? listed[listed.length - 1];
                 return (
                   <LibraryTile
                     key={f.family}
@@ -236,7 +270,9 @@ export default function Setup() {
                     shown={shown}
                     versions={listed.includes(shown) ? listed : [...listed, shown]}
                     selected={holdsActive}
-                    seatedAt={seats.flatMap((s, i) => (s.kind === "bot" && ids.includes(config.players[s.slot].bot) ? [i + 1] : []))}
+                    seatedAt={seats.flatMap((s, i) =>
+                      s.kind === "bot" && ids.includes(config.players[s.slot].bot) ? [i + 1] : [],
+                    )}
                     onPick={() => pickBot(shown.id)}
                     onVersion={(id) => {
                       setShownVersion({ ...shownVersion, [f.family]: id });
@@ -253,7 +289,11 @@ export default function Setup() {
               <SectionTitle
                 n={sections.recent}
                 title="Recent runs"
-                action={<Link to="/stats" className="link-btn">All runs →</Link>}
+                action={
+                  <Link to="/stats" className="link-btn">
+                    All runs →
+                  </Link>
+                }
               />
               {!runs?.length ? (
                 <p className="notice">No simulations yet. Your runs will be listed here and under History.</p>
@@ -264,7 +304,9 @@ export default function Setup() {
                       <Link to={`/stats/${r.id}`} className="sim-recent__item">
                         <strong>{r.config.name}</strong>
                         <span>{lineupText(r)}</span>
-                        <span>{count(r.config.games)} games · {when(r.createdAt)}</span>
+                        <span>
+                          {count(r.config.games)} games · {when(r.createdAt)}
+                        </span>
                         <span className={`status status--${r.status}`}>{r.status}</span>
                       </Link>
                     </li>
@@ -284,7 +326,13 @@ export default function Setup() {
               <Field
                 label="Run name"
                 htmlFor={ids.name}
-                aside={config.runName && <button type="button" className="link-btn" onClick={() => update({ runName: "" })}>Use lineup</button>}
+                aside={
+                  config.runName && (
+                    <button type="button" className="link-btn" onClick={() => update({ runName: "" })}>
+                      Use lineup
+                    </button>
+                  )
+                }
               >
                 <input
                   id={ids.name}
@@ -312,7 +360,12 @@ export default function Setup() {
               <Field
                 label="Games"
                 htmlFor={ids.games}
-                hint={<>{estimateText(config, speeds)} A win rate from this many games is accurate to roughly ±{pctHalfWidth(config.games)}.</>}
+                hint={
+                  <>
+                    {estimateText(config, speeds)} A win rate from this many games is accurate to roughly ±
+                    {pctHalfWidth(config.games)}.
+                  </>
+                }
               >
                 <Segmented<number>
                   label="Games"
@@ -327,7 +380,9 @@ export default function Setup() {
                   min={1}
                   max={MAX_GAMES}
                   value={config.games}
-                  onChange={(e) => update({ games: Math.max(1, Math.min(MAX_GAMES, Math.round(Number(e.target.value) || 1))) })}
+                  onChange={(e) =>
+                    update({ games: Math.max(1, Math.min(MAX_GAMES, Math.round(Number(e.target.value) || 1))) })
+                  }
                 />
               </Field>
             )}
@@ -341,7 +396,9 @@ export default function Setup() {
                 onChange={(targetRoundWins) => update({ targetRoundWins })}
               >
                 <span className="hearts" aria-hidden="true">
-                  {Array.from({ length: config.targetRoundWins }, (_, i) => <Heart key={i} />)}
+                  {Array.from({ length: config.targetRoundWins }, (_, i) => (
+                    <Heart key={i} />
+                  ))}
                 </span>
               </Stepper>
             </Field>
@@ -379,9 +436,13 @@ export default function Setup() {
               }
               aside={
                 config.seed ? (
-                  <button type="button" className="link-btn" onClick={() => update({ seed: "" })}>Clear</button>
+                  <button type="button" className="link-btn" onClick={() => update({ seed: "" })}>
+                    Clear
+                  </button>
                 ) : (
-                  <button type="button" className="link-btn" onClick={() => update({ seed: randomSeed() })}>Roll one</button>
+                  <button type="button" className="link-btn" onClick={() => update({ seed: randomSeed() })}>
+                    Roll one
+                  </button>
                 )
               }
             >
@@ -398,7 +459,10 @@ export default function Setup() {
             {play && (
               <>
                 <Field label="Your seat">
-                  <Toggle checked={config.youSeat === null} onChange={(random) => update({ youSeat: random ? null : 3 })}>
+                  <Toggle
+                    checked={config.youSeat === null}
+                    onChange={(random) => update({ youSeat: random ? null : 3 })}
+                  >
                     Random seat each game
                   </Toggle>
                 </Field>
@@ -417,7 +481,10 @@ export default function Setup() {
             )}
 
             {config.mode === "watch" && (
-              <Field label="Hands" hint="Off: see only what a spectator at the table could. Can be switched during the game.">
+              <Field
+                label="Hands"
+                hint="Off: see only what a spectator at the table could. Can be switched during the game."
+              >
                 <Toggle checked={config.reveal} onChange={(reveal) => update({ reveal })}>
                   Show every hand
                 </Toggle>
@@ -425,7 +492,15 @@ export default function Setup() {
             )}
 
             {simulate && (
-              <Field label="Game record" hint={<>Save every game as LLN to download or replay later (about {Math.max(1, Math.round((config.games * 65) / 1000))} KB compressed).</>}>
+              <Field
+                label="Game record"
+                hint={
+                  <>
+                    Save every game as LLN to download or replay later (about{" "}
+                    {Math.max(1, Math.round((config.games * 65) / 1000))} KB compressed).
+                  </>
+                }
+              >
                 <Toggle checked={config.saveLln} onChange={(saveLln) => update({ saveLln })}>
                   Keep the games
                 </Toggle>
@@ -433,7 +508,10 @@ export default function Setup() {
             )}
 
             {simulate && (
-              <Field label="Performance" hint="Time every bot decision, for the Performance section of the stats. Makes the run about 20% slower.">
+              <Field
+                label="Performance"
+                hint="Time every bot decision, for the Performance section of the stats. Makes the run about 20% slower."
+              >
                 <Toggle checked={config.measureTime} onChange={(measureTime) => update({ measureTime })}>
                   Measure think time
                 </Toggle>
@@ -444,9 +522,17 @@ export default function Setup() {
           <div className="start">
             <p className="start__summary">{summary(config, botById)}</p>
             {simulate && busy > 0 && (
-              <p className="start__summary"><span>{busy} run{busy > 1 ? "s" : ""} ahead in the queue.</span></p>
+              <p className="start__summary">
+                <span>
+                  {busy} run{busy > 1 ? "s" : ""} ahead in the queue.
+                </span>
+              </p>
             )}
-            {problem && <p className="start__problem" role="alert">{problem}</p>}
+            {problem && (
+              <p className="start__problem" role="alert">
+                {problem}
+              </p>
+            )}
             <div className="start__actions">
               <button
                 type="button"
@@ -460,7 +546,13 @@ export default function Setup() {
                 Reset
               </button>
               <button type="submit" className="start__btn" disabled={!bots || starting}>
-                {starting ? "Starting…" : <>{mode.go} <span aria-hidden="true">→</span></>}
+                {starting ? (
+                  "Starting…"
+                ) : (
+                  <>
+                    {mode.go} <span aria-hidden="true">→</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
@@ -475,7 +567,14 @@ export default function Setup() {
 // ±half-width of a 95% interval for a 25% win rate over n games, as text
 // "About 2.4 s, going by your last run of this lineup (25 Nov)." or the rough default
 function estimateText(c: SetupConfig, speeds: Record<string, LineupSpeed> | null): string {
-  const { sec, from } = estimate(speeds, c.players.map((p) => p.bot), c.targetRoundWins, c.games, c.measureTime, c.saveLln);
+  const { sec, from } = estimate(
+    speeds,
+    c.players.map((p) => p.bot),
+    c.targetRoundWins,
+    c.games,
+    c.measureTime,
+    c.saveLln,
+  );
   const basis = from
     ? `going by the last run of this lineup (${new Date(from).toLocaleDateString(undefined, { day: "numeric", month: "short" })})`
     : "a rough guess until this lineup has been run";
@@ -496,9 +595,26 @@ function summary(c: SetupConfig, botById: Map<string, BotInfo>) {
     return [...counts].map(([id, n]) => `${n > 1 ? `${n}× ` : ""}${name(id)}`);
   };
   const rest = <span> · first to {c.targetRoundWins}</span>;
-  if (c.mode === "play") return <><strong>{c.you || "You"}</strong> vs {group(c.players.slice(0, 3)).join(", ")}{rest}</>;
-  if (c.mode === "watch") return <><strong>One game</strong> · {group(c.players).join(" vs ")}{rest}</>;
-  return <><strong>{count(c.games)} games</strong> · {group(c.players).join(" vs ")}{rest}</>;
+  if (c.mode === "play")
+    return (
+      <>
+        <strong>{c.you || "You"}</strong> vs {group(c.players.slice(0, 3)).join(", ")}
+        {rest}
+      </>
+    );
+  if (c.mode === "watch")
+    return (
+      <>
+        <strong>One game</strong> · {group(c.players).join(" vs ")}
+        {rest}
+      </>
+    );
+  return (
+    <>
+      <strong>{count(c.games)} games</strong> · {group(c.players).join(" vs ")}
+      {rest}
+    </>
+  );
 }
 
 // A saved lineup can name a bot that no longer exists: swap it for the first bot.

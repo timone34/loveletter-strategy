@@ -19,10 +19,9 @@ export default function Home() {
         <div className="hero__text">
           <h1>Find the perfect game of Love Letter.</h1>
           <p className="hero__intro">
-            Love Letter is a four-player game of hidden hands and educated
-            guesses. This is a workbench for one question: what does perfect
-            play look like? Play against bots you wrote, simulate thousands of
-            games, and compare strategies by the numbers.
+            Love Letter is a four-player game of hidden hands and educated guesses. This is a workbench for one
+            question: what does perfect play look like? Play against bots you wrote, simulate thousands of games, and
+            compare strategies by the numbers.
           </p>
           <p className="hero__hint">Pick a card to begin.</p>
         </div>
@@ -36,7 +35,7 @@ export default function Home() {
               style={{ "--i": i } as CSSProperties}
               onClick={() => navigate(`/${id}`)}
             >
-              <Card id={id} className="mode-button__card"/>
+              <Card id={id} className="mode-button__card" />
             </button>
           ))}
         </div>

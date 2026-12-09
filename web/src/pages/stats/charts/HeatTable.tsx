@@ -10,7 +10,12 @@ import { useTooltip } from "./hooks";
 export type HeatCell = { text: string; bg: string; ink: string; tip: ReactNode };
 export type HeatRow = { label: string; color: string; line: Line };
 
-export function HeatTable({ rows, columns, cell, extra }: {
+export function HeatTable({
+  rows,
+  columns,
+  cell,
+  extra,
+}: {
   rows: HeatRow[];
   columns: { key: string; label: string; title?: string }[];
   cell: (row: HeatRow, column: string) => HeatCell | null;
@@ -24,7 +29,11 @@ export function HeatTable({ rows, columns, cell, extra }: {
         <thead>
           <tr>
             <th />
-            {columns.map((c) => <th key={c.key} title={c.title}>{c.label}</th>)}
+            {columns.map((c) => (
+              <th key={c.key} title={c.title}>
+                {c.label}
+              </th>
+            ))}
             {extra && <th className="heat__total">{extra.label}</th>}
           </tr>
         </thead>
@@ -39,7 +48,12 @@ export function HeatTable({ rows, columns, cell, extra }: {
               </th>
               {columns.map((c) => {
                 const content = cell(row, c.key);
-                if (!content) return <td key={c.key} className="heat__empty">–</td>;
+                if (!content)
+                  return (
+                    <td key={c.key} className="heat__empty">
+                      –
+                    </td>
+                  );
                 return (
                   <td
                     key={c.key}

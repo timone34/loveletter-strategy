@@ -19,7 +19,10 @@
   background: var(--surface);
   box-shadow: 0 12px 24px -22px rgb(var(--shadow) / 50%);
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .tile:hover {
@@ -29,7 +32,9 @@
 /* the seat the bot library is filling */
 .tile--active {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--accent-soft), 0 16px 28px -20px rgb(var(--shadow) / 55%);
+  box-shadow:
+    0 0 0 3px var(--accent-soft),
+    0 16px 28px -20px rgb(var(--shadow) / 55%);
   transform: translateY(-2px);
 }
 
@@ -115,7 +120,9 @@
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .tile__name:hover {
@@ -217,7 +224,11 @@
   border-radius: 16px;
   background: color-mix(in srgb, var(--surface) 60%, transparent);
   text-align: left;
-  transition: border-color 0.15s ease, background 0.15s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .bot:hover {
@@ -322,4 +333,3 @@
   font-size: 0.65rem;
   font-weight: 600;
 }
-

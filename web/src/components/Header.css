@@ -103,7 +103,9 @@
   background: var(--surface);
   color: var(--text-muted);
   cursor: pointer;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
 }
 
 .theme-toggle:hover {
@@ -114,7 +116,7 @@
 /* ----- Footer ----- */
 .footer {
   font-family: var(--font-display);
-  padding: 1.0rem clamp(20px, 5vw, 64px) 1.0rem;
+  padding: 1rem clamp(20px, 5vw, 64px) 1rem;
   color: var(--text-muted);
   font-size: 0.75rem;
   text-align: right;

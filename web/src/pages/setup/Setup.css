@@ -12,7 +12,7 @@
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px; /* main | settings column */
-  grid-template-rows: auto auto 1fr;           /* head | seats | bots */
+  grid-template-rows: auto auto 1fr; /* head | seats | bots */
   column-gap: 2.5rem;
   row-gap: 2rem;
   align-content: start;
@@ -142,7 +142,9 @@
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .start__btn:hover:not(:disabled) {
@@ -199,7 +201,9 @@
   color: inherit;
   font-size: 0.72rem;
   text-decoration: none;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .sim-recent__item:hover {

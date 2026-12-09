@@ -27,11 +27,19 @@ const SIZES = {
   you: { hand: "130px", discard: "100px" },
 };
 
-export function PlayerSeat({ player, winsNeeded, variant = "opponent", onPickCard, pickable, onTarget, dealer }: Props) {
+export function PlayerSeat({
+  player,
+  winsNeeded,
+  variant = "opponent",
+  onPickCard,
+  pickable,
+  onTarget,
+  dealer,
+}: Props) {
   const size = SIZES[variant];
   const overlap = variant === "you" ? -0.05 : 0.6;
 
-  const discardTotal = player.discards.reduce((sum, id) => sum + CARD_BY_ID[id].value, 0)
+  const discardTotal = player.discards.reduce((sum, id) => sum + CARD_BY_ID[id].value, 0);
   const classes = [
     "seat",
     `seat--${variant}`,
@@ -41,7 +49,7 @@ export function PlayerSeat({ player, winsNeeded, variant = "opponent", onPickCar
   ]
     .filter(Boolean)
     .join(" ");
-  
+
   return (
     // data-seat: where badges like "Rejected" pop up (motion/FlightLayer.tsx).
     // While targeting, the whole seat is a button (the panel's buttons work too).
@@ -56,7 +64,9 @@ export function PlayerSeat({ player, winsNeeded, variant = "opponent", onPickCar
       onKeyDown={onTarget ? (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onTarget()) : undefined}
     >
       <div className="seat__identity">
-        <div className="seat__avatar" aria-hidden="true">{initial(player.name)}</div>
+        <div className="seat__avatar" aria-hidden="true">
+          {initial(player.name)}
+        </div>
         <span className="seat__who">
           <strong className="seat__name">{player.name}</strong>
           <small className="seat__detail">{player.strategy}</small>
@@ -64,7 +74,9 @@ export function PlayerSeat({ player, winsNeeded, variant = "opponent", onPickCar
 
         <div className="seat__meta">
           {dealer && (
-            <span className="seat__dealer" title="Dealer" role="img" aria-label="Dealer">D</span>
+            <span className="seat__dealer" title="Dealer" role="img" aria-label="Dealer">
+              D
+            </span>
           )}
           {/* status as small icons; hover for the word. "Rejected" is shown in the hand slot */}
           {player.active && (
@@ -80,7 +92,9 @@ export function PlayerSeat({ player, winsNeeded, variant = "opponent", onPickCar
             {winsNeeded > MAX_HEART_ROW ? (
               <>
                 <Heart className="seat__heart seat__heart--won" />
-                <span className="seat__wins-count">{player.roundWins}/{winsNeeded}</span>
+                <span className="seat__wins-count">
+                  {player.roundWins}/{winsNeeded}
+                </span>
               </>
             ) : (
               Array.from({ length: winsNeeded }, (_, i) => (
@@ -98,7 +112,10 @@ export function PlayerSeat({ player, winsNeeded, variant = "opponent", onPickCar
       <div className="seat__cards">
         {player.rejected ? (
           // same size as the hand, so nothing moves
-          <div className="seat__hand seat__rejected" style={{ "--card-w": size.hand, "--overlap": overlap } as CSSProperties}>
+          <div
+            className="seat__hand seat__rejected"
+            style={{ "--card-w": size.hand, "--overlap": overlap } as CSSProperties}
+          >
             Rejected
           </div>
         ) : (
@@ -113,7 +130,7 @@ export function PlayerSeat({ player, winsNeeded, variant = "opponent", onPickCar
           />
         )}
         <div className="seat__discards" style={{ "--hand-card-w": size.hand } as CSSProperties}>
-          <p  className="seat__label">Discards · {discardTotal} Total</p>
+          <p className="seat__label">Discards · {discardTotal} Total</p>
           <div className="seat__pile">
             <CardRow cards={player.discards} width={size.discard} overlap={0.6} fit slot={`s${player.seat}-d`} />
           </div>

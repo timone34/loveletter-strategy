@@ -1,30 +1,30 @@
 import { NavLink } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { THEME_CHOICES, useTheme, type ThemeChoice } from "../theme";
-import "./Header.css"
+import "./Header.css";
 
 export function Header() {
   return (
     <header className="topbar">
-    <NavLink to="/" className="wordmark">
+      <NavLink to="/" className="wordmark">
         Love Letter Strategy
-    </NavLink>
-    <span className="version">v1.0</span>
-
-    <nav className="navigation">
-      {/* New: play, watch or simulate (pages/setup). History: every simulation run. */}
-      <NavLink to="/new" className="navigation__link">
-        New
       </NavLink>
+      <span className="version">v1.0</span>
 
-      <NavLink to="/stats" className="navigation__link">
-        History
-      </NavLink>
-    </nav>
+      <nav className="navigation">
+        {/* New: play, watch or simulate (pages/setup). History: every simulation run. */}
+        <NavLink to="/new" className="navigation__link">
+          New
+        </NavLink>
 
-    <ThemeMenu />
-  </header>
-  )
+        <NavLink to="/stats" className="navigation__link">
+          History
+        </NavLink>
+      </nav>
+
+      <ThemeMenu />
+    </header>
+  );
 }
 
 // The theme menu: the button shows the current choice's icon, clicking it
@@ -86,13 +86,23 @@ function ThemeMenu() {
         </div>
       )}
     </div>
-  )
+  );
 }
 
 // sun = light, moon = dark, screen = follow the system
 function ThemeIcon({ choice }: { choice: ThemeChoice }) {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {choice === "light" && (
         <>
           <circle cx="12" cy="12" r="4" />
@@ -107,13 +117,9 @@ function ThemeIcon({ choice }: { choice: ThemeChoice }) {
         </>
       )}
     </svg>
-  )
+  );
 }
 
 export function Footer() {
-  return (
-    <footer className="footer">
-        made with {"<3"} by timone34
-    </footer>
-  )
+  return <footer className="footer">made with {"<3"} by timone34</footer>;
 }

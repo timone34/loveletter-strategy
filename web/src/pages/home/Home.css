@@ -82,7 +82,7 @@
 }
 
 .mode-button__card {
-  width: var(--w)
+  width: var(--w);
 }
 
 .mode-button:hover,
@@ -139,8 +139,8 @@
   }
 
   .mode-button:active {
-  transform: scale(0.985);
-}
+    transform: scale(0.985);
+  }
 
   @keyframes deal-row {
     from {

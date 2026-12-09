@@ -25,7 +25,11 @@ export function RateBars({ rows, reference, referenceLabel, markLabel }: Props) 
   const tip = useTooltip();
 
   // scale: round the largest upper bound up to the next 10%, with room for the reference
-  const top = Math.max(0.1, reference ? reference * 1.4 : 0, ...rows.map((r) => Math.max(r.rate?.hi ?? 0, r.mark ?? 0)));
+  const top = Math.max(
+    0.1,
+    reference ? reference * 1.4 : 0,
+    ...rows.map((r) => Math.max(r.rate?.hi ?? 0, r.mark ?? 0)),
+  );
   const max = Math.min(1, Math.ceil(top * 10) / 10);
   const x = (v: number) => `${(v / max) * 100}%`;
   const step = max > 0.5 ? 0.2 : 0.1;
@@ -35,7 +39,10 @@ export function RateBars({ rows, reference, referenceLabel, markLabel }: Props) 
     <div className="chart rate-bars">
       {markLabel && rows.some((r) => r.mark != null) && (
         <div className="legend">
-          <span className="legend__item"><span className="rate-bars__mark-key" />{markLabel}</span>
+          <span className="legend__item">
+            <span className="rate-bars__mark-key" />
+            {markLabel}
+          </span>
         </div>
       )}
       {rows.map((r) => (
@@ -45,7 +52,9 @@ export function RateBars({ rows, reference, referenceLabel, markLabel }: Props) 
             {r.label}
           </span>
           <div className="rate-bars__track">
-            {ticks.map((t) => <span key={t} className="rate-bars__grid" style={{ left: x(t) }} />)}
+            {ticks.map((t) => (
+              <span key={t} className="rate-bars__grid" style={{ left: x(t) }} />
+            ))}
             {reference != null && <span className="rate-bars__ref" style={{ left: x(reference) }} />}
             {r.rate && (
               <>
@@ -71,9 +80,15 @@ export function RateBars({ rows, reference, referenceLabel, markLabel }: Props) 
       <div className="rate-bars__row rate-bars__axis" aria-hidden="true">
         <span />
         <div className="rate-bars__track">
-          {ticks.map((t) => <span key={t} className="rate-bars__tick" style={{ left: x(t) }}>{pct(t, 0)}</span>)}
+          {ticks.map((t) => (
+            <span key={t} className="rate-bars__tick" style={{ left: x(t) }}>
+              {pct(t, 0)}
+            </span>
+          ))}
           {reference != null && referenceLabel && (
-            <span className="rate-bars__ref-label" style={{ left: x(reference) }}>{referenceLabel}</span>
+            <span className="rate-bars__ref-label" style={{ left: x(reference) }}>
+              {referenceLabel}
+            </span>
           )}
         </div>
         <span />
@@ -87,7 +102,11 @@ function RateTip({ row, markLabel }: { row: RateRow; markLabel?: string }) {
   return (
     <>
       <TipRow color={row.color} value={pct(row.rate?.p)} label={row.label} />
-      {row.rate && <div className="tip__note">95% interval {pct(row.rate.lo)} – {pct(row.rate.hi)}</div>}
+      {row.rate && (
+        <div className="tip__note">
+          95% interval {pct(row.rate.lo)} – {pct(row.rate.hi)}
+        </div>
+      )}
       {row.mark != null && <TipRow value={pct(row.mark)} label={markLabel ?? "mark"} />}
       {row.detail && <div className="tip__note">{row.detail}</div>}
     </>

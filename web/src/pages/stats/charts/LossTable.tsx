@@ -11,8 +11,6 @@ import { blue } from "./ramps";
 // column per cause, every cell shaded on one blue scale (darker = more). The
 // shading is shared by the whole table, so cells compare across players too.
 
-
-
 type Mode = "lost" | "all" | "count";
 
 export function LossTable({ rows }: { rows: { label: string; color: string; line: Line }[] }) {
@@ -48,7 +46,11 @@ export function LossTable({ rows }: { rows: { label: string; color: string; line
         <thead>
           <tr>
             <th />
-            {CAUSES.map((c) => <th key={c} title={CAUSE_LABELS[c].note}>{CAUSE_LABELS[c].label}</th>)}
+            {CAUSES.map((c) => (
+              <th key={c} title={CAUSE_LABELS[c].note}>
+                {CAUSE_LABELS[c].label}
+              </th>
+            ))}
             <th className="heat__total">Rounds lost</th>
           </tr>
         </thead>
@@ -65,9 +67,12 @@ export function LossTable({ rows }: { rows: { label: string; color: string; line
                 const content = (
                   <>
                     <TipRow value={count(line.losses[c])} label={`rounds · ${label}`} />
-                    <div className="tip__note">{CAUSE_LABELS[c].label}: {CAUSE_LABELS[c].note}</div>
                     <div className="tip__note">
-                      {pct(lostOf(line) ? line.losses[c] / lostOf(line) : 0)} of rounds lost · {pct(line.losses[c] / line.rounds)} of all rounds
+                      {CAUSE_LABELS[c].label}: {CAUSE_LABELS[c].note}
+                    </div>
+                    <div className="tip__note">
+                      {pct(lostOf(line) ? line.losses[c] / lostOf(line) : 0)} of rounds lost ·{" "}
+                      {pct(line.losses[c] / line.rounds)} of all rounds
                     </div>
                   </>
                 );

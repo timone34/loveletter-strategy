@@ -3,7 +3,14 @@ import { useCallback, useEffect, useState } from "react";
 // One bot from the bots/ folder, as listed by server.py's GET /api/bots.
 // family + version: the setup page shows one card per family with a version
 // dropdown. listed = false: hidden from the library (still valid in a lineup).
-export type BotInfo = { id: string; name: string; description: string; family: string; version: string; listed: boolean };
+export type BotInfo = {
+  id: string;
+  name: string;
+  description: string;
+  family: string;
+  version: string;
+  listed: boolean;
+};
 
 // The bots grouped by family, in the server's order (the ladder order).
 export type BotFamily = { family: string; versions: BotInfo[] };

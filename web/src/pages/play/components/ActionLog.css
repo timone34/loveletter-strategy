@@ -49,7 +49,9 @@
 }
 
 @keyframes log-pulse {
-  50% { opacity: 0.3; }
+  50% {
+    opacity: 0.3;
+  }
 }
 
 .log__back {
@@ -216,5 +218,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .log__live::before { animation: none; }
+  .log__live::before {
+    animation: none;
+  }
 }

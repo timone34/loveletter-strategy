@@ -24,8 +24,12 @@ function timingCell(row: HeatRow, t: Timing | null | undefined, max: number, wha
     tip: (
       <>
         <TipRow color={row.color} value={secs(t.mean)} label={`${row.label} · ${what}`} />
-        <div className="tip__note">mean of {count(t.n)} · 95% {secs(t.lo)} – {secs(t.hi)}</div>
-        <div className="tip__note">median {secs(t.median)} · p95 {secs(t.p95)} · slowest {secs(t.max)}</div>
+        <div className="tip__note">
+          mean of {count(t.n)} · 95% {secs(t.lo)} – {secs(t.hi)}
+        </div>
+        <div className="tip__note">
+          median {secs(t.median)} · p95 {secs(t.p95)} · slowest {secs(t.max)}
+        </div>
       </>
     ),
   };

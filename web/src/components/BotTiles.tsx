@@ -21,7 +21,13 @@ export function SeatLabel({ seat }: { seat: number }) {
 }
 
 // Your own seat (Play mode): inverted colours, ← → to change seats.
-export function YouTile({ seat, random, name, onName, onMove }: {
+export function YouTile({
+  seat,
+  random,
+  name,
+  onName,
+  onMove,
+}: {
   seat: number;
   random: boolean;
   name: string;
@@ -31,12 +37,17 @@ export function YouTile({ seat, random, name, onName, onMove }: {
   return (
     <div className={`tile tile--you ${random ? "tile--random" : ""}`}>
       {random ? (
-        <div className="tile__top"><span className="tile__seat">Seat ?</span><span className="tile__tag">Random</span></div>
+        <div className="tile__top">
+          <span className="tile__seat">Seat ?</span>
+          <span className="tile__tag">Random</span>
+        </div>
       ) : (
         <SeatLabel seat={seat} />
       )}
       <div className="tile__identity">
-        <span className="tile__avatar" aria-hidden="true">{initial(name, "Y")}</span>
+        <span className="tile__avatar" aria-hidden="true">
+          {initial(name, "Y")}
+        </span>
         <input
           className="tile__name"
           value={name}
@@ -49,8 +60,12 @@ export function YouTile({ seat, random, name, onName, onMove }: {
         <span className="tile__bot">You</span>
         {!random && (
           <span className="tile__move">
-            <button type="button" onClick={() => onMove(-1)} disabled={seat === 0} aria-label="Move one seat left">←</button>
-            <button type="button" onClick={() => onMove(1)} disabled={seat === 3} aria-label="Move one seat right">→</button>
+            <button type="button" onClick={() => onMove(-1)} disabled={seat === 0} aria-label="Move one seat left">
+              ←
+            </button>
+            <button type="button" onClick={() => onMove(1)} disabled={seat === 3} aria-label="Move one seat right">
+              →
+            </button>
           </span>
         )}
       </div>
@@ -58,7 +73,14 @@ export function YouTile({ seat, random, name, onName, onMove }: {
   );
 }
 
-export function BotTile({ seat, opponent, bot, active, onActivate, onName }: {
+export function BotTile({
+  seat,
+  opponent,
+  bot,
+  active,
+  onActivate,
+  onName,
+}: {
   seat: number;
   opponent: SeatedBot;
   bot: BotInfo | undefined;
@@ -71,7 +93,9 @@ export function BotTile({ seat, opponent, bot, active, onActivate, onName }: {
     <div className={`tile ${active ? "tile--active" : ""}`} onClick={onActivate}>
       <SeatLabel seat={seat} />
       <div className="tile__identity">
-        <span className="tile__avatar" aria-hidden="true">{initial(opponent.name)}</span>
+        <span className="tile__avatar" aria-hidden="true">
+          {initial(opponent.name)}
+        </span>
         <input
           className="tile__name"
           value={opponent.name}
@@ -81,7 +105,9 @@ export function BotTile({ seat, opponent, bot, active, onActivate, onName }: {
         />
       </div>
       <div className="tile__foot">
-        <span className="tile__bot" title={bot?.description}>{bot?.name ?? opponent.bot}</span>
+        <span className="tile__bot" title={bot?.description}>
+          {bot?.name ?? opponent.bot}
+        </span>
         <button type="button" className="tile__change" onClick={onActivate} aria-pressed={active}>
           {active ? "Choosing" : "Change"}
         </button>
@@ -92,7 +118,15 @@ export function BotTile({ seat, opponent, bot, active, onActivate, onName }: {
 
 // One card per bot family. `shown` is the version on the card: clicking the
 // card seats it, the dropdown switches it (versions = the ones to offer).
-export function LibraryTile({ family, shown, versions, selected, seatedAt, onPick, onVersion }: {
+export function LibraryTile({
+  family,
+  shown,
+  versions,
+  selected,
+  seatedAt,
+  onPick,
+  onVersion,
+}: {
   family: BotFamily;
   shown: BotInfo;
   versions: BotInfo[];
@@ -113,7 +147,11 @@ export function LibraryTile({ family, shown, versions, selected, seatedAt, onPic
       </button>
       <span className="bot__foot">
         <span className="bot__seats">
-          {seatedAt.map((s) => <span key={s} className="bot__seat">Seat {s}</span>)}
+          {seatedAt.map((s) => (
+            <span key={s} className="bot__seat">
+              Seat {s}
+            </span>
+          ))}
         </span>
         {versions.length > 1 ? (
           <select
@@ -122,7 +160,11 @@ export function LibraryTile({ family, shown, versions, selected, seatedAt, onPic
             aria-label={`${family.family} version`}
             onChange={(e) => onVersion(e.target.value)}
           >
-            {versions.map((v) => <option key={v.id} value={v.id}>{v.version}</option>)}
+            {versions.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.version}
+              </option>
+            ))}
           </select>
         ) : (
           shown.version && <span className="bot__version bot__version--single">{shown.version}</span>

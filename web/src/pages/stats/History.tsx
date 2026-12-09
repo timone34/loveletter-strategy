@@ -65,22 +65,30 @@ export default function History() {
                     Delete {selected.length} selected
                   </button>
                 )}
-                <button type="button" className="btn btn--primary" onClick={() => navigate("/new?mode=simulate")}>New simulation</button>
+                <button type="button" className="btn btn--primary" onClick={() => navigate("/new?mode=simulate")}>
+                  New simulation
+                </button>
               </div>
             </div>
           </header>
 
           {error ? (
             <div className="notice">
-              <p>{error} Start it from the project root with <code>uvicorn server:app --port 8000</code>.</p>
-              <button type="button" className="ghost-btn" onClick={reload}>Try again</button>
+              <p>
+                {error} Start it from the project root with <code>uvicorn server:app --port 8000</code>.
+              </p>
+              <button type="button" className="ghost-btn" onClick={reload}>
+                Try again
+              </button>
             </div>
           ) : !runs ? (
             <p className="notice">Loading…</p>
           ) : !runs.length ? (
             <div className="notice">
               <p>No simulations yet.</p>
-              <Link to="/new?mode=simulate" className="link-btn">Run the first one →</Link>
+              <Link to="/new?mode=simulate" className="link-btn">
+                Run the first one →
+              </Link>
             </div>
           ) : (
             <div className="stat-card stat-card--flush">
@@ -128,19 +136,26 @@ export default function History() {
                         </Link>
                         <span className="runs__lineup">
                           {r.config.measureTime && (
-                            <span className="runs__badge" title="Think time measured: this run has the Performance section (and ran about 20% slower)">
+                            <span
+                              className="runs__badge"
+                              title="Think time measured: this run has the Performance section (and ran about 20% slower)"
+                            >
                               think time
                             </span>
                           )}
                           {lineupText(r)}
                         </span>
                       </td>
-                      <td><WinRates run={r} /></td>
+                      <td>
+                        <WinRates run={r} />
+                      </td>
                       <td className="num">
                         {isActive(r) ? `${count(r.progress.done)} / ${count(r.progress.total)}` : count(r.config.games)}
                       </td>
                       <td className="num">{r.stats?.roundsPerGame.mean?.toFixed(2) ?? "–"}</td>
-                      <td><code className="runs__seed">{r.config.seed}</code></td>
+                      <td>
+                        <code className="runs__seed">{r.config.seed}</code>
+                      </td>
                       <td className="runs__when">
                         {when(r.createdAt)}
                         <span>
@@ -183,7 +198,12 @@ export default function History() {
 // The track runs 0-50%, so the fair 25% line sits in the middle.
 function WinRates({ run }: { run: RunRecord }) {
   if (!run.stats) {
-    const why = run.status === "failed" ? run.error : run.status === "outdated" ? "Saved by an older version: open it to run it again." : "–";
+    const why =
+      run.status === "failed"
+        ? run.error
+        : run.status === "outdated"
+          ? "Saved by an older version: open it to run it again."
+          : "–";
     return <span className="runs__lineup">{why}</span>;
   }
   return (
@@ -192,7 +212,10 @@ function WinRates({ run }: { run: RunRecord }) {
         <span key={p.name} className="mini-rates__row" title={`${p.name} (${run.botNames[p.bot ?? ""] ?? p.bot})`}>
           <span className="mini-rates__name">{p.name}</span>
           <span className="mini-rates__track">
-            <span className="mini-rates__bar" style={{ width: `${Math.min(1, (p.gameWinRate?.p ?? 0) * 2) * 100}%`, background: seriesColor(i) }} />
+            <span
+              className="mini-rates__bar"
+              style={{ width: `${Math.min(1, (p.gameWinRate?.p ?? 0) * 2) * 100}%`, background: seriesColor(i) }}
+            />
             <span className="mini-rates__ref" />
           </span>
           <span className="mini-rates__value">{pct(p.gameWinRate?.p)}</span>

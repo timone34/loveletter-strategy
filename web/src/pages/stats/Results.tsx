@@ -31,7 +31,8 @@ type Group = "players" | "bots" | "seats";
 const GROUP_NOTES: Record<Group, string> = {
   players: "",
   bots: "A bot's games count once per seat; its win rate is per seat.",
-  seats: "Seat 1 deals the first round of each game, seat 2 moves first in it. Later rounds start with the last winner, see Turn order.",
+  seats:
+    "Seat 1 deals the first round of each game, seat 2 moves first in it. Later rounds start with the last winner, see Turn order.",
 };
 
 export default function Results() {
@@ -46,7 +47,9 @@ export default function Results() {
       <Shell>
         <div className="stats__message">
           {error ? <p className="notice">{error}</p> : <p className="notice">Loading…</p>}
-          <Link to="/stats" className="link-btn">All runs</Link>
+          <Link to="/stats" className="link-btn">
+            All runs
+          </Link>
         </div>
       </Shell>
     );
@@ -63,16 +66,22 @@ export default function Results() {
     fn().catch((e: Error) => setProblem(e.message));
   };
   // same games: keep the seed, but a lineup name the server made stays automatic
-  const runAgain = act(async () => navigate(`/stats/${(await startRun({ ...editable(run.config), seed: run.config.seed })).id}`));
+  const runAgain = act(async () =>
+    navigate(`/stats/${(await startRun({ ...editable(run.config), seed: run.config.seed })).id}`),
+  );
   const remove = act(async () => {
-    const msg = isActive(run) ? "Stop this simulation? Its results are thrown away." : `Delete “${run.config.name}” from the history?`;
+    const msg = isActive(run)
+      ? "Stop this simulation? Its results are thrown away."
+      : `Delete “${run.config.name}” from the history?`;
     if (!window.confirm(msg)) return;
     await deleteRun(run.id);
     navigate("/stats");
   });
   const rename = (name: string) => {
     if (!name.trim() || name === run.config.name) return;
-    renameRun(run.id, name).then(setRun).catch((e: Error) => setProblem(e.message));
+    renameRun(run.id, name)
+      .then(setRun)
+      .catch((e: Error) => setProblem(e.message));
   };
 
   return (
@@ -104,7 +113,9 @@ export default function Results() {
               {run.durationSec != null && <span className="chip">{duration(run.durationSec)}</span>}
             </div>
             <div className="controls">
-              <button type="button" className="btn btn--primary" onClick={runAgain}>Run again</button>
+              <button type="button" className="btn btn--primary" onClick={runAgain}>
+                Run again
+              </button>
               <button type="button" className="btn" onClick={() => navigate("/new", { state: { run: run.config } })}>
                 Edit & run
               </button>
@@ -113,25 +124,39 @@ export default function Results() {
                   Download LLN
                 </a>
               )}
-              <button type="button" className="btn" onClick={remove}>{isActive(run) ? "Stop" : "Delete"}</button>
+              <button type="button" className="btn" onClick={remove}>
+                {isActive(run) ? "Stop" : "Delete"}
+              </button>
             </div>
           </div>
         </header>
 
-        {problem && <p className="stats__problem" role="alert">{problem}</p>}
+        {problem && (
+          <p className="stats__problem" role="alert">
+            {problem}
+          </p>
+        )}
         <Progress run={run} />
 
         {stats && (
           <>
             <section className="kpis" aria-label="Totals">
-              <Kpi label="Games simulated" value={count(stats.games)} sub={isActive(run) ? `of ${count(run.config.games)}` : undefined} />
+              <Kpi
+                label="Games simulated"
+                value={count(stats.games)}
+                sub={isActive(run) ? `of ${count(run.config.games)}` : undefined}
+              />
               <Kpi label="Rounds played" value={count(stats.rounds)} />
               <Kpi
                 label="Rounds per game"
                 value={stats.roundsPerGame.mean?.toFixed(2) ?? "–"}
                 sub={`shortest ${stats.roundsPerGame.min}, longest ${stats.roundsPerGame.max}`}
               />
-              <Kpi label="Tied rounds" value={count(stats.tiedRounds)} sub={`${pct(stats.tiedRounds / stats.rounds)} of rounds, a win for each`} />
+              <Kpi
+                label="Tied rounds"
+                value={count(stats.tiedRounds)}
+                sub={`${pct(stats.tiedRounds / stats.rounds)} of rounds, a win for each`}
+              />
             </section>
 
             <div className="stats__filters">
@@ -169,7 +194,10 @@ export default function Results() {
                     />
                   </Card>
 
-                  <Card title="Round win rate" note="Rounds won. A tied showdown counts as a win for everyone in the tie.">
+                  <Card
+                    title="Round win rate"
+                    note="Rounds won. A tied showdown counts as a win for everyone in the tie."
+                  >
                     <RateBars
                       reference={0.25}
                       referenceLabel="25%"
@@ -187,7 +215,11 @@ export default function Results() {
                       <ConvergenceChart
                         reference={0.25}
                         games={stats.convergence.map((pt) => pt.games)}
-                        series={rows.map((r, i) => ({ label: r.label, color: r.color, points: stats.convergence!.map((pt) => pt[shown][i]) }))}
+                        series={rows.map((r, i) => ({
+                          label: r.label,
+                          color: r.color,
+                          points: stats.convergence!.map((pt) => pt[shown][i]),
+                        }))}
                       />
                     ) : (
                       <p className="notice">Needs a few more games.</p>
@@ -220,7 +252,6 @@ export default function Results() {
                     />
                   </Card>
 
-
                   <Card
                     title="Priest follow-up"
                     note="Chances to use a Priest look on the next turn (a Guard, or a Baron that wins, against the seen player), and how often it was taken. Looks made unreliable since (the seen player played that kind of card, or was hit by a Prince or King) don't count."
@@ -235,7 +266,10 @@ export default function Results() {
                   </Card>
                 </div>
                 <div className="stats__column">
-                  <Card title="Baron comparisons" note="Outcomes of the Barons each player played. Right: Barons played.">
+                  <Card
+                    title="Baron comparisons"
+                    note="Outcomes of the Barons each player played. Right: Barons played."
+                  >
                     <BaronBars rows={rows} />
                   </Card>
 
@@ -319,14 +353,18 @@ function Progress({ run }: { run: RunRecord }) {
   if (run.status === "outdated") {
     return (
       <p className="notice">
-        This run was saved by an older version of the stats (format {run.savedFormat}), so its numbers aren't shown.
-        Its settings and seed are kept: Run again plays the same games and works them out the current way
-        (as long as the bots haven't changed since).
+        This run was saved by an older version of the stats (format {run.savedFormat}), so its numbers aren't shown. Its
+        settings and seed are kept: Run again plays the same games and works them out the current way (as long as the
+        bots haven't changed since).
       </p>
     );
   }
   if (run.status === "failed") {
-    return <p className="stats__problem" role="alert">This run stopped with an error: {run.error}</p>;
+    return (
+      <p className="stats__problem" role="alert">
+        This run stopped with an error: {run.error}
+      </p>
+    );
   }
   if (!isActive(run)) return null;
   const { done, total } = run.progress;
@@ -334,7 +372,9 @@ function Progress({ run }: { run: RunRecord }) {
     <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
       <div className="progress__text">
         <strong>{run.status === "queued" ? "Waiting for the run ahead…" : "Simulating…"}</strong>
-        <span>{count(done)} / {count(total)} games</span>
+        <span>
+          {count(done)} / {count(total)} games
+        </span>
       </div>
       <div className="progress__track">
         <div className="progress__fill" style={{ width: `${(done / total) * 100}%` }} />
@@ -365,7 +405,10 @@ function NumbersTable({ rows, stats }: { rows: { label: string; color: string; l
         <tbody>
           {rows.map(({ label, color, line }) => (
             <tr key={label}>
-              <th scope="row"><span className="swatch" style={{ background: color }} />{label}</th>
+              <th scope="row">
+                <span className="swatch" style={{ background: color }} />
+                {label}
+              </th>
               <td>{count(line.games)}</td>
               <td>{count(line.gameWins)}</td>
               <td>{rateText(line.gameWinRate)}</td>

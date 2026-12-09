@@ -19,7 +19,13 @@ export type TimeSeries = { label: string; color: string; points: TimePoint[] }; 
 const HEIGHT = 220;
 const M = { top: 12, right: 16, bottom: 30, left: 64 };
 
-export function TimeLines({ xs, series, xLabel, tipTitle, ariaLabel }: {
+export function TimeLines({
+  xs,
+  series,
+  xLabel,
+  tipTitle,
+  ariaLabel,
+}: {
   xs: number[];
   series: TimeSeries[];
   xLabel: (x: number) => string; // axis tick text
@@ -73,7 +79,8 @@ export function TimeLines({ xs, series, xLabel, tipTitle, ariaLabel }: {
     xs.forEach((v, i) => Math.abs(v - at) < Math.abs(xs[best] - at) && (best = i));
     setHover(best);
     const rows = series.map((s) => ({ s, p: s.points[best] })).sort((a, b) => (b.p?.y ?? -1) - (a.p?.y ?? -1));
-    tip.show(e, (
+    tip.show(
+      e,
       <>
         <div className="tip__title">{tipTitle(xs[best])}</div>
         {rows.map(({ s, p }) => (
@@ -84,8 +91,8 @@ export function TimeLines({ xs, series, xLabel, tipTitle, ariaLabel }: {
             label={p?.n != null ? `${s.label} · ${p.n.toLocaleString("en-US")} turns` : s.label}
           />
         ))}
-      </>
-    ));
+      </>,
+    );
   };
 
   return (
@@ -105,21 +112,49 @@ export function TimeLines({ xs, series, xLabel, tipTitle, ariaLabel }: {
               {yTicks.map((v) => (
                 <g key={v}>
                   <line className="grid" x1={0} x2={w} y1={y(v)} y2={y(v)} />
-                  <text className="axis" x={-8} y={y(v)} dy="0.32em" textAnchor="end">{v === 0 ? "0" : secs(v)}</text>
+                  <text className="axis" x={-8} y={y(v)} dy="0.32em" textAnchor="end">
+                    {v === 0 ? "0" : secs(v)}
+                  </text>
                 </g>
               ))}
-              {xs.map((v, i) => i % labelEvery === 0 && (
-                <text key={v} className="axis" x={x(v)} y={h + 18} textAnchor="middle">{xLabel(v)}</text>
-              ))}
+              {xs.map(
+                (v, i) =>
+                  i % labelEvery === 0 && (
+                    <text key={v} className="axis" x={x(v)} y={h + 18} textAnchor="middle">
+                      {xLabel(v)}
+                    </text>
+                  ),
+              )}
 
-              {series.map((s) => <path key={`b${s.label}`} d={bands(s.points)} fill={s.color} opacity={0.12} />)}
               {series.map((s) => (
-                <path key={`l${s.label}`} d={path(s.points)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                <path key={`b${s.label}`} d={bands(s.points)} fill={s.color} opacity={0.12} />
+              ))}
+              {series.map((s) => (
+                <path
+                  key={`l${s.label}`}
+                  d={path(s.points)}
+                  fill="none"
+                  stroke={s.color}
+                  strokeWidth={2}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
               ))}
               {/* a dot on every point, so a line of one point still shows */}
-              {series.map((s) => s.points.map((p, i) => p && (
-                <circle key={`d${s.label}${i}`} cx={x(xs[i])} cy={y(p.y)} r={hover === i ? 4 : 2.5} fill={s.color} />
-              )))}
+              {series.map((s) =>
+                s.points.map(
+                  (p, i) =>
+                    p && (
+                      <circle
+                        key={`d${s.label}${i}`}
+                        cx={x(xs[i])}
+                        cy={y(p.y)}
+                        r={hover === i ? 4 : 2.5}
+                        fill={s.color}
+                      />
+                    ),
+                ),
+              )}
 
               {hover != null && <line className="crosshair" x1={x(xs[hover])} x2={x(xs[hover])} y1={0} y2={h} />}
 

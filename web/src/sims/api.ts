@@ -11,7 +11,10 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
   });
   if (!r.ok) {
     // FastAPI puts the reason in "detail" (e.g. "Every player needs a different name.")
-    const detail = await r.json().then((b) => b?.detail).catch(() => null);
+    const detail = await r
+      .json()
+      .then((b) => b?.detail)
+      .catch(() => null);
     throw new Error(typeof detail === "string" ? detail : `HTTP ${r.status}`);
   }
   return (r.status === 204 ? null : r.json()) as Promise<T>;
