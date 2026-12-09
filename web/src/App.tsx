@@ -18,7 +18,7 @@ function App() {
         <Route path="/play/table" element={<Play />} />
         <Route path="/stats" element={<History />} />
         <Route path="/stats/:id" element={<Results />} />
-        {/* the UI overhaul's workbench: tokens, components, candidate palettes (not in the menu) */}
+        {/* the UI overhaul's workbench: every token and component (not in the menu) */}
         <Route path="/styleguide" element={<Styleguide />} />
       </Routes>
     </BrowserRouter>

@@ -12,26 +12,25 @@
 /* Tailwind's dark: prefix follows our data-theme attribute (theme.ts), not a .dark class */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-:root,
-[data-palette="current"] { /* [data-palette]: the "Current" preview on /styleguide (palette.ts) */
-  /* Core palette */
-  --text: #2a2829;
-  --text-muted: #6a6663;
-  --background: #f1f1ec;
-  --surface: #fafaf6; /* card faces, raised panels */
-  --primary: #5e6140; /* lightened from #43442B */
-  --secondary: #d0c7b3;
-  --accent: #939575;
-  --accent-soft: #c9cbb2;
+:root {
+  /* Core palette: "Moss", beige paper and a muted moss green (picked on /styleguide, Dec 2026) */
+  --text: #262620;
+  --text-muted: #6c6a5d;
+  --background: #f1eee5;
+  --surface: #faf8f2; /* card faces, raised panels */
+  --primary: #4f5e3e; /* moss green for text and lines */
+  --secondary: #d9d3c3; /* lines, borders */
+  --accent: #97a07e; /* mid-tone: card art, numbers */
+  --accent-soft: #dde1cc; /* pale fill: selected, chips */
 
-  --primary-fill: var(--primary); /* olive used as a background (buttons, your seat); --primary is for text and lines */
-  --on-primary: #fafaf6; /* text on --primary-fill and on the felt (the felt stays green in both themes) */
-  --shadow: 42 40 41; /* RGB channels, used as rgb(var(--shadow) / 45%) */
+  --primary-fill: var(--primary); /* green used as a background (buttons, your seat); --primary is for text and lines */
+  --on-primary: #faf8f2; /* text on --primary-fill and on the felt */
+  --shadow: 38 38 32; /* RGB channels, used as rgb(var(--shadow) / 45%) */
 
-  /* The Play table's felt (Play.css). Not swapped by the dark theme: the felt stays green in both. */
-  --felt-1: #6f754a;    /* centre */
-  --felt-2: #555b3b;    /* edge */
-  --felt-glow: 148 154 102; /* RGB channels of the light pool in the middle */
+  /* The Play table's felt (Play.css): a little darker in dark mode, green in both. */
+  --felt-1: #5e6e4a;    /* centre */
+  --felt-2: #46543a;    /* edge */
+  --felt-glow: 140 156 108; /* RGB channels of the light pool in the middle */
 
   /* Status chips and error boxes */
   --warn-bg: #f6ecd2;
@@ -79,20 +78,23 @@
 /* Dark mode: <html data-theme="dark">, set by src/theme.ts (and before the
    first paint by the little script in index.html). Only the tokens change;
    every component reads them, so nothing else needs a dark variant. */
-:root[data-theme="dark"],
-[data-theme="dark"] [data-palette="current"] {
-  --text: #e9e8e1;
-  --text-muted: #a29e96;
-  --background: #1a1b16;
-  --surface: #24251f;
-  --primary: #8a8f5f; /* lifted so it still reads as text on the dark background */
-  --primary-fill: #5c6040; /* but fills stay deep, so white text on them stays readable */
-  --secondary: #3b3c33;
-  --accent: #7a7d5c;
-  --accent-soft: #3e4030;
+:root[data-theme="dark"] {
+  --text: #e8e4d8;
+  --text-muted: #a29d8e;
+  --background: #171712;
+  --surface: #201f19;
+  --primary: #a9b88e; /* lifted so it still reads as text on the dark background */
+  --primary-fill: #56663f; /* but fills stay deep, so white text on them stays readable */
+  --secondary: #36352c;
+  --accent: #7d8763;
+  --accent-soft: #2d3224;
 
-  --on-primary: #fafaf6;
+  --on-primary: #f4f1e8;
   --shadow: 0 0 0;
+
+  --felt-1: #51603f;
+  --felt-2: #3b4630;
+  --felt-glow: 120 138 92;
 
   --warn-bg: #3d3216;
   --warn-text: #e9c97a;
@@ -128,12 +130,12 @@
   --below-3: #ec7a79;  --below-3-ink: #1a1010;
 
   /* the paper of the playing cards in dark mode (the .card rule below) */
-  --card-surface: #e6e5dc;
-  --card-text: #2a2829;
-  --card-text-muted: #6a6663;
-  --card-secondary: #c9c1ad;
-  --card-accent: #939575;
-  --card-accent-soft: #c9cbb2;
+  --card-surface: #e6e2d5;
+  --card-text: #262620;
+  --card-text-muted: #6c6a5d;
+  --card-secondary: #cfc8b6;
+  --card-accent: #97a07e;
+  --card-accent-soft: #dde1cc;
 
   color-scheme: dark;
 }

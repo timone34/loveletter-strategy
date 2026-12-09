@@ -16,20 +16,19 @@ npm run format -- src/some/File.tsx   # Prettier on the files you name
 
 ## Where things are
 
-| Path                                 | What it is                                                                                                                                                                                    |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.html`                         | The page shell. Its inline script sets the light/dark theme before React starts, so the page never flashes.                                                                                   |
-| `vite.config.ts`                     | Vite plugins (React, Tailwind), the `@/` alias, and the proxy that forwards `/api` and `/ws` to the game server.                                                                              |
-| `components.json`                    | Settings for the shadcn CLI: where it puts components (`src/components/ui`), which CSS file holds the theme.                                                                                  |
-| `.prettierrc.json`                   | Code formatting. `prettier-plugin-tailwindcss` also sorts the classes in `className`, so long class lists read the same everywhere.                                                           |
-| `src/index.css`                      | **All colours and global styles.** The tokens (`--text`, `--surface`, ...) for light and dark, then an `@theme` block that maps them to Tailwind/shadcn names.                                |
-| `src/theme.ts`                       | The light/dark/system switch (sets `data-theme` on `<html>`).                                                                                                                                 |
-| `src/palettes.css`, `src/palette.ts` | **Temporary.** Candidate colour palettes and the switcher for them (sets `data-palette` on `<html>`). Gone once a palette is picked.                                                          |
-| `src/lib/utils.ts`                   | `cn()`: joins class names and resolves Tailwind conflicts (`cn("p-2", big && "p-4")` gives `p-4`).                                                                                            |
-| `src/components/`                    | Our shared components (`Card`, `Field`, `Header`, ...).                                                                                                                                       |
-| `src/components/ui/`                 | shadcn components, added with the CLI. They're our code now: edit them freely.                                                                                                                |
-| `src/pages/`                         | One folder per page: `home`, `setup`, `play`, `stats`, and `styleguide` (`/styleguide`, not in the menu: every colour, the type, and the components in one place, with the palette switcher). |
-| `src/sims/`                          | Talking to the server about simulation runs: API calls, types, formatting.                                                                                                                    |
+| Path                 | What it is                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `index.html`         | The page shell. Its inline script sets the light/dark theme before React starts, so the page never flashes.                                                        |
+| `vite.config.ts`     | Vite plugins (React, Tailwind), the `@/` alias, and the proxy that forwards `/api` and `/ws` to the game server.                                                   |
+| `components.json`    | Settings for the shadcn CLI: where it puts components (`src/components/ui`), which CSS file holds the theme.                                                       |
+| `.prettierrc.json`   | Code formatting. `prettier-plugin-tailwindcss` also sorts the classes in `className`, so long class lists read the same everywhere.                                |
+| `src/index.css`      | **All colours and global styles.** The tokens (`--text`, `--surface`, ...) for light and dark, then an `@theme` block that maps them to Tailwind/shadcn names.     |
+| `src/theme.ts`       | The light/dark/system switch (sets `data-theme` on `<html>`).                                                                                                      |
+| `src/lib/utils.ts`   | `cn()`: joins class names and resolves Tailwind conflicts (`cn("p-2", big && "p-4")` gives `p-4`).                                                                 |
+| `src/components/`    | Our shared components (`Card`, `Field`, `Header`, ...).                                                                                                            |
+| `src/components/ui/` | shadcn components, added with the CLI. They're our code now: edit them freely.                                                                                     |
+| `src/pages/`         | One folder per page: `home`, `setup`, `play`, `stats`, and `styleguide` (`/styleguide`, not in the menu: every colour, the type, and the components in one place). |
+| `src/sims/`          | Talking to the server about simulation runs: API calls, types, formatting.                                                                                         |
 
 ## Styling with Tailwind
 

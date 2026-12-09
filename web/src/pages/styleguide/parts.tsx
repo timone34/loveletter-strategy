@@ -1,12 +1,7 @@
-// Building blocks for the styleguide page: colour swatches, a small chart, a
-// patch of felt, and the compact preview used in "Compare all".
+// Building blocks for the styleguide page: colour swatches, a small chart, the
+// win-rate bars and a patch of felt.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Card as PlayingCard } from "@/components/Card";
-import type { CardId } from "@/components/cardData";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { PALETTES, type PaletteId } from "@/palette";
 import { FINALS, PLAYERS } from "./sample";
 
 // ----- Section: a titled block of the page -----
@@ -28,7 +23,7 @@ export function Section({ title, note, children }: { title: string; note?: strin
 export type Token = { name: string; use: string };
 
 // Reads each token's current value from the page. `deps` changes when the
-// palette or theme does, so the values are read again.
+// theme does, so the values are read again.
 export function Swatches({ tokens, deps }: { tokens: Token[]; deps: unknown[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -37,7 +32,7 @@ export function Swatches({ tokens, deps }: { tokens: Token[]; deps: unknown[] })
     if (!ref.current) return;
     const style = getComputedStyle(ref.current);
     setValues(Object.fromEntries(tokens.map((t) => [t.name, style.getPropertyValue(t.name).trim()])));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- deps is the caller's palette + theme
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- deps is the caller's theme
   }, deps);
 
   return (
@@ -135,71 +130,6 @@ export function Felt({ children, className = "" }: { children: ReactNode; classN
       }}
     >
       {children}
-    </div>
-  );
-}
-
-// ----- Preview: one palette in miniature, for "Compare all" -----
-
-const STRIP = [
-  "--background",
-  "--surface",
-  "--text",
-  "--text-muted",
-  "--secondary",
-  "--primary-fill",
-  "--accent",
-  "--accent-soft",
-];
-
-export function Preview({ id, active, onUse }: { id: PaletteId; active: boolean; onUse: () => void }) {
-  const info = PALETTES.find((p) => p.id === id)!;
-  const cards: CardId[] = ["priest", "princess"];
-  return (
-    // data-palette scopes the palette's tokens to this box (palettes.css)
-    <div data-palette={id} className="flex flex-col gap-4 rounded-2xl border bg-background p-5 text-foreground">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="font-semibold tracking-tight">{info.name}</h3>
-          <p className="text-sm text-muted-foreground">{info.note}</p>
-        </div>
-        <Button size="sm" variant={active ? "default" : "outline"} onClick={onUse}>
-          {active ? "In use" : "Use"}
-        </Button>
-      </div>
-
-      <div className="flex h-6 overflow-hidden rounded-md border">
-        {STRIP.map((t) => (
-          <span key={t} className="flex-1" style={{ background: `var(${t})` }} title={t} />
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm">Sit down</Button>
-        <Button size="sm" variant="outline">
-          Simulate
-        </Button>
-        <Badge variant="secondary">First to 3</Badge>
-        <Badge variant="outline">5,000 games</Badge>
-      </div>
-
-      <div className="rounded-xl border bg-card p-4">
-        <div className="mb-3 flex items-baseline justify-between">
-          <span className="text-sm font-medium">Latest run</span>
-          <span className="font-mono text-xs text-muted-foreground">g1:Q# B3&lt;#</span>
-        </div>
-        <WinBars />
-      </div>
-
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
-        <PlayingCard id="play" width="84px" />
-        <Felt className="gap-2 p-3">
-          {cards.map((c) => (
-            <PlayingCard key={c} id={c} width="56px" />
-          ))}
-          <PlayingCard faceDown width="56px" />
-        </Felt>
-      </div>
     </div>
   );
 }

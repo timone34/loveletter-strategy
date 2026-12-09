@@ -1,10 +1,8 @@
 // /styleguide: every colour token and the building blocks of the new look, in
-// one place, with a switcher between candidate palettes (src/palette.ts) and
-// light/dark. Not linked from the menu; it's a workbench for the UI overhaul
-// (docs/ui-overhaul.md, phase 2). The palette picked here applies to the whole
-// site until it's changed back to "Current".
+// one place, in light and dark. Not linked from the menu; it's the workbench
+// and reference for the UI overhaul (docs/ui-overhaul.md): tune tokens in
+// index.css and check them here by eye.
 
-import { useState } from "react";
 import { Card as PlayingCard } from "@/components/Card";
 import type { CardId } from "@/components/cardData";
 import { Footer, Header } from "@/components/Header";
@@ -15,11 +13,9 @@ import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { PALETTES, usePalette, type PaletteId } from "@/palette";
 import { useTheme, type Theme } from "@/theme";
-import { Felt, MiniChart, Preview, Section, Swatches, WinBars, type Token } from "./parts";
+import { Felt, MiniChart, Section, Swatches, WinBars, type Token } from "./parts";
 import { FINALS, PLAYERS } from "./sample";
 
 const CORE: Token[] = [
@@ -70,37 +66,21 @@ const LLN = [
 ];
 
 export default function Styleguide() {
-  const { palette, setPalette } = usePalette();
   const { theme, setChoice } = useTheme();
-  const [view, setView] = useState("details");
-  const current = PALETTES.find((p) => p.id === palette)!;
-  const deps = [palette, theme];
+  const deps = [theme];
 
   return (
     <div className="page">
       <Header />
-      <Tabs value={view} onValueChange={setView} className="mx-auto w-full max-w-[1240px] gap-8 px-8 pb-16">
+      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-8 pb-16">
         {/* the controls stay on screen while scrolling */}
         <div className="sticky top-0 z-10 -mx-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-b bg-background/90 px-8 py-4 backdrop-blur">
           <div className="mr-auto">
             <h1 className="text-2xl font-semibold tracking-tight">Styleguide</h1>
             <p className="text-sm text-muted-foreground">
-              Pick a palette here; the whole site follows until you switch back to Current.
+              The Moss palette, Geist, and the components built on them. Every value lives in index.css.
             </p>
           </div>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            value={palette}
-            onValueChange={(v) => v && setPalette(v as PaletteId)}
-            aria-label="Palette"
-          >
-            {PALETTES.map((p) => (
-              <ToggleGroupItem key={p.id} value={p.id}>
-                {p.name}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
           <ToggleGroup
             type="single"
             variant="outline"
@@ -111,22 +91,14 @@ export default function Styleguide() {
             <ToggleGroupItem value="light">Light</ToggleGroupItem>
             <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
           </ToggleGroup>
-          <TabsList>
-            <TabsTrigger value="details">Details</TabsTrigger>
-            <TabsTrigger value="compare">Compare all</TabsTrigger>
-          </TabsList>
         </div>
 
-        <TabsContent value="details" className="flex flex-col gap-12">
-          <p className="max-w-2xl text-muted-foreground">
-            <span className="font-semibold text-foreground">{current.name}.</span> {current.note}
-          </p>
-
-          <Section title="Colours" note="The tokens a palette sets. Values update as you switch.">
+        <div className="flex flex-col gap-12">
+          <Section title="Colours" note="The colour tokens, with their values in the current theme.">
             <Swatches tokens={CORE} deps={deps} />
           </Section>
 
-          <Section title="Fixed colours" note="Not part of a palette: players keep their colours everywhere.">
+          <Section title="Fixed colours" note="Players keep their colours everywhere, whatever the palette.">
             <Swatches tokens={FIXED} deps={deps} />
           </Section>
 
@@ -279,16 +251,8 @@ export default function Styleguide() {
               </Felt>
             </div>
           </Section>
-        </TabsContent>
-
-        <TabsContent value="compare">
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {PALETTES.map((p) => (
-              <Preview key={p.id} id={p.id} active={palette === p.id} onUse={() => setPalette(p.id)} />
-            ))}
-          </div>
-        </TabsContent>
-      </Tabs>
+        </div>
+      </div>
       <Footer />
     </div>
   );

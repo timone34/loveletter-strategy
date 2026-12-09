@@ -147,7 +147,7 @@
   border-radius: 50%;
   background: var(--on-primary);
   box-shadow: 0 2px 4px rgb(0 0 0 / 35%), inset 0 0 0 2px rgb(0 0 0 / 12%);
-  color: #2a2829; /* on the white token in both themes */
+  color: #262620; /* on the white token in both themes */
   font-family: var(--font-display);
   font-size: 0.65rem;
   font-weight: 800;

@@ -81,8 +81,10 @@ What the mix takes from each:
   hero, the "latest run" strip, earthy colours.
 - **Fonts: Geist** everywhere (JetBrains Mono is gone), **Geist Mono** only for text that has to line
   up like code (LLN lines). Digits are tabular site-wide, so numbers still line up in tables.
-- **Colours: still open.** The owner likes earthy palettes (whites/blacks, beiges, greens); 01's green
-  is a touch too bright, 05's mint is out. See Q1 below.
+- **Colours: "Moss"** (decided 2026-12-09): beige paper and a muted moss green, picked on `/styleguide`
+  from four earthy candidates (Moss, Sage, Clay, Ink; the others are in commit a340b8a if ever wanted).
+  The owner likes earthy palettes (whites/blacks, beiges, greens); 01's green was a touch too bright,
+  05's mint is out.
 
 Earthy tones and a dev-tool look go together fine: the "tool" feeling comes from structure (panels,
 borders, density, mono for code, shortcuts), not from neon colours. A warm dark theme (a brown-black
@@ -96,7 +98,7 @@ the felt), fix what's inconsistent, and be bolder where the current look is flat
 
 ### Colour
 
-**Q1. Overall palette direction?** **Open (see 0.3): earthy, less bright than 01's green, no mint.**
+**Q1. Overall palette direction?** **Decided (see 0.3): "Moss", earthy, less bright than 01's green, no mint.**
 - A. Current olive/khaki, only made consistent.
 - **B. "Sage & paper": keep the warm paper background, move the primary from khaki-olive to a clearer,
   deeper green, and use light green (your favourite) for highlights: active tab, selected seat,
@@ -219,15 +221,13 @@ phase 4 anyway.
 - [x] Fonts: Geist and Geist Mono, self-hosted from npm (`@fontsource-variable/*`, no more Google
       Fonts). `--font-display`/`--font-body` are Geist, `--font-code` is Geist Mono (Tailwind's
       `font-mono`); digits are tabular site-wide.
-- [ ] Palette, light + dark (open: earthy, see 0.3). Four candidates are ready to judge on
-      `/styleguide`: Moss, Sage, Clay and Ink, next to Current (`src/palettes.css`). A pick there applies
-      to the whole site, so every page can be tried in it. Once chosen, its values move into `index.css`
-      and the switcher goes (steps in the header of `palettes.css`).
+- [x] Palette, light + dark: "Moss" (see 0.3), now the tokens in `index.css`. Chosen on `/styleguide`
+      from four candidates with a site-wide switcher; the switcher and the other candidates are gone
+      (still in commit a340b8a). Charts, warnings and errors kept their colours.
 - [ ] Type scale, radii, shadows, motion tokens. All in `index.css`, nowhere else.
 - [x] A hidden `/styleguide` page showing every token and component in both themes: the place to tune
-      colours by eye, and a reference when building pages by hand. It has a palette and light/dark
-      switcher, a Details view (colours with their values, type, controls, panels, cards and felt) and a
-      Compare all view (every palette in miniature). Added early for it: shadcn `Button`, `Badge`,
+      colours by eye, and a reference when building pages by hand. A light/dark switch, colours with
+      their values, type, controls, panels, cards and felt. Added early for it: shadcn `Button`, `Badge`,
       `Card`, `Input`, `Label`, `Switch`, `Tabs`, `Toggle`/`ToggleGroup`, `Kbd`, `Separator`, still in
       shadcn's own shapes (phase 3 restyles them). Also new: felt tokens (`--felt-*`) for the Play table,
       `--card-*` tokens for the cards' paper in dark mode, `text-link`, and `--muted-mix`. The global
