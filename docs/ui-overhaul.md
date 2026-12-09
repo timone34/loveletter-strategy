@@ -1,0 +1,248 @@
+# UI overhaul roadmap
+
+Branch: `claude/ui-overhaul` (and smaller `claude/ui-*` branches off it per phase, if a phase gets big).
+
+Goal: one consistent look across Home, Setup, Play/Watch, History and Stats, built from a small set of
+shared components, with Tailwind CSS instead of ~3,800 lines of hand-written CSS in 20 files. Keep the
+identity (paper, green, mono type, the felt table), but big changes are allowed where they help.
+
+Status markers: `[ ]` todo, `[~]` in progress, `[x]` done.
+
+---
+
+## 0. Decisions
+
+### 0.1 Move the npm project to the repo root? **No (recommended)**
+
+`web/` holds `package.json`, `node_modules/`, `tsconfig*.json`, `eslint.config.js`, `vite.config.ts`
+and `index.html`. Moving them to the root would:
+
+- mix ~8 frontend config files and a 200 MB `node_modules/` into a repo that is Python first;
+- make pytest, the Python type checker and VS Code's Python tooling crawl past `node_modules/`;
+- gain nothing in features: shadcn, Tailwind and Vite all work in a subfolder (`components.json` simply
+  lives in `web/`).
+
+What a root move *would* give is one place to type the start command. We get that more cheaply with a
+single `python dev.py` that starts uvicorn and Vite together (phase 6).
+
+### 0.2 shadcn/ui + Tailwind? **Yes, done step by step (recommended)**
+
+What they are:
+
+- **Tailwind CSS** styles elements with small utility classes in the JSX
+  (`className="rounded-lg border bg-card p-4"`) instead of a separate `.css` file per component. Colours,
+  spacing and radii come from one theme, so pages can't drift apart.
+- **shadcn/ui** isn't a dependency: its CLI copies the source of a component (Button, Select, Dialog...)
+  into `web/src/components/ui/`. You own and edit that code. Underneath are Radix UI primitives, which
+  handle keyboard navigation, focus and screen readers.
+
+Why it fits this site:
+
+- The site already has its own versions of what shadcn ships: `Segmented`, `Toggle`, the `<select>` in
+  `BotTiles`, `.btn`/`.ghost-btn`/`.link-btn`/`.chip`/`.status` in `common.css`, `title=` tooltips, the
+  theme button. Each is slightly different from page to page (e.g. on a Stats page the "First to 3" chip
+  looks the same as the "Delete" button).
+- Dark mode already works through CSS variables (`index.css` + `theme.ts`). shadcn themes the same way,
+  so the existing tokens carry over almost one to one.
+- Missing pieces come free: Dialog (round summary), Sheet (cheat sheet), AlertDialog (delete runs),
+  Tooltip with keyboard hints, toasts (run finished, connection lost), Table, ScrollArea.
+
+What it does *not* fix, and stays custom:
+
+- The playing card (`Card.tsx`, container-query sizing), the felt table layout and the card flights
+  (`motion/`) are bespoke. They move to Tailwind, but no shadcn component replaces them.
+- The hand-written SVG charts stay. shadcn's chart component wraps Recharts; switching would risk the
+  stats visuals for no gain. Only the panels around the charts change.
+
+Approach: **no big-bang rewrite.** Tailwind and the old CSS can live side by side, so we convert one
+page at a time and delete each `.css` file once its page no longer uses it. The site keeps working
+after every step, so you can test any commit.
+
+> Gotcha for later: Tailwind v4 puts its classes in CSS `@layer`s, and plain (unlayered) CSS always beats
+> layered CSS. While a component still has an old class, that class wins over Tailwind utilities on the
+> same element. So convert a component completely, then remove its old class.
+
+---
+
+## 1. Design questions (please answer; my recommendation is in **bold**)
+
+Faithful but not timid: keep what makes the site recognisable (paper surfaces, green, monospace,
+the felt), fix what's inconsistent, and be bolder where the current look is flat.
+
+### Colour
+
+**Q1. Overall palette direction?**
+- A. Current olive/khaki, only made consistent.
+- **B. "Sage & paper": keep the warm paper background, move the primary from khaki-olive to a clearer,
+  deeper green, and use light green (your favourite) for highlights: active tab, selected seat,
+  hover, focus ring, "your turn".** Today light green barely appears; this makes it the site's signature.
+- C. "Royal court": deep green felt + wax-seal red + muted gold. Most themed, also the busiest.
+- D. Neutral shadcn grey (zinc) with a green accent. Clean, but generic.
+
+Starting values for B (to tune on screen):
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| background | `#f3f2ec` paper | `#121512` | page |
+| card | `#fbfaf6` | `#1b1f1b` | panels, tiles |
+| foreground | `#1f241f` | `#e6e8e1` | text |
+| muted-foreground | `#626a60` | `#9aa295` | hints, labels |
+| primary | `#3e5a3a` deep green | `#7fa872` | main buttons, links |
+| accent | `#cfe5bf` light green | `#2c3d29` | active/selected/hover fills |
+| ring | `#8fbf7a` | `#8fbf7a` | focus |
+| border | `#dcd8cb` | `#2b302a` | lines |
+| felt | `#355238` | `#26392a` | the table (stays green in both themes) |
+
+**Q2. A second accent colour?** **Yes, a wax-seal red (`#b3413a`) used sparingly: favour tokens
+(the hearts, now grey outlines), "eliminated", destructive buttons.** It's the "love letter" colour.
+Alternative: green only.
+
+**Q3. Seat/series colours (blue, orange, green, magenta)?** **Keep them.** They're tested for contrast in
+both themes and are the player identity on the table and in every chart. Only small tweaks if one
+clashes with the new greens (the series green is the most likely candidate).
+
+### Type
+
+**Q4. Fonts?** Today everything is JetBrains Mono.
+- A. Keep JetBrains Mono everywhere.
+- **B. JetBrains Mono for headings, numbers, labels, chips, LLN and the cards; a sans for paragraphs and
+  descriptions (Geist Sans, or IBM Plex Sans).** Long text (home intro, bot descriptions, chart
+  captions) reads much easier, and the mono still sets the tone.
+- C. Switch both to a matched family: Geist + Geist Mono.
+- D. Add a serif (e.g. Fraunces) for the hero and card names, for a "letter/court" feel. Can combine
+  with B.
+
+Also: **self-host the fonts via `@fontsource-variable/*` npm packages** instead of Google Fonts, so the
+site works offline and doesn't flash a fallback font.
+
+**Q5. Type scale?** **A fixed scale (12 / 14 / 16 / 20 / 28 / 40 / 64 px) instead of today's many
+one-off sizes (0.62rem, 0.72rem, 0.75rem, 0.78rem, ...).** Uppercase letter-spaced labels
+("SEAT 1", "TABLE NAME") stay; they're a nice signature.
+
+### Shape and components
+
+**Q6. Buttons: pills or rounded rectangles?**
+- A. Pills everywhere (current).
+- **B. Rounded rectangles (8px) for buttons, pills only for chips/badges/status.** Then you can tell
+  "a fact about this run" from "something you can click" at a glance.
+
+**Q7. Radius and depth?** **One radius scale (6 / 10 / 16 px, cards 16), borders over shadows, and a
+shadow only on things that float (playing cards, dialogs, menus, the sticky "Sit down" bar).**
+
+**Q8. Density?** **Slightly denser on Stats and History (data pages), roomy on Home and Setup.** Today
+both are equally roomy, which makes Stats long to scroll.
+
+### Layout and pages
+
+**Q9. Navigation?** **Keep a top bar (4–5 pages don't need a sidebar), but make it a real nav: clear
+active state, a "New" primary button, the theme as a Light/Dark/System menu, and room for a future
+"Bots" page.**
+
+**Q10. Play table?** It's built for fullscreen, but in a normal 1600×900 window the bottom seat is cut
+off. **On `/play/table`, hide the site header and footer and give the table its own compact top bar
+(name, score, toolbar), so it fits a 1080p window without fullscreen. Lighter seat panels (fewer nested
+glass boxes) and a richer felt.**
+
+**Q11. Card design?** Rule today: all cards look the same, only the LLN letter differs.
+- A. Keep that.
+- **B. Keep the big LLN letter as the hero (it ties in with the notation, nice for the video), and add a
+  small original icon per card plus a colour band by value (low = cool, high = warm).** Easier to read
+  a hand at a glance, in the game and on video.
+- C. Fully illustrated cards. A big job; later, if ever.
+
+**Q12. Home page?** **Keep the "pick a card" hero (it's the most distinctive screen), add a short
+"latest run" or "ladder so far" strip under it once the Bots page exists.**
+
+**Q13. Video/recording mode?** **Yes, later: a "presentation" toggle in Watch mode (bigger type, no
+toolbar, 1920×1080 safe layout) for capturing footage.**
+
+**Q14. Motion?** **Keep `motion` for card flights. Add a few standard durations/easings as tokens, used by
+hovers, dialogs and flights alike.** Respect `prefers-reduced-motion`.
+
+---
+
+## 2. Phases
+
+Each phase ends with: `npm run build` and `npm run lint` pass, `pytest` passes (where the server is
+touched), and Playwright screenshots of every page in light + dark at 1600×900 look right (compared with
+the baseline from phase 1). You test, then we move on.
+
+### Phase 1: Foundation, no visual change `[ ]`
+- [ ] Baseline screenshots of every page (light/dark) to compare against later.
+- [ ] Install Tailwind v4 (`tailwindcss`, `@tailwindcss/vite`), add the plugin to `vite.config.ts`.
+- [ ] `@/` import alias (`tsconfig.app.json` `paths` + `vite.config.ts` `resolve.alias`).
+- [ ] `npx shadcn@latest init` in `web/`: creates `components.json` (CLI settings) and
+      `src/lib/utils.ts` (`cn()`, which merges class names). Radix as the primitive library.
+- [ ] Token bridge in `index.css`: shadcn's names (`--background`, `--foreground`, `--card`, `--primary`,
+      `--primary-foreground`, `--muted-foreground`, `--accent`, `--border`, `--input`, `--ring`,
+      `--destructive`, `--chart-1..4`, `--radius`) mapped onto the existing tokens, plus
+      `@theme inline` so Tailwind sees them. Watch the name clash: our `--secondary` is a *border*
+      colour, shadcn's `secondary` is a button fill.
+- [ ] Dark mode variant on our attribute: `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));`
+      so `theme.ts` and the no-flash script in `index.html` keep working unchanged.
+- [ ] Prettier + `prettier-plugin-tailwindcss` (sorts class names, so long class lists stay readable).
+- [ ] Replace the Vite template `web/README.md` with a short "how the frontend is organised".
+
+### Phase 2: Design tokens and the new look `[ ]`
+- [ ] Apply the answers to section 1: palette (light + dark), fonts (self-hosted), type scale, radii,
+      shadows, motion tokens. All in `index.css`, nowhere else.
+- [ ] A hidden `/styleguide` page showing every token and component in both themes: the place to tune
+      colours by eye, and a reference when building pages by hand.
+
+### Phase 3: Shared components `[ ]`
+Add shadcn components and restyle them to the new look; replace the old ones:
+
+| Today | Becomes |
+|---|---|
+| `.btn`, `.ghost-btn`, `.link-btn`, `.btn--primary/--danger` | `Button` (variants: default, outline, ghost, link, destructive; sizes) |
+| `.chip`, `.status--*` | `Badge` (variants: outline, running, outdated, failed) |
+| `Segmented`, mode switch, "By player / bot / seat" | `ToggleGroup` (settings) or `Tabs` (switches a view) |
+| `Toggle` | `Switch` + `Label` |
+| `Field` | shadcn `Field` / `Label` / `Input` |
+| `<select>` in `BotTiles` | `Select` |
+| `title=` tooltips | `Tooltip` (with `Kbd` for shortcuts on the table toolbar) |
+| theme button | `DropdownMenu` (Light / Dark / System) |
+| `.notice` | `Alert`; loading states `Skeleton` |
+| stat tiles, chart panels, seat and bot tiles | `Card` |
+| `Stepper` | stays ours, rebuilt from `Button` |
+| `SectionTitle` | stays ours, restyled |
+| (new) | `Dialog`, `AlertDialog`, `Sheet`, `ScrollArea`, `Table`, `Checkbox`, `Sonner` toasts |
+
+`common.css` shrinks to nothing and is deleted at the end of phase 4.
+
+### Phase 4: Pages, simplest first `[ ]`
+One commit (or a few) per page; delete the page's `.css` file when done.
+- [ ] Header + footer + page shell (new nav, Q9)
+- [ ] ComingSoon, Home (Q12)
+- [ ] Setup: `Field`, `BotTiles`, the summary bar
+- [ ] History: `Table` with checkboxes, `AlertDialog` for deleting runs, status `Badge`s
+- [ ] Stats (`Results`, `Performance`, `parts.tsx`): tiles, section headers, chart panels → `Card`;
+      `charts.css` → Tailwind classes on the SVG wrappers. **Chart maths and SVG stay untouched.**
+- [ ] Play table last (phase 5)
+
+### Phase 5: Play / Watch table `[ ]`
+- [ ] Own full-height layout without site chrome (Q10); fits 1920×1080 and 1600×900.
+- [ ] Toolbar → `ToggleGroup` + `Tooltip` + `Kbd`; cheat sheet → `Sheet`; round summary → `Dialog`;
+      action log → `ScrollArea`.
+- [ ] `Card.tsx` to Tailwind, keeping the container-query sizing; new card design (Q11).
+- [ ] Seats, deck pile, discard rows to Tailwind. `FlightLayer`/`plan.ts` keep working off `data-slot`;
+      check every animation after each change (Guard, Priest, Baron, Prince, King, eliminations,
+      history browsing back/forward).
+- [ ] Keyframes stay in CSS where that's clearer than utilities.
+
+### Phase 6: Project tidy-up `[ ]`
+- [ ] `dev.py` at the root: starts uvicorn and Vite together, one Ctrl+C stops both.
+- [ ] Optional: FastAPI serves `web/dist` in production, so a built site runs as one process.
+- [ ] README "Running it" section and CLAUDE.md "Webapp" section updated (Tailwind/shadcn conventions:
+      where tokens live, how to add a component, "no new `.css` files unless it's keyframes").
+- [ ] Optional: a GitHub Action running `pytest` + `npm run build` + `npm run lint` on every PR.
+
+### Phase 7: Polish `[ ]`
+- [ ] Accessibility pass: focus rings, contrast in both themes, keyboard paths on Setup and History.
+- [ ] `prefers-reduced-motion`.
+- [ ] Toasts: run finished, server unreachable, game ended.
+- [ ] Presentation mode for recording (Q13).
+
+### Later, not part of this overhaul
+Bots page (the ladder), bots' reasoning while watching, accounts/online play. They'll be quick to build
+once the components above exist.
