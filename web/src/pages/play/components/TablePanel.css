@@ -33,7 +33,7 @@
   padding: 0.1rem 0.35rem;
   border-radius: 6px;
   background: rgb(0 0 0 / 25%);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-code);
   font-size: 0.72rem;
   white-space: nowrap;
 }

@@ -187,7 +187,7 @@
 }
 
 .log__lln {
-  font-family: var(--font-display);
+  font-family: var(--font-code);
   font-size: 0.68rem;
   color: var(--primary);
 }

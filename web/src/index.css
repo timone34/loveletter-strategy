@@ -6,6 +6,8 @@
 @import "tailwindcss";      /* Tailwind itself: the reset ("preflight") and the utility classes */
 @import "tw-animate-css";   /* enter/exit animations used by shadcn components (dialogs, menus) */
 @import "shadcn/tailwind.css"; /* shadcn's helpers: data-open:, data-checked:, ... variants */
+@import "@fontsource-variable/geist";      /* the site font, served from our own bundle (no Google Fonts) */
+@import "@fontsource-variable/geist-mono"; /* only for text that must line up like code: LLN lines */
 
 /* Tailwind's dark: prefix follows our data-theme attribute (theme.ts), not a .dark class */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -61,8 +63,9 @@
   --below-2: #ef9a99;  --below-2-ink: #2a2829;
   --below-3: #d43c3b;  --below-3-ink: #fff;
 
-  --font-display: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
-  --font-body: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif; /* headings, labels, card letters */
+  --font-body: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "Geist Mono Variable", ui-monospace, "Cascadia Code", monospace; /* LLN and other code */
 
   color-scheme: light;
 }
@@ -174,7 +177,7 @@
 
   --font-sans: var(--font-body);
   --font-heading: var(--font-display);
-  --font-mono: var(--font-display);
+  --font-mono: var(--font-code);
 
   /* rounded-sm ... rounded-4xl, all scaled from --radius (shadcn's default steps) */
   --radius-sm: calc(var(--radius) * 0.6);
@@ -230,6 +233,7 @@ body {
   background: var(--background);
   color: var(--text);
   font: 400 1.0625rem/1.55 var(--font-body);
+  font-variant-numeric: tabular-nums; /* equal-width digits, so numbers line up in tables and counters */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

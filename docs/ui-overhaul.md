@@ -64,6 +64,31 @@ after every step, so you can test any commit.
 
 ---
 
+### 0.3 Look: a mix of directions 01 and 05 (decided 2026-12-09)
+
+Five landing-page directions were mocked up in Figma
+([file](https://www.figma.com/design/vg8cnbd9v1Knf4Rt2Sv3XB)): 01 Sage & Paper, 02 Royal Court,
+03 Confident, 04 Minimal, 05 Lab. The owner likes **01** (familiar: paper, greens, playing cards) and
+**05** (the dev-tool feel: panels, a live chart and real LLN on the page, keyboard hints, density).
+02, 03 and 04 are out.
+
+What the mix takes from each:
+
+- From **05 Lab**: the structure. Panels with thin borders instead of floating tiles, data on the page
+  (a chart, the latest run, LLN lines), keyboard shortcuts shown as `Kbd` chips, a pill-shaped top nav,
+  rounded-rectangle buttons, tighter density on data pages.
+- From **01 Sage & Paper**: the warmth and the game. Paper-like surfaces, the playing cards as the
+  hero, the "latest run" strip, earthy colours.
+- **Fonts: Geist** everywhere (JetBrains Mono is gone), **Geist Mono** only for text that has to line
+  up like code (LLN lines). Digits are tabular site-wide, so numbers still line up in tables.
+- **Colours: still open.** The owner likes earthy palettes (whites/blacks, beiges, greens); 01's green
+  is a touch too bright, 05's mint is out. See Q1 below.
+
+Earthy tones and a dev-tool look go together fine: the "tool" feeling comes from structure (panels,
+borders, density, mono for code, shortcuts), not from neon colours. A warm dark theme (a brown-black
+background, bone/beige text, a muted sage accent) reads as a serious tool and stays earthy; the light
+theme can stay paper and green.
+
 ## 1. Design questions (please answer; my recommendation is in **bold**)
 
 Faithful but not timid: keep what makes the site recognisable (paper surfaces, green, monospace,
@@ -71,7 +96,7 @@ the felt), fix what's inconsistent, and be bolder where the current look is flat
 
 ### Colour
 
-**Q1. Overall palette direction?**
+**Q1. Overall palette direction?** **Open (see 0.3): earthy, less bright than 01's green, no mint.**
 - A. Current olive/khaki, only made consistent.
 - **B. "Sage & paper": keep the warm paper background, move the primary from khaki-olive to a clearer,
   deeper green, and use light green (your favourite) for highlights: active tab, selected seat,
@@ -103,7 +128,7 @@ clashes with the new greens (the series green is the most likely candidate).
 
 ### Type
 
-**Q4. Fonts?** Today everything is JetBrains Mono.
+**Q4. Fonts?** **Decided: Geist + Geist Mono for LLN/code (see 0.3).** Was: everything JetBrains Mono.
 - A. Keep JetBrains Mono everywhere.
 - **B. JetBrains Mono for headings, numbers, labels, chips, LLN and the cards; a sans for paragraphs and
   descriptions (Geist Sans, or IBM Plex Sans).** Long text (home intro, bot descriptions, chart
@@ -190,9 +215,13 @@ History, two Stats pages, the Watch table and cheat sheet), except the arrow but
 seat, which are ~1.5px shorter (the reset removes the browser's button padding). They're rebuilt in
 phase 4 anyway.
 
-### Phase 2: Design tokens and the new look `[ ]`
-- [ ] Apply the answers to section 1: palette (light + dark), fonts (self-hosted), type scale, radii,
-      shadows, motion tokens. All in `index.css`, nowhere else.
+### Phase 2: Design tokens and the new look `[~]`
+- [x] Fonts: Geist and Geist Mono, self-hosted from npm (`@fontsource-variable/*`, no more Google
+      Fonts). `--font-display`/`--font-body` are Geist, `--font-code` is Geist Mono (Tailwind's
+      `font-mono`); digits are tabular site-wide.
+- [ ] Palette, light + dark (open: earthy, see 0.3). Easiest to settle on the `/styleguide` page below,
+      with a few candidate palettes side by side in the real components.
+- [ ] Type scale, radii, shadows, motion tokens. All in `index.css`, nowhere else.
 - [ ] A hidden `/styleguide` page showing every token and component in both themes: the place to tune
       colours by eye, and a reference when building pages by hand.
 
