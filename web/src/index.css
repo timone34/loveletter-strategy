@@ -1,3 +1,15 @@
+/* Global styles: Tailwind, the colour tokens (light + dark) and a few base rules.
+   Every colour on the site comes from the tokens below; pages read them as
+   var(--text) etc. in their .css files, or as Tailwind classes (bg-card,
+   text-muted-foreground, ...) through the @theme block further down. */
+
+@import "tailwindcss";      /* Tailwind itself: the reset ("preflight") and the utility classes */
+@import "tw-animate-css";   /* enter/exit animations used by shadcn components (dialogs, menus) */
+@import "shadcn/tailwind.css"; /* shadcn's helpers: data-open:, data-checked:, ... variants */
+
+/* Tailwind's dark: prefix follows our data-theme attribute (theme.ts), not a .dark class */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   /* Core palette */
   --text: #2a2829;
@@ -118,6 +130,94 @@
   --accent: #939575;
   --accent-soft: #c9cbb2;
 }
+
+/* ----- Tailwind / shadcn names for our tokens ---------------------------
+   shadcn components are written with classes like bg-primary or
+   text-muted-foreground. These lines tell Tailwind which of our tokens each
+   name means, so the components pick up our palette and switch with the
+   theme automatically. Mind the clashes: our --primary is olive *text*, but
+   shadcn's "primary" is a button *fill* (our --primary-fill); our
+   --secondary is a border colour, shadcn's "secondary" is a soft fill.
+   "inline" makes Tailwind write var(--surface) etc. into its classes instead
+   of copying the values, so the dark theme's values apply too. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--primary-fill);
+  --color-primary-foreground: var(--on-primary);
+  --color-secondary: var(--accent-soft);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--background);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--accent-soft);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--error-text);
+  --color-border: var(--secondary);
+  --color-input: var(--secondary);
+  --color-ring: var(--primary);
+
+  /* one per player, by lineup position (same as --series-*) */
+  --color-chart-1: var(--series-1);
+  --color-chart-2: var(--series-2);
+  --color-chart-3: var(--series-3);
+  --color-chart-4: var(--series-4);
+
+  /* status colours: bg-warn text-warn-foreground, bg-error text-error-foreground */
+  --color-warn: var(--warn-bg);
+  --color-warn-foreground: var(--warn-text);
+  --color-error: var(--error-bg);
+  --color-error-foreground: var(--error-text);
+
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-mono: var(--font-display);
+
+  /* rounded-sm ... rounded-4xl, all scaled from --radius (shadcn's default steps) */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.625rem; /* 10px: the base corner radius for shadcn components */
+}
+
+/* shadcn's base rules: lines and focus outlines default to the theme colours.
+   In a @layer, so any rule in our own .css files still wins over them. */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Legacy: Tailwind's reset (preflight) strips some browser defaults that the
+     old per-page .css files rely on. "revert" brings back the browser's own
+     value. Delete this block once every page is on Tailwind (roadmap phase 4). */
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: revert;
+  }
+  a {
+    color: revert;
+    text-decoration: revert;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    margin: revert;
+  }
+}
+
+/* ----- Base rules ----- */
 
 *,
 *::before,

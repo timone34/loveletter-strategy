@@ -1,7 +1,8 @@
 {
   "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ]
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
+  // only read by tools (the shadcn CLI) that look here for the "@/" alias; the compiler uses tsconfig.app.json
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
 }

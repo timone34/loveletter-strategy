@@ -167,21 +167,28 @@ Each phase ends with: `npm run build` and `npm run lint` pass, `pytest` passes (
 touched), and Playwright screenshots of every page in light + dark at 1600×900 look right (compared with
 the baseline from phase 1). You test, then we move on.
 
-### Phase 1: Foundation, no visual change `[ ]`
-- [ ] Baseline screenshots of every page (light/dark) to compare against later.
-- [ ] Install Tailwind v4 (`tailwindcss`, `@tailwindcss/vite`), add the plugin to `vite.config.ts`.
-- [ ] `@/` import alias (`tsconfig.app.json` `paths` + `vite.config.ts` `resolve.alias`).
-- [ ] `npx shadcn@latest init` in `web/`: creates `components.json` (CLI settings) and
-      `src/lib/utils.ts` (`cn()`, which merges class names). Radix as the primitive library.
-- [ ] Token bridge in `index.css`: shadcn's names (`--background`, `--foreground`, `--card`, `--primary`,
-      `--primary-foreground`, `--muted-foreground`, `--accent`, `--border`, `--input`, `--ring`,
-      `--destructive`, `--chart-1..4`, `--radius`) mapped onto the existing tokens, plus
-      `@theme inline` so Tailwind sees them. Watch the name clash: our `--secondary` is a *border*
-      colour, shadcn's `secondary` is a button fill.
-- [ ] Dark mode variant on our attribute: `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));`
-      so `theme.ts` and the no-flash script in `index.html` keep working unchanged.
-- [ ] Prettier + `prettier-plugin-tailwindcss` (sorts class names, so long class lists stay readable).
-- [ ] Replace the Vite template `web/README.md` with a short "how the frontend is organised".
+### Phase 1: Foundation, no visual change `[x]`
+- [x] Baseline screenshots of every page (light/dark) to compare against later. They live in the
+      gitignored `.playwright-mcp/baseline/` (local only).
+- [x] Tailwind v4 (`tailwindcss`, `@tailwindcss/vite`), plugin in `vite.config.ts`.
+- [x] `@/` import alias (`tsconfig.json` + `tsconfig.app.json` `paths`, `vite.config.ts` `resolve.alias`).
+- [x] `shadcn init` (CLI 4.24, Radix, "nova" preset): `components.json` and `src/lib/utils.ts`
+      (`cn()`, from shadcn's own `cn` package). The preset's Geist font and grey palette were left out:
+      fonts and colours are phase 2.
+- [x] Token bridge in `index.css`: an `@theme inline` block maps Tailwind/shadcn names onto our tokens
+      (`bg-card` = `--surface`, `bg-primary` = `--primary-fill`, `border-border` = `--secondary`, ...).
+      Our own token names are unchanged for now.
+- [x] `dark:` variant follows `data-theme` (`theme.ts` and the no-flash script unchanged).
+- [x] Legacy block in `index.css`: puts back three browser defaults that Tailwind's reset removes and
+      the old CSS relies on (bold headings, link underline/colour, checkbox margins). Delete in phase 4.
+- [x] Prettier + `prettier-plugin-tailwindcss` (`.prettierrc.json`, `npm run format -- <files>`).
+      Existing files are not reformatted yet.
+- [x] `web/README.md` rewritten: what each file does, how to style with Tailwind, how to add a component.
+
+Result: every page is pixel-identical to the baseline in light and dark (Home, Setup in all three modes,
+History, two Stats pages, the Watch table and cheat sheet), except the arrow buttons on Setup's "You"
+seat, which are ~1.5px shorter (the reset removes the browser's button padding). They're rebuilt in
+phase 4 anyway.
 
 ### Phase 2: Design tokens and the new look `[ ]`
 - [ ] Apply the answers to section 1: palette (light + dark), fonts (self-hosted), type scale, radii,
