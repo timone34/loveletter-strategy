@@ -4,6 +4,7 @@ import Play from "./pages/play/Play";
 import Setup from "./pages/setup/Setup";
 import History from "./pages/stats/History";
 import Results from "./pages/stats/Results";
+import Dashboard from "./pages/stats/Dashboard";
 import Styleguide from "./pages/styleguide/Styleguide";
 
 function App() {
@@ -18,6 +19,8 @@ function App() {
         <Route path="/play/table" element={<Play />} />
         <Route path="/stats" element={<History />} />
         <Route path="/stats/:id" element={<Results />} />
+        {/* MOCK of the Stats page as a dashboard (docs/ui-overhaul.md, Q8) */}
+        <Route path="/stats/:id/dashboard" element={<Dashboard />} />
         {/* the UI overhaul's workbench: every token and component (not in the menu) */}
         <Route path="/styleguide" element={<Styleguide />} />
       </Routes>

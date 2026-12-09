@@ -10,6 +10,9 @@ import type { LineupSpeed, Line, Rate, RunConfig, RunRecord } from "./types";
 export const SERIES = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
 export const seriesColor = (i: number) => SERIES[i % SERIES.length];
 
+// Turn order rows on the Stats page, by position in the round
+export const ORDINALS = ["Moves 1st", "Moves 2nd", "Moves 3rd", "Moves 4th (dealer)"];
+
 export function pct(x: number | null | undefined, digits = 1): string {
   return x == null ? "–" : `${(x * 100).toFixed(digits)}%`;
 }

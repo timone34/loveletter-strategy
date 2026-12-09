@@ -5,7 +5,18 @@ import { Header, Footer } from "../../components/Header";
 import { Segmented } from "../../components/Field";
 import { SectionTitle } from "../../components/SectionTitle";
 import { deleteRun, llnUrl, renameRun, startRun, useRun } from "../../sims/api";
-import { count, duration, editable, lineLabel, lineupText, pct, rateText, seriesColor, when } from "../../sims/format";
+import {
+  count,
+  duration,
+  editable,
+  lineLabel,
+  lineupText,
+  ORDINALS,
+  pct,
+  rateText,
+  seriesColor,
+  when,
+} from "../../sims/format";
 import { isActive, type Line, type RunRecord, type Stats } from "../../sims/types";
 import { RateBars } from "./charts/RateBars";
 import { ConvergenceChart } from "./charts/ConvergenceChart";
@@ -90,7 +101,8 @@ export default function Results() {
         <header className="stats__head">
           <div className="stats__titles">
             <p className="stats__eyebrow">
-              <Link to="/stats">History</Link> / {when(run.createdAt)}
+              <Link to="/stats">History</Link> / {when(run.createdAt)} ·{" "}
+              <Link to={`/stats/${run.id}/dashboard`}>dashboard preview</Link>
             </p>
             <input
               key={run.config.name}
@@ -337,8 +349,6 @@ export default function Results() {
   );
 }
 
-const ORDINALS = ["Moves 1st", "Moves 2nd", "Moves 3rd", "Moves 4th (dealer)"];
-
 function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="page">
@@ -349,7 +359,7 @@ function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-function Progress({ run }: { run: RunRecord }) {
+export function Progress({ run }: { run: RunRecord }) {
   if (run.status === "outdated") {
     return (
       <p className="notice">
@@ -384,7 +394,7 @@ function Progress({ run }: { run: RunRecord }) {
 }
 
 // Every number in one table: the "table view" behind the charts.
-function NumbersTable({ rows, stats }: { rows: { label: string; color: string; line: Line }[]; stats: Stats }) {
+export function NumbersTable({ rows, stats }: { rows: { label: string; color: string; line: Line }[]; stats: Stats }) {
   return (
     <div className="numbers-wrap">
       <table className="numbers">

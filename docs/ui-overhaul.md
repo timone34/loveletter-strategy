@@ -279,6 +279,10 @@ One commit (or a few) per page; delete the page's `.css` file when done.
 - [ ] Stats (`Results`, `Performance`, `parts.tsx`) as a dashboard (Q8): key-number tiles, a grid of
       chart panels (`Card`), details in `Tabs`; `charts.css` → Tailwind classes on the SVG wrappers.
       **Chart maths and SVG stay untouched.** Mock the layout first and agree on it before moving code.
+      - [~] Mock: `/stats/<id>/dashboard` (`pages/stats/Dashboard.tsx`, linked as "dashboard preview" from
+        a run's Stats page): five key-number tiles, the overview grid (win rate with a Games/Rounds switch,
+        win rate over the run, cause of rejection, rounds per game), then tabs: Play, Context, All numbers,
+        Performance. Notes sit behind an info icon. Waiting for the owner's verdict.
 - [ ] Play table last (phase 5)
 
 ### Phase 5: Play / Watch table `[ ]`
