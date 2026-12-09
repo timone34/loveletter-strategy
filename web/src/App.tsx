@@ -4,7 +4,7 @@ import Play from "./pages/play/Play";
 import Setup from "./pages/setup/Setup";
 import History from "./pages/stats/History";
 import Results from "./pages/stats/Results";
-import Dashboard from "./pages/stats/Dashboard";
+import Dashboard from "./pages/stats/dashboard/Dashboard";
 import Styleguide from "./pages/styleguide/Styleguide";
 
 function App() {

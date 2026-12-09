@@ -279,10 +279,15 @@ One commit (or a few) per page; delete the page's `.css` file when done.
 - [ ] Stats (`Results`, `Performance`, `parts.tsx`) as a dashboard (Q8): key-number tiles, a grid of
       chart panels (`Card`), details in `Tabs`; `charts.css` → Tailwind classes on the SVG wrappers.
       **Chart maths and SVG stay untouched.** Mock the layout first and agree on it before moving code.
-      - [~] Mock: `/stats/<id>/dashboard` (`pages/stats/Dashboard.tsx`, linked as "dashboard preview" from
-        a run's Stats page): five key-number tiles, the overview grid (win rate with a Games/Rounds switch,
-        win rate over the run, cause of rejection, rounds per game), then tabs: Play, Context, All numbers,
-        Performance. Notes sit behind an info icon. Waiting for the owner's verdict.
+      - [x] Mock v1 (tiles, overview grid, horizontal tabs): too close to the old page, replaced.
+      - [~] Mock v2: `/stats/<id>/dashboard` (`pages/stats/dashboard/`, linked as "dashboard preview" from
+        a run's Stats page). A sidebar with vertical tabs (Overview, Cards, Luck, Performance, All numbers),
+        the standings as a legend that highlights a line in every chart, and the run's actions. Every stat
+        got a form chosen for its question: verdict hero, win rate as difference from 25%, loss causes as
+        stacked bars, Guard accuracy as a dumbbell against card counting, Priest follow-up as meters,
+        start card and Baron-by-card as lines over the card values, card choices as one row per pair,
+        think time on a log strip. Waiting for the owner's verdict. Still old inside: the convergence chart,
+        histograms, time lines and heat tables (they don't follow the highlight yet).
 - [ ] Play table last (phase 5)
 
 ### Phase 5: Play / Watch table `[ ]`
