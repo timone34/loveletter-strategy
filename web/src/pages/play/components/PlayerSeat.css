@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 0.9rem;
   padding: 0.9rem 1.1rem 1.1rem;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   border: 1px solid rgb(250 250 246 / 12%);
   background: linear-gradient(160deg, rgb(250 250 246 / 11%), rgb(250 250 246 / 3%));
   backdrop-filter: blur(6px);
@@ -12,8 +12,8 @@
     0 14px 30px -20px rgb(0 0 0 / 55%);
   color: var(--on-primary);
   transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
+    border-color var(--motion-base) ease,
+    box-shadow var(--motion-base) ease;
 }
 
 .seat--you {
@@ -56,7 +56,7 @@
   border-radius: 50%;
   background: rgb(250 250 246 / 14%);
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   font-weight: 700;
 }
 
@@ -74,13 +74,13 @@
 }
 
 .seat__name {
-  font-size: 0.8rem;
+  font-size: var(--text-label);
 }
 
 .seat__detail {
   margin-top: 0.05rem;
   color: rgb(250 250 246 / 67%);
-  font-size: 0.62rem;
+  font-size: var(--text-tiny);
 }
 
 .seat__meta {
@@ -100,7 +100,7 @@
   aspect-ratio: 1;
   border: 1px solid rgb(250 250 246 / 30%);
   border-radius: 50%;
-  font-size: 0.8rem; /* = icon size */
+  font-size: var(--text-label); /* = icon size */
   cursor: help;
 }
 
@@ -131,9 +131,9 @@
   place-items: center;
   height: calc(var(--card-w) * 12 / 7);
   border: 1.5px dashed rgb(250 250 246 / 22%);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: rgb(var(--shadow) / 22%);
-  font-size: 0.6rem;
+  font-size: var(--text-tiny);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -153,7 +153,7 @@
     inset 0 0 0 2px rgb(0 0 0 / 12%);
   color: #262620; /* on the white token in both themes */
   font-family: var(--font-display);
-  font-size: 0.65rem;
+  font-size: var(--text-tiny);
   font-weight: 800;
   cursor: help;
 }
@@ -165,7 +165,7 @@
   flex: none;
   align-items: center;
   gap: 0.2rem;
-  font-size: 0.85rem; /* = heart size */
+  font-size: var(--text-small); /* = heart size */
   line-height: 1;
 }
 
@@ -180,7 +180,7 @@
 
 .seat__wins-count {
   margin-left: 0.15rem;
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   font-weight: 600;
 }
 
@@ -217,7 +217,9 @@
 }
 
 .seat__label {
-  font-size: 0.6rem;
+  /* below the scale on purpose: it has to fit the narrow column beside the hand.
+     Back to var(--text-tiny) when the seats are redone (UI overhaul, phase 5). */
+  font-size: calc(var(--text-tiny) * 0.875);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgb(250 250 246 / 60%);
@@ -227,7 +229,7 @@
   min-width: 0;
   padding: 4px;
   border: 1.5px dashed rgb(250 250 246 / 22%);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 
 @media (prefers-reduced-motion: reduce) {

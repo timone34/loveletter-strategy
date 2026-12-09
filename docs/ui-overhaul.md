@@ -142,7 +142,7 @@ clashes with the new greens (the series green is the most likely candidate).
 Also: **self-host the fonts via `@fontsource-variable/*` npm packages** instead of Google Fonts, so the
 site works offline and doesn't flash a fallback font.
 
-**Q5. Type scale?** **A fixed scale (12 / 14 / 16 / 20 / 28 / 40 / 64 px) instead of today's many
+**Q5. Type scale?** **Decided: as recommended, plus 11px for caps labels and chart axes.** **A fixed scale (12 / 14 / 16 / 20 / 28 / 40 / 64 px) instead of today's many
 one-off sizes (0.62rem, 0.72rem, 0.75rem, 0.78rem, ...).** Uppercase letter-spaced labels
 ("SEAT 1", "TABLE NAME") stay; they're a nice signature.
 
@@ -153,7 +153,7 @@ one-off sizes (0.62rem, 0.72rem, 0.75rem, 0.78rem, ...).** Uppercase letter-spac
 - **B. Rounded rectangles (8px) for buttons, pills only for chips/badges/status.** Then you can tell
   "a fact about this run" from "something you can click" at a glance.
 
-**Q7. Radius and depth?** **One radius scale (6 / 10 / 16 px, cards 16), borders over shadows, and a
+**Q7. Radius and depth?** **Decided: as recommended (plus 8px for buttons, Q6).** **One radius scale (6 / 10 / 16 px, cards 16), borders over shadows, and a
 shadow only on things that float (playing cards, dialogs, menus, the sticky "Sit down" bar).**
 
 **Q8. Density?** **Decided: dense, and a Stats page that works like a dashboard** (the owner's ask).
@@ -187,7 +187,7 @@ glass boxes) and a richer felt.**
 **Q13. Video/recording mode?** **Yes, later: a "presentation" toggle in Watch mode (bigger type, no
 toolbar, 1920×1080 safe layout) for capturing footage.**
 
-**Q14. Motion?** **Keep `motion` for card flights. Add a few standard durations/easings as tokens, used by
+**Q14. Motion?** **Decided: as recommended.** **Keep `motion` for card flights. Add a few standard durations/easings as tokens, used by
 hovers, dialogs and flights alike.** Respect `prefers-reduced-motion`.
 
 ---
@@ -221,14 +221,26 @@ History, two Stats pages, the Watch table and cheat sheet), except the arrow but
 seat, which are ~1.5px shorter (the reset removes the browser's button padding). They're rebuilt in
 phase 4 anyway.
 
-### Phase 2: Design tokens and the new look `[~]`
+### Phase 2: Design tokens and the new look `[x]`
 - [x] Fonts: Geist and Geist Mono, self-hosted from npm (`@fontsource-variable/*`, no more Google
       Fonts). `--font-display`/`--font-body` are Geist, `--font-code` is Geist Mono (Tailwind's
       `font-mono`); digits are tabular site-wide.
 - [x] Palette, light + dark: "Moss" (see 0.3), now the tokens in `index.css`. Chosen on `/styleguide`
       from four candidates with a site-wide switcher; the switcher and the other candidates are gone
       (still in commit a340b8a). Charts, warnings and errors kept their colours.
-- [ ] Type scale, radii, shadows, motion tokens. All in `index.css`, nowhere else.
+- [x] Type scale, radii, shadows, motion tokens. All in `index.css`, nowhere else, and applied to every
+      page's CSS (`font-size: var(--text-label)` etc.):
+      - type: `--text-tiny/label/small/body/title/section/page/display` = 11/12/14/16/20/28/40/64 px
+        (Tailwind `text-label`, ...; `text-xs/sm/base` follow label/small/body). Body text went from 17
+        to 16px. One exception, the seats' "Discards" label on the table, stays below the scale until
+        phase 5 (comment in `PlayerSeat.css`). Card faces keep their `cqw` sizes (they scale with the card).
+      - corners: `--radius-sm/md/lg/xl` = 6/8/10/16 px; pills and circles unchanged; bits of 4px and
+        under (bars, ticks) and the felt's 28px left as they are.
+      - depth: `--shadow-float` for floating things; the faint drop shadows on flat panels (bot tiles,
+        action log, cheat sheet, setup panel, stat cards) are gone. The table's own shadows wait for phase 5.
+      - motion: `--motion-fast/base/slow` = 150/250/400 ms and `--motion-ease`; all zero under
+        `prefers-reduced-motion`. Card flights keep their own timing (plan.ts, tied to the server's pace).
+      Changing a size later is one line in `index.css`; `/styleguide` shows every token by name.
 - [x] A hidden `/styleguide` page showing every token and component in both themes: the place to tune
       colours by eye, and a reference when building pages by hand. A light/dark switch, colours with
       their values, type, controls, panels, cards and felt. Added early for it: shadcn `Button`, `Badge`,

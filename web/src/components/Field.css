@@ -14,7 +14,7 @@
 }
 
 .field__label {
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -22,7 +22,7 @@
 }
 
 .field__hint {
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   line-height: 1.45;
   color: var(--text-muted);
 }
@@ -33,14 +33,14 @@
   width: 100%;
   padding: 0.6rem 0.8rem;
   border: 1px solid var(--secondary);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
 }
 
 .input::placeholder {
@@ -64,7 +64,7 @@
   display: flex;
   padding: 3px;
   border: 1px solid var(--secondary);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--background);
 }
 
@@ -72,16 +72,16 @@
   flex: 1;
   padding: 0.45rem 0.6rem;
   border: none;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   font-weight: 600;
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
+    background var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
 }
 
 .segmented__option:hover {
@@ -110,12 +110,12 @@
   width: 2.1rem;
   aspect-ratio: 1;
   border: 1px solid var(--secondary);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
-  font-size: 1rem;
+  font-size: var(--text-body);
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--motion-fast) ease;
 }
 
 .stepper__btn:hover:not(:disabled) {
@@ -130,7 +130,7 @@
 .stepper__value {
   min-width: 2ch;
   text-align: center;
-  font-size: 1.15rem;
+  font-size: var(--text-title);
   font-weight: 700;
 }
 
@@ -147,7 +147,7 @@
   padding: 0;
   border: none;
   background: none;
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   text-align: left;
   cursor: pointer;
 }
@@ -159,7 +159,7 @@
   height: 1.3rem;
   border-radius: 999px;
   background: var(--secondary);
-  transition: background 0.2s ease;
+  transition: background var(--motion-base) ease;
 }
 
 .toggle__thumb {
@@ -171,7 +171,7 @@
   border-radius: 50%;
   background: var(--surface);
   box-shadow: 0 1px 2px rgb(var(--shadow) / 25%);
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--motion-base) var(--motion-ease);
 }
 
 .toggle[aria-checked="true"] .toggle__track {

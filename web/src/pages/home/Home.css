@@ -21,7 +21,7 @@
 .hero__text h1 {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+  font-size: clamp(2.5rem, 5.4vw, var(--text-display));
   line-height: 1.02;
   letter-spacing: -0.035em;
   max-width: 13ch;
@@ -31,14 +31,14 @@
 .hero__intro {
   margin-top: 1.5rem;
   max-width: 46ch;
-  font-size: 1.125rem;
+  font-size: var(--text-title);
   color: var(--text);
 }
 
 .hero__hint {
   margin-top: 1.25rem;
   color: var(--text-muted);
-  font-size: 0.95rem;
+  font-size: var(--text-body);
 }
 
 /* ---------- Fan of mode cards ---------- */
@@ -74,10 +74,10 @@
   transform: translateY(var(--y)) rotate(var(--r));
 
   transition:
-    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.28s ease;
+    transform var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) ease;
 
-  animation: deal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: deal 0.7s var(--motion-ease) backwards;
   animation-delay: calc(var(--i) * 110ms + 150ms);
 }
 

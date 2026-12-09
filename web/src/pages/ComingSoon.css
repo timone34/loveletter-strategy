@@ -10,7 +10,7 @@
 .soon h1 {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(2rem, 5vw, var(--text-page));
   letter-spacing: -0.03em;
 }
 

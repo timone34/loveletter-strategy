@@ -35,7 +35,7 @@
 }
 
 .stats__eyebrow {
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
 }
 
@@ -50,11 +50,11 @@
   margin: 0.1rem 0 0 -0.4rem;
   padding: 0.1rem 0.4rem;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 2rem;
+  font-size: var(--text-page);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.04em;
@@ -79,7 +79,7 @@
 
 .stats__lineup {
   margin-top: 0.2rem;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   color: var(--text-muted);
 }
 
@@ -108,10 +108,10 @@
 
 .stats__problem {
   padding: 0.6rem 0.9rem;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--error-bg);
   color: var(--error-text);
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   font-weight: 600;
 }
 
@@ -132,7 +132,7 @@
 }
 
 .stats__filter-note {
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
 }
 
@@ -147,7 +147,7 @@
 .progress__text {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
+  font-size: var(--text-label);
 }
 
 .progress__text span {
@@ -165,7 +165,7 @@
   height: 100%;
   border-radius: 999px;
   background: var(--primary-fill);
-  transition: width 0.4s ease;
+  transition: width var(--motion-slow) ease;
 }
 
 /* ----- Totals: tiles in one row, however many there are, sharing the width ----- */
@@ -183,12 +183,12 @@
   gap: 0.15rem;
   padding: 1rem 1.2rem;
   border: 1px solid var(--secondary);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: var(--surface);
 }
 
 .kpi__label {
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -196,14 +196,14 @@
 }
 
 .kpi__value {
-  font-size: 1.9rem;
+  font-size: var(--text-section);
   font-weight: 700;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 .kpi__sub {
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
 }
 
@@ -249,9 +249,8 @@
   min-width: 0;
   padding: 1.2rem 1.4rem 1.3rem;
   border: 1px solid var(--secondary);
-  border-radius: 18px;
+  border-radius: var(--radius-xl);
   background: var(--surface);
-  box-shadow: 0 12px 30px -28px rgb(var(--shadow) / 45%);
 }
 
 .stat-card--flush {
@@ -259,13 +258,13 @@
 }
 
 .stat-card__head h2 {
-  font-size: 1rem;
+  font-size: var(--text-body);
   letter-spacing: -0.02em;
 }
 
 .stat-card__head p {
   margin-top: 0.15rem;
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
 }
 
@@ -278,7 +277,7 @@
 .numbers {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.78rem;
+  font-size: var(--text-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -291,7 +290,7 @@
 }
 
 .numbers thead th {
-  font-size: 0.68rem;
+  font-size: var(--text-tiny);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -311,12 +310,12 @@
 .runs {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8rem;
+  font-size: var(--text-label);
 }
 
 .runs th {
   padding: 0.6rem 1rem;
-  font-size: 0.68rem;
+  font-size: var(--text-tiny);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-align: left;
@@ -332,7 +331,7 @@
 
 .runs tbody tr {
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--motion-fast) ease;
 }
 
 .runs tbody tr:hover {
@@ -372,7 +371,7 @@
 
 .runs__lineup {
   display: block;
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
 }
 
@@ -384,14 +383,14 @@
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--text);
-  font-size: 0.65rem;
+  font-size: var(--text-tiny);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .runs__seed {
   font-family: inherit;
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
 }
 
@@ -401,7 +400,7 @@
 
 .runs__when > span {
   display: block;
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
 }
 
@@ -417,7 +416,7 @@
   grid-template-columns: 7rem 1fr 3.5rem;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.7rem;
+  font-size: var(--text-tiny);
 }
 
 .mini-rates__name {

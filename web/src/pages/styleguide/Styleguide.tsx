@@ -42,19 +42,48 @@ const FIXED: Token[] = [
   { name: "--error-text", use: "Error" },
 ];
 
+// The type scale (index.css, --text-*): each row is rendered with its token,
+// so changing a token there changes it here and on every page.
 const TYPE = [
-  { size: 64, weight: 700, label: "Display", text: "Find the perfect game." },
-  { size: 40, weight: 650, label: "Page title", text: "2× PriestKnowledge vs 2× NoPrincess" },
-  { size: 28, weight: 600, label: "Section", text: "Win rate over the run" },
-  { size: 20, weight: 600, label: "Card title", text: "Simulate" },
+  { token: "display", px: 64, weight: 700, use: "Home hero", text: "Find the perfect game." },
+  { token: "page", px: 40, weight: 650, use: "Page titles", text: "2× PriestKnowledge vs 2× NoPrincess" },
+  { token: "section", px: 28, weight: 600, use: "Sections, big numbers", text: "Win rate over the run · 29.2%" },
+  { token: "title", px: 20, weight: 600, use: "Panel titles, lead text", text: "Simulate" },
   {
-    size: 16,
+    token: "body",
+    px: 16,
     weight: 400,
-    label: "Body",
+    use: "Body text",
     text: "Love Letter is a four-player game of hidden hands and educated guesses.",
   },
-  { size: 14, weight: 400, label: "Small", text: "Lines show the 95% interval; the vertical line is a fair 1 in 4." },
-  { size: 12, weight: 500, label: "Label", text: "ROUNDS PER GAME · 5.82" },
+  {
+    token: "small",
+    px: 14,
+    weight: 400,
+    use: "Secondary text, inputs",
+    text: "Lines show the 95% interval; the vertical line is a fair 1 in 4.",
+  },
+  {
+    token: "label",
+    px: 12,
+    weight: 500,
+    use: "Chips, hints, table cells",
+    text: "First to 3 · 5,000 games · seed 0f4c1e",
+  },
+  { token: "tiny", px: 11, weight: 600, use: "Caps labels, chart axes", text: "ROUNDS PER GAME", caps: true },
+];
+
+const RADII = [
+  { token: "sm", px: 6, use: "Keys, tags" },
+  { token: "md", px: 8, use: "Buttons, inputs" },
+  { token: "lg", px: 10, use: "Small panels, rows" },
+  { token: "xl", px: 16, use: "Cards, panels" },
+];
+
+const MOTION = [
+  { token: "fast", ms: 150, use: "Hovers, colours" },
+  { token: "base", ms: 250, use: "Panels, toggles" },
+  { token: "slow", ms: 400, use: "Bars filling up" },
 ];
 
 const LLN = [
@@ -102,24 +131,83 @@ export default function Styleguide() {
             <Swatches tokens={FIXED} deps={deps} />
           </Section>
 
-          <Section title="Type" note="Geist; Geist Mono only for LLN.">
-            <div className="flex flex-col divide-y rounded-2xl border bg-card">
+          <Section title="Type" note="Geist; Geist Mono only for LLN. Change a size in index.css (--text-…).">
+            <div className="flex flex-col divide-y rounded-xl border bg-card">
               {TYPE.map((t) => (
-                <div key={t.size} className="grid grid-cols-[9rem_1fr] items-baseline gap-6 px-6 py-4">
-                  <span className="text-xs text-muted-foreground">
-                    {t.label} · {t.size}px
+                <div key={t.token} className="grid grid-cols-[11rem_1fr] items-baseline gap-6 px-6 py-4">
+                  <span className="flex flex-col">
+                    <span className="font-mono text-label">
+                      --text-{t.token} · {t.px}px
+                    </span>
+                    <span className="text-label text-muted-foreground">{t.use}</span>
                   </span>
                   <span
-                    className="truncate tracking-tight"
-                    style={{ fontSize: t.size, fontWeight: t.weight, lineHeight: 1.15 }}
+                    className={`truncate ${t.caps ? "tracking-[0.08em] uppercase" : "tracking-tight"}`}
+                    style={{ fontSize: `var(--text-${t.token})`, fontWeight: t.weight, lineHeight: 1.15 }}
                   >
                     {t.text}
                   </span>
                 </div>
               ))}
-              <div className="grid grid-cols-[9rem_1fr] items-baseline gap-6 px-6 py-4">
-                <span className="text-xs text-muted-foreground">LLN · 13px mono</span>
-                <span className="font-mono text-[13px]">1. g1:H p2 g1:Q# -</span>
+              <div className="grid grid-cols-[11rem_1fr] items-baseline gap-6 px-6 py-4">
+                <span className="flex flex-col">
+                  <span className="font-mono text-label">--font-code</span>
+                  <span className="text-label text-muted-foreground">LLN lines</span>
+                </span>
+                <span className="font-mono text-label">1. g1:H p2 g1:Q# -</span>
+              </div>
+            </div>
+          </Section>
+
+          <Section title="Corners, depth, motion" note="Borders, not shadows; only floating things get one.">
+            <div className="grid gap-6 lg:grid-cols-3">
+              <div className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+                <span className="text-label font-medium text-muted-foreground">Corners (--radius-…)</span>
+                <div className="grid grid-cols-4 gap-3">
+                  {RADII.map((r) => (
+                    <div key={r.token} className="flex flex-col items-center gap-2 text-center">
+                      <div
+                        className="size-14 border-2 border-primary bg-accent"
+                        style={{ borderRadius: `var(--radius-${r.token})` }}
+                      />
+                      <span className="font-mono text-label">
+                        {r.token} · {r.px}
+                      </span>
+                      <span className="text-tiny text-muted-foreground">{r.use}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+                <span className="text-label font-medium text-muted-foreground">Depth (--shadow-float)</span>
+                <div className="flex flex-1 items-center justify-around gap-4">
+                  <div className="flex h-20 w-28 items-center justify-center rounded-xl border bg-card text-label">
+                    Panel: border
+                  </div>
+                  <div
+                    className="flex h-20 w-28 items-center justify-center rounded-xl bg-card text-label"
+                    style={{ boxShadow: "var(--shadow-float)" }}
+                  >
+                    Floats: shadow
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+                <span className="text-label font-medium text-muted-foreground">Motion (--motion-…): hover a row</span>
+                {MOTION.map((m) => (
+                  <div key={m.token} className="group flex items-center gap-3">
+                    <span className="w-24 font-mono text-label">
+                      {m.token} · {m.ms}
+                    </span>
+                    <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                      <span
+                        className="absolute inset-y-0 left-0 w-0 rounded-full bg-primary group-hover:w-full"
+                        style={{ transition: `width var(--motion-${m.token}) var(--motion-ease)` }}
+                      />
+                    </span>
+                    <span className="w-28 text-tiny text-muted-foreground">{m.use}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </Section>

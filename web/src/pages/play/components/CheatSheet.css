@@ -7,9 +7,8 @@
   margin-right: 2rem;
   padding: 1.15rem 1.1rem;
   border: 1px solid var(--secondary);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--surface) 82%, transparent);
-  box-shadow: 0 12px 30px -26px rgb(var(--shadow) / 45%);
 }
 
 .cheat__header {
@@ -20,7 +19,7 @@
 
 .cheat__title {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--text-body);
   letter-spacing: -0.04em;
 }
 
@@ -30,7 +29,7 @@
   background: none;
   color: var(--text-muted);
   font: inherit;
-  font-size: 1.2rem;
+  font-size: var(--text-title);
   line-height: 1;
   cursor: pointer;
 }
@@ -45,7 +44,7 @@
   justify-content: space-between;
   padding: 0.4rem 0 0.5rem;
   border-bottom: 1px solid var(--secondary);
-  font-size: 0.62rem;
+  font-size: var(--text-tiny);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -77,7 +76,7 @@
   height: 0.9rem;
   border-radius: 999px;
   background: var(--secondary);
-  transition: background 0.15s ease;
+  transition: background var(--motion-fast) ease;
 }
 
 .cheat__switch::after {
@@ -89,7 +88,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--surface);
-  transition: transform 0.15s ease;
+  transition: transform var(--motion-fast) ease;
 }
 
 .cheat__toggle[aria-checked="true"] .cheat__switch {
@@ -113,7 +112,7 @@
   gap: 0.7rem;
   padding: 0.6rem 0;
   border-bottom: 1px solid color-mix(in srgb, var(--secondary) 60%, transparent);
-  transition: opacity 0.3s ease;
+  transition: opacity var(--motion-base) ease;
 }
 
 .cheat__card:last-child {
@@ -131,11 +130,11 @@
   place-items: center;
   width: 1.7rem;
   height: 1.7rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-primary);
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 
@@ -152,11 +151,11 @@
 }
 
 .cheat__name {
-  font-size: 0.8rem;
+  font-size: var(--text-label);
 }
 
 .cheat__count {
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -167,7 +166,7 @@
 
 .cheat__text {
   margin-top: 0.15rem;
-  font-size: 0.68rem;
+  font-size: var(--text-tiny);
   line-height: 1.45;
   color: var(--text-muted);
 }

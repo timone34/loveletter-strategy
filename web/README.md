@@ -48,6 +48,9 @@ Write the classes in the JSX instead of in a `.css` file:
   border colour, Tailwind's `secondary` is a soft fill. Phase 2 of the overhaul cleans this up.
 - `bg-muted` (hover and selected fills) is mixed from the page and border colours: `--muted-mix` in
   `index.css` says how far, and it's stronger in dark mode, where the colours sit closer together.
+- Sizes are tokens too: type (`text-label`, `text-title`, ... or `var(--text-label)` in a `.css` file),
+  corners (`rounded-md`, `var(--radius-md)`), `var(--shadow-float)` and motion (`var(--motion-fast)`,
+  `var(--motion-ease)`). Use those instead of numbers, so one change in `index.css` reaches every page.
 - To try something by eye, open `/styleguide`: it shows every token with its value, in light and dark.
 - Plain `.css` files still win over Tailwind classes on the same element (Tailwind lives in a CSS
   `@layer`). When converting a component, move all of its styles over, then drop the old class.

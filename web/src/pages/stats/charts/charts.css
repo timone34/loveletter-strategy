@@ -25,10 +25,10 @@
   max-width: 20rem;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--secondary);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: 0 10px 24px -12px rgb(var(--shadow) / 45%);
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   pointer-events: none;
   transform: translate(-50%, calc(-100% - 14px));
 }
@@ -89,12 +89,12 @@
 
 .chart .axis {
   fill: var(--text-muted);
-  font-size: 0.66rem;
+  font-size: var(--text-tiny);
 }
 
 .chart .value-label {
   fill: var(--text);
-  font-size: 0.7rem;
+  font-size: var(--text-tiny);
   font-weight: 600;
 }
 
@@ -124,7 +124,7 @@
 
 .chart .end-label {
   fill: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: var(--text-tiny);
 }
 
 .chart .end-label__value {
@@ -153,14 +153,14 @@
   display: flex;
   align-items: center;
   overflow: hidden;
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .rate-bars__value {
   text-align: right;
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -191,7 +191,7 @@
   bottom: 2px;
   left: 0;
   border-radius: 0 4px 4px 0; /* rounded at the data end, square at the baseline */
-  transition: width 0.4s ease;
+  transition: width var(--motion-slow) ease;
 }
 
 /* the 95% interval: a thin line with end ticks, across the end of the bar */
@@ -203,8 +203,8 @@
   margin-top: -1px;
   background: var(--text);
   transition:
-    left 0.4s ease,
-    width 0.4s ease;
+    left var(--motion-slow) ease,
+    width var(--motion-slow) ease;
 }
 
 .rate-bars__ci::before,
@@ -246,7 +246,7 @@
 .rate-bars__tick,
 .rate-bars__ref-label {
   position: absolute;
-  font-size: 0.66rem;
+  font-size: var(--text-tiny);
   color: var(--text-muted);
   transform: translateX(-50%);
 }
@@ -262,7 +262,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
 }
 
@@ -281,11 +281,11 @@
   display: grid;
   place-items: center;
   min-width: 2px;
-  font-size: 0.68rem;
+  font-size: var(--text-tiny);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
-  transition: filter 0.15s ease;
+  transition: filter var(--motion-fast) ease;
 }
 
 .baron__part:first-child {
@@ -306,7 +306,7 @@
 
 .baron__empty {
   align-self: center;
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
 }
 
@@ -325,13 +325,13 @@
   table-layout: fixed; /* every card column the same width */
   border-collapse: separate;
   border-spacing: 2px; /* the surface gap between cells */
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   font-variant-numeric: tabular-nums;
 }
 
 .heat th {
   padding: 0.35rem 0.6rem;
-  font-size: 0.7rem;
+  font-size: var(--text-tiny);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -339,7 +339,7 @@
 .heat tbody th {
   text-align: left;
   color: var(--text);
-  font-size: 0.8rem;
+  font-size: var(--text-label);
 }
 
 /* the name column: wider than a card column (fixed layout takes widths from the
@@ -471,7 +471,7 @@
 
 .phase__part {
   min-width: 2px;
-  transition: filter 0.15s ease;
+  transition: filter var(--motion-fast) ease;
 }
 
 .phase__part:first-child {
