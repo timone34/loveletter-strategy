@@ -1,11 +1,13 @@
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
+import { Hint } from "@/components/Hint";
+import { Card } from "@/components/ui/card";
 
 // Layout pieces of the dashboard: a panel (one chart or table), a key-number
 // tile, a legend, and the caps label used above small groups.
 
-// One chart or table. The note (how to read it) sits behind the info icon;
-// hover it. `action` is a control on the right of the title row.
+// One chart or table, on a shadcn Card. The note (how to read it) sits behind
+// the info icon: hover or tab to it. `action` is a control on the right of the title row.
 export function Panel({
   title,
   note,
@@ -20,20 +22,26 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className={`flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5 ${className}`}>
+    <Card className={`min-w-0 gap-4 p-5 ${className}`}>
       <header className="flex min-h-7 flex-wrap items-center justify-between gap-3">
         <h3 className="flex items-center gap-1.5 text-small font-semibold">
           {title}
           {note && (
-            <span title={note} aria-label={note} className="cursor-help text-muted-foreground hover:text-foreground">
-              <Info className="size-3.5" />
-            </span>
+            <Hint text={note}>
+              <button
+                type="button"
+                aria-label={note}
+                className="cursor-help rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                <Info className="size-3.5" />
+              </button>
+            </Hint>
           )}
         </h3>
         {action}
       </header>
       {children}
-    </section>
+    </Card>
   );
 }
 
@@ -50,7 +58,7 @@ export function Tile({
   tone?: "good" | "bad";
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-xl border bg-card px-4 py-3.5">
+    <Card size="sm" className="min-w-0 gap-1.5 px-4 py-3.5">
       <Caps>{label}</Caps>
       <span
         className={`text-section leading-none font-semibold tracking-tight [font-variant-numeric:proportional-nums] ${
@@ -60,7 +68,7 @@ export function Tile({
         {value}
       </span>
       {sub && <span className="truncate text-label text-muted-foreground">{sub}</span>}
-    </div>
+    </Card>
   );
 }
 

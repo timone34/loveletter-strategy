@@ -1,7 +1,13 @@
 import { useId, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
+import { ArrowRight, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Header, Footer } from "../../components/Header";
+import { Loading, Notice } from "../../components/Notice";
+import { StatusBadge } from "../../components/StatusBadge";
 import { Field, Segmented, Stepper, Toggle } from "../../components/Field";
 import { Heart } from "../../components/Heart";
 import { SectionTitle } from "../../components/SectionTitle";
@@ -155,14 +161,16 @@ export default function Setup() {
 
       <form className="setup" onSubmit={start}>
         <header className="setup__head">
-          <div className="setup__modes">
-            <Segmented<Mode>
-              label="Mode"
-              value={config.mode}
-              onChange={(m) => update({ mode: m })}
-              options={MODES.map((m) => ({ value: m.value, label: m.label }))}
-            />
-          </div>
+          {/* the mode switches what the page is for: Tabs, without panels (the page is the panel) */}
+          <Tabs value={config.mode} onValueChange={(m) => update({ mode: m as Mode })} className="setup__modes">
+            <TabsList aria-label="Mode">
+              {MODES.map((m) => (
+                <TabsTrigger key={m.value} value={m.value} className="px-4">
+                  {m.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
           <h1 className="setup__title">{mode.title}</h1>
           <p className="setup__intro">{mode.intro}</p>
         </header>
@@ -185,22 +193,23 @@ export default function Setup() {
               <span className="sim-presets">
                 {!play && (
                   <>
-                    <button
+                    <Button
                       type="button"
-                      className="ghost-btn"
+                      variant="outline"
+                      size="sm"
                       onClick={() => versusField("RandomChoice")}
                       disabled={!bots}
                     >
                       Seat 1 vs 3× Random
-                    </button>
-                    <button type="button" className="ghost-btn" onClick={mirror} disabled={!bots}>
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={mirror} disabled={!bots}>
                       Mirror seat 1
-                    </button>
+                    </Button>
                   </>
                 )}
-                <button type="button" className="ghost-btn" onClick={randomLineup} disabled={!bots?.length}>
+                <Button type="button" variant="outline" size="sm" onClick={randomLineup} disabled={!bots?.length}>
                   Random lineup
-                </button>
+                </Button>
               </span>
             }
           />
@@ -243,16 +252,18 @@ export default function Setup() {
             }
           />
           {botsError ? (
-            <div className="notice">
-              <p>
-                {botsError} Start it from the project root with <code>uvicorn server:app --port 8000</code>.
-              </p>
-              <button type="button" className="ghost-btn" onClick={retry}>
-                Try again
-              </button>
-            </div>
+            <Notice
+              tone="error"
+              action={
+                <Button type="button" variant="outline" size="sm" onClick={retry}>
+                  Try again
+                </Button>
+              }
+            >
+              {botsError} Start it from the project root with <code>uvicorn server:app --port 8000</code>.
+            </Notice>
           ) : !bots ? (
-            <p className="notice">Loading bots…</p>
+            <Loading label="Loading bots" rows={2} height="h-24" />
           ) : (
             <div className="library">
               {families.map((f) => {
@@ -290,13 +301,15 @@ export default function Setup() {
                 n={sections.recent}
                 title="Recent runs"
                 action={
-                  <Link to="/stats" className="link-btn">
-                    All runs →
-                  </Link>
+                  <Button asChild variant="link" size="xs" className="h-auto p-0">
+                    <Link to="/stats">
+                      All runs <ArrowRight />
+                    </Link>
+                  </Button>
                 }
               />
               {!runs?.length ? (
-                <p className="notice">No simulations yet. Your runs will be listed here and under History.</p>
+                <Notice>No simulations yet. Your runs will be listed here and under History.</Notice>
               ) : (
                 <ul className="sim-recent__list">
                   {runs.slice(0, 4).map((r) => (
@@ -307,7 +320,7 @@ export default function Setup() {
                         <span>
                           {count(r.config.games)} games · {when(r.createdAt)}
                         </span>
-                        <span className={`status status--${r.status}`}>{r.status}</span>
+                        <StatusBadge status={r.status} className="mt-1 self-start" />
                       </Link>
                     </li>
                   ))}
@@ -320,7 +333,7 @@ export default function Setup() {
         {/* ----- Settings for this mode ----- */}
         <aside className="setup__settings" aria-label="Settings">
           <div className="settings">
-            <SectionTitle n={sections.settings} title={simulate ? "Run" : "Table"} />
+            <SectionTitle n={sections.settings} title={simulate ? "Run" : "Table"} className="mb-0" />
 
             {simulate ? (
               <Field
@@ -328,15 +341,21 @@ export default function Setup() {
                 htmlFor={ids.name}
                 aside={
                   config.runName && (
-                    <button type="button" className="link-btn" onClick={() => update({ runName: "" })}>
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="xs"
+                      className="h-auto p-0"
+                      onClick={() => update({ runName: "" })}
+                    >
                       Use lineup
-                    </button>
+                    </Button>
                   )
                 }
               >
-                <input
+                <Input
                   id={ids.name}
-                  className="input"
+                  className="h-10 text-small"
                   value={config.runName}
                   maxLength={60}
                   placeholder={defaultName(config.players.map((p) => p.bot))}
@@ -345,9 +364,9 @@ export default function Setup() {
               </Field>
             ) : (
               <Field label="Table name" htmlFor={ids.name}>
-                <input
+                <Input
                   id={ids.name}
-                  className="input"
+                  className="h-10 text-small"
                   value={config.tableName}
                   maxLength={40}
                   placeholder={DEFAULT_SETUP.tableName}
@@ -373,9 +392,9 @@ export default function Setup() {
                   onChange={(games) => update({ games })}
                   options={GAME_PRESETS.map((n) => ({ value: n, label: n >= 1000 ? `${n / 1000}k` : String(n) }))}
                 />
-                <input
+                <Input
                   id={ids.games}
-                  className="input input--mono"
+                  className="h-10 font-mono text-small"
                   type="number"
                   min={1}
                   max={MAX_GAMES}
@@ -436,19 +455,31 @@ export default function Setup() {
               }
               aside={
                 config.seed ? (
-                  <button type="button" className="link-btn" onClick={() => update({ seed: "" })}>
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="xs"
+                    className="h-auto p-0"
+                    onClick={() => update({ seed: "" })}
+                  >
                     Clear
-                  </button>
+                  </Button>
                 ) : (
-                  <button type="button" className="link-btn" onClick={() => update({ seed: randomSeed() })}>
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="xs"
+                    className="h-auto p-0"
+                    onClick={() => update({ seed: randomSeed() })}
+                  >
                     Roll one
-                  </button>
+                  </Button>
                 )
               }
             >
-              <input
+              <Input
                 id={ids.seed}
-                className="input input--mono"
+                className="h-10 font-mono text-small"
                 value={config.seed}
                 maxLength={40}
                 placeholder="random"
@@ -534,26 +565,27 @@ export default function Setup() {
               </p>
             )}
             <div className="start__actions">
-              <button
+              <Button
                 type="button"
-                className="ghost-btn"
+                variant="outline"
+                className="start__reset"
                 onClick={() => {
                   setDraft({ ...DEFAULT_SETUP, mode: config.mode });
                   setActive(0);
                   setProblem(null);
                 }}
               >
-                Reset
-              </button>
-              <button type="submit" className="start__btn" disabled={!bots || starting}>
+                <RotateCcw /> Reset
+              </Button>
+              <Button type="submit" size="lg" className="start__btn" disabled={!bots || starting}>
                 {starting ? (
                   "Starting…"
                 ) : (
                   <>
-                    {mode.go} <span aria-hidden="true">→</span>
+                    {mode.go} <ArrowRight />
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </aside>

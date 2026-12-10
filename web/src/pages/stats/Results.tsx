@@ -1,3 +1,7 @@
+import { Hint } from "../../components/Hint";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Loading, Notice } from "../../components/Notice";
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -58,10 +62,10 @@ export default function Results() {
     return (
       <Shell>
         <div className="stats__message">
-          {error ? <p className="notice">{error}</p> : <p className="notice">Loading…</p>}
-          <Link to="/stats" className="link-btn">
-            All runs
-          </Link>
+          {error ? <Notice tone="error">{error}</Notice> : <Loading label="Loading the run" rows={3} height="h-24" />}
+          <Button asChild variant="link" size="sm" className="self-start px-0">
+            <Link to="/stats">All runs</Link>
+          </Button>
         </div>
       </Shell>
     );
@@ -119,27 +123,31 @@ export default function Results() {
 
           <div className="stats__aside">
             <div className="table__chips">
-              <span className="chip">First to {run.config.targetRoundWins}</span>
-              <span className="chip">{run.config.rotateSeats ? "Seats rotate" : "Fixed seats"}</span>
-              <span className="chip">Seed · {run.config.seed}</span>
-              {run.config.measureTime && <span className="chip">Think time measured</span>}
-              {run.durationSec != null && <span className="chip">{duration(run.durationSec)}</span>}
+              <Badge variant="outline">First to {run.config.targetRoundWins}</Badge>
+              <Badge variant="outline">{run.config.rotateSeats ? "Seats rotate" : "Fixed seats"}</Badge>
+              <Badge variant="outline">Seed · {run.config.seed}</Badge>
+              {run.config.measureTime && <Badge variant="outline">Think time measured</Badge>}
+              {run.durationSec != null && <Badge variant="outline">{duration(run.durationSec)}</Badge>}
             </div>
             <div className="controls">
-              <button type="button" className="btn btn--primary" onClick={runAgain}>
+              <Button type="button" onClick={runAgain}>
                 Run again
-              </button>
-              <button type="button" className="btn" onClick={() => navigate("/new", { state: { run: run.config } })}>
+              </Button>
+              <Button type="button" variant="outline" onClick={() => navigate("/new", { state: { run: run.config } })}>
                 Edit & run
-              </button>
+              </Button>
               {run.hasLln && (
-                <a className="btn" href={llnUrl(run.id)} download title="Plain-text .lln; kept compressed on disk">
-                  Download LLN
-                </a>
+                <Hint text="Plain-text .lln; kept compressed on disk">
+                  <Button asChild variant="outline">
+                    <a href={llnUrl(run.id)} download>
+                      Download LLN
+                    </a>
+                  </Button>
+                </Hint>
               )}
-              <button type="button" className="btn" onClick={remove}>
+              <Button type="button" variant="ghost" onClick={remove}>
                 {isActive(run) ? "Stop" : "Delete"}
-              </button>
+              </Button>
             </div>
           </div>
         </header>
@@ -235,7 +243,7 @@ export default function Results() {
                         }))}
                       />
                     ) : (
-                      <p className="notice">Needs a few more games.</p>
+                      <Notice>Needs a few more games.</Notice>
                     )}
                   </Card>
                 </div>
@@ -363,11 +371,11 @@ function Shell({ children }: { children: ReactNode }) {
 export function Progress({ run }: { run: RunRecord }) {
   if (run.status === "outdated") {
     return (
-      <p className="notice">
+      <Notice>
         This run was saved by an older version of the stats (format {run.savedFormat}), so its numbers aren't shown. Its
         settings and seed are kept: Run again plays the same games and works them out the current way (as long as the
         bots haven't changed since).
-      </p>
+      </Notice>
     );
   }
   if (run.status === "failed") {

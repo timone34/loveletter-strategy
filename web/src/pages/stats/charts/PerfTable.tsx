@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import { count, pct, secs } from "../../../sims/format";
 import type { Line } from "../../../sims/types";
 import { useDim } from "./focus";
@@ -20,7 +21,9 @@ export function PerfTable({ rows }: { rows: { label: string; color: string; line
             <th>Turns</th>
             <th title="Mean think time per turn, with its 95% interval">Mean (95%)</th>
             <th>Median</th>
-            <th title="95% of turns took less than this">p95</th>
+            <Hint text="95% of turns took less than this">
+              <th>p95</th>
+            </Hint>
             <th>Slowest</th>
             <th>Total</th>
             <th>Share of bot time</th>

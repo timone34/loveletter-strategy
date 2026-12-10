@@ -312,14 +312,6 @@
 
 /* ----- Heat tables (causes of rejection, start cards, Baron by card) ----- */
 
-.heat__controls .segmented {
-  width: max-content;
-}
-
-.heat__controls .segmented__option {
-  white-space: nowrap;
-}
-
 .heat {
   width: 100%;
   table-layout: fixed; /* every card column the same width */
@@ -420,15 +412,6 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
-}
-
-.choices__controls .segmented {
-  width: max-content;
-}
-
-.choices__controls .segmented__option {
-  padding-inline: 0.9rem;
-  white-space: nowrap;
 }
 
 .choices__corner {

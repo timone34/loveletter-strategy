@@ -249,7 +249,7 @@ phase 4 anyway.
       `--card-*` tokens for the cards' paper in dark mode, `text-link`, and `--muted-mix`. The global
       base rules moved into `@layer base`, so Tailwind classes can override them.
 
-### Phase 3: Shared components `[ ]`
+### Phase 3: Shared components `[x]`
 Add shadcn components and restyle them to the new look; replace the old ones:
 
 | Today | Becomes |
@@ -269,6 +269,27 @@ Add shadcn components and restyle them to the new look; replace the old ones:
 | (new) | `Dialog`, `AlertDialog`, `Sheet`, `ScrollArea`, `Table`, `Checkbox`, `Sonner` toasts |
 
 `common.css` shrinks to nothing and is deleted at the end of phase 4.
+
+Done (2026-12-10, branch `claude/ui-phase-3`):
+- [x] Added `select`, `tooltip`, `dropdown-menu`, `alert`, `skeleton`, `dialog`, `alert-dialog`, `sheet`,
+      `scroll-area`, `table`, `checkbox`, `sonner`. `TooltipProvider` and the `Toaster` sit in `App.tsx`;
+      the Toaster follows our theme hook (no `next-themes`). Buttons are 8px (`rounded-md`), Cards have a
+      border instead of shadcn's ring.
+- [x] `Field`/`Segmented`/`Stepper`/`Toggle` rebuilt on `Label`/`ToggleGroup`/`Button`/`Switch` (same
+      props, so no page had to change shape); `Field.css` deleted. `SectionTitle` on Tailwind.
+- [x] New wrappers: `Notice` + `Loading` (Alert, Skeleton), `StatusBadge` (Badge), `Hint` (Tooltip).
+- [x] Every `.btn`, `.ghost-btn`, `.link-btn`, `.chip`, `.status`, `.notice` replaced (Setup, History,
+      Stats, dashboard, Play header); those classes are gone from `common.css` (only `.page` is left).
+- [x] Setup: mode switch is `Tabs`, inputs are `Input`, bot versions are a `Select`, seat tags are `Badge`s.
+- [x] History: `Checkbox` (with "some selected"), `Badge` + tooltip for "think time".
+- [x] Theme button → `DropdownMenu` (Light / Dark / System); dashboard panels and tiles are `Card`s; panel
+      notes, table headers and "Download LLN" use `Hint` instead of `title=`.
+- [x] Table toolbar (pulled forward from phase 5 since `.btn` went away): shadcn `Button`s, speed as a
+      `ToggleGroup`, every button a `Tooltip` with its `Kbd` shortcut.
+- [x] `/styleguide` "Shared components": every wrapper and overlay live (Dialog, AlertDialog, Sheet with
+      ScrollArea, DropdownMenu, Table + Checkbox, toast).
+- Still to use (phase 4/5): `Table` + `AlertDialog` on History, `Sheet` for the cheat sheet, `Dialog` for
+  the round summary.
 
 ### Phase 4: Pages, simplest first `[ ]`
 One commit (or a few) per page; delete the page's `.css` file when done.

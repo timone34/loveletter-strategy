@@ -1,3 +1,8 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { BotFamily, BotInfo } from "../pages/play/useBots";
 import { initial } from "./initial";
 import "./BotTiles.css";
@@ -59,13 +64,27 @@ export function YouTile({
       <div className="tile__foot">
         <span className="tile__bot">You</span>
         {!random && (
-          <span className="tile__move">
-            <button type="button" onClick={() => onMove(-1)} disabled={seat === 0} aria-label="Move one seat left">
-              ←
-            </button>
-            <button type="button" onClick={() => onMove(1)} disabled={seat === 3} aria-label="Move one seat right">
-              →
-            </button>
+          <span className="flex gap-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              onClick={() => onMove(-1)}
+              disabled={seat === 0}
+              aria-label="Move one seat left"
+            >
+              <ArrowLeft />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              onClick={() => onMove(1)}
+              disabled={seat === 3}
+              aria-label="Move one seat right"
+            >
+              <ArrowRight />
+            </Button>
           </span>
         )}
       </div>
@@ -105,12 +124,28 @@ export function BotTile({
         />
       </div>
       <div className="tile__foot">
-        <span className="tile__bot" title={bot?.description}>
-          {bot?.name ?? opponent.bot}
-        </span>
-        <button type="button" className="tile__change" onClick={onActivate} aria-pressed={active}>
+        {bot?.description ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="tile__bot">{bot.name}</span>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-72">{bot.description}</TooltipContent>
+          </Tooltip>
+        ) : (
+          <span className="tile__bot">{bot?.name ?? opponent.bot}</span>
+        )}
+        <Button
+          type="button"
+          variant={active ? "default" : "outline"}
+          size="sm"
+          onClick={(e) => {
+            e.stopPropagation();
+            onActivate();
+          }}
+          aria-pressed={active}
+        >
           {active ? "Choosing" : "Change"}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -136,7 +171,7 @@ export function LibraryTile({
   onVersion: (id: string) => void;
 }) {
   return (
-    // a div, not a button: a <select> can't sit inside a <button>
+    // a div, not a button: the version dropdown can't sit inside a <button>
     <div className={`bot ${selected ? "bot--selected" : ""}`}>
       <button type="button" className="bot__pick" aria-pressed={selected} onClick={onPick}>
         <span className="bot__head">
@@ -146,28 +181,32 @@ export function LibraryTile({
         <span className="bot__desc">{shown.description}</span>
       </button>
       <span className="bot__foot">
-        <span className="bot__seats">
+        <span className="flex flex-wrap gap-1">
           {seatedAt.map((s) => (
-            <span key={s} className="bot__seat">
+            <Badge key={s} variant="secondary" className="bg-accent text-link">
               Seat {s}
-            </span>
+            </Badge>
           ))}
         </span>
         {versions.length > 1 ? (
-          <select
-            className="bot__version"
-            value={shown.id}
-            aria-label={`${family.family} version`}
-            onChange={(e) => onVersion(e.target.value)}
-          >
-            {versions.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.version}
-              </option>
-            ))}
-          </select>
+          <Select value={shown.id} onValueChange={onVersion}>
+            <SelectTrigger size="sm" className="ml-auto min-w-20" aria-label={`${family.family} version`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {versions.map((v) => (
+                <SelectItem key={v.id} value={v.id}>
+                  {v.version}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         ) : (
-          shown.version && <span className="bot__version bot__version--single">{shown.version}</span>
+          shown.version && (
+            <Badge variant="outline" className="ml-auto text-muted-foreground">
+              {shown.version}
+            </Badge>
+          )
         )}
       </span>
     </div>

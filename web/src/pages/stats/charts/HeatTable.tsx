@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import type { ReactNode } from "react";
 import type { Line } from "../../../sims/types";
 import { useTooltip } from "./hooks";
@@ -32,9 +33,9 @@ export function HeatTable({
           <tr>
             <th />
             {columns.map((c) => (
-              <th key={c.key} title={c.title}>
-                {c.label}
-              </th>
+              <Hint key={c.key} text={c.title}>
+                <th>{c.label}</th>
+              </Hint>
             ))}
             {extra && <th className="heat__total">{extra.label}</th>}
           </tr>

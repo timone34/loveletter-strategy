@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import { useState } from "react";
 import { Segmented } from "../../../components/Field";
 import { count, pct } from "../../../sims/format";
@@ -47,9 +48,9 @@ export function LossTable({ rows }: { rows: { label: string; color: string; line
           <tr>
             <th />
             {CAUSES.map((c) => (
-              <th key={c} title={CAUSE_LABELS[c].note}>
-                {CAUSE_LABELS[c].label}
-              </th>
+              <Hint key={c} text={CAUSE_LABELS[c].note}>
+                <th>{CAUSE_LABELS[c].label}</th>
+              </Hint>
             ))}
             <th className="heat__total">Rounds lost</th>
           </tr>

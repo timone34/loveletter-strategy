@@ -1,3 +1,4 @@
+import { Notice } from "../../components/Notice";
 import { SectionTitle } from "../../components/SectionTitle";
 import { useLineupSpeeds } from "../../sims/api";
 import { count, duration, pct, secs } from "../../sims/format";
@@ -99,9 +100,9 @@ export function PerformanceSection({
       </Card>
 
       {!perf ? (
-        <p className="notice">
+        <Notice>
           Think time wasn't measured for this run. Turn on “Measure think time” in the setup to see it (Edit & run).
-        </p>
+        </Notice>
       ) : (
         <>
           <div className="stats__columns">
@@ -147,7 +148,7 @@ export function PerformanceSection({
                     ariaLabel="Think time per turn over the run"
                   />
                 ) : (
-                  <p className="notice">Needs a few more games.</p>
+                  <Notice>Needs a few more games.</Notice>
                 )}
               </Card>
             </div>
@@ -179,7 +180,7 @@ export function PerformanceSection({
                     ariaLabel="Time per game over the run"
                   />
                 ) : (
-                  <p className="notice">Needs a few more games.</p>
+                  <Notice>Needs a few more games.</Notice>
                 )}
               </Card>
             </div>
@@ -218,7 +219,7 @@ export function ByStep({
 }) {
   const byRow = rows.map((r) => new Map(r.line.think ? steps(r.line.think).filter(([, t]) => t.n >= MIN_TURNS) : []));
   const xs = [...new Set(byRow.flatMap((m) => [...m.keys()]))].sort((a, b) => a - b);
-  if (!xs.length) return <p className="notice">Needs a few more games.</p>;
+  if (!xs.length) return <Notice>Needs a few more games.</Notice>;
   return (
     <TimeLines
       xs={xs}

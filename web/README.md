@@ -66,3 +66,21 @@ This writes `src/components/ui/button.tsx` and installs what it needs. Then:
 - Check `git diff src/index.css`: some components add CSS variables of their own. Map them onto our tokens
   instead of keeping shadcn's grey defaults.
 - Import it with the alias: `import { Button } from "@/components/ui/button";`
+- If the CLI asks to overwrite a file we already have (often `button.tsx`), say no: ours carries our
+  tweaks (8px corners, borders instead of rings).
+- Wrapping a Radix item in a `Tooltip` (`TooltipTrigger asChild`) replaces its `data-state`, so style a
+  toggle that has a tooltip by `aria-checked:` / `aria-pressed:`, not `data-[state=on]:`.
+
+## Our shared components (`src/components/`)
+
+Small wrappers so the pages say _what_ they want, not how it's styled. Each is built from the shadcn
+parts above and documented at the top of its file; `/styleguide` shows them all, live.
+
+| Component                                 | Use it for                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------------------------- |
+| `Field`, `Segmented`, `Stepper`, `Toggle` | A settings row: label + control + hint; pick-one buttons; − n +; a labelled switch. |
+| `SectionTitle`                            | "01 Seats · note · [action]" headings on the Setup page.                            |
+| `Notice`, `Loading`                       | A message in place of content (info or error); grey placeholders while loading.     |
+| `StatusBadge`                             | A run's state: queued, running, done, outdated, failed.                             |
+| `Hint`                                    | A tooltip on any one element, in place of `title=""`.                               |
+| `Header`, `Footer`                        | The site's top bar (with the theme menu) and footer.                                |

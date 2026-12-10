@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Header, Footer } from "../../components/Header";
@@ -149,11 +150,11 @@ export default function Play() {
             <div className="table__aside">
               {table && (
                 <div className="table__chips">
-                  <span className="chip">First to {table.winsNeeded}</span>
+                  <Badge variant="outline">First to {table.winsNeeded}</Badge>
                   {table.youSeat !== null && (
-                    <span className="chip">{table.visibility === "public" ? "Public" : "Private"}</span>
+                    <Badge variant="outline">{table.visibility === "public" ? "Public" : "Private"}</Badge>
                   )}
-                  {config.deckSeed && <span className="chip">Seed · {config.deckSeed}</span>}
+                  {config.deckSeed && <Badge variant="outline">Seed · {config.deckSeed}</Badge>}
                 </div>
               )}
 

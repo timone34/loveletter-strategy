@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useTheme, type Theme } from "@/theme";
+import { ComponentsDemo } from "./components";
 import { Felt, MiniChart, Section, Swatches, WinBars, type Token } from "./parts";
 import { FINALS, PLAYERS } from "./sample";
 
@@ -212,7 +213,10 @@ export default function Styleguide() {
             </div>
           </Section>
 
-          <Section title="Controls" note="shadcn components on our tokens (phase 3 restyles them).">
+          <Section
+            title="Controls"
+            note="shadcn components on our tokens: buttons are 8px rectangles, pills are facts."
+          >
             <div className="grid gap-6 rounded-2xl border bg-card p-6 lg:grid-cols-2">
               <div className="flex flex-col gap-5">
                 <div className="flex flex-wrap items-center gap-2">
@@ -252,15 +256,15 @@ export default function Styleguide() {
                   <ToggleGroupItem value="normal">Normal</ToggleGroupItem>
                   <ToggleGroupItem value="fast">Fast</ToggleGroupItem>
                 </ToggleGroup>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-muted-foreground">Today's styles:</span>
-                  <button className="btn">Change</button>
-                  <button className="btn btn--primary">Run again</button>
-                  <span className="chip">First to 3</span>
-                  <span className="status status--running">Running</span>
-                </div>
               </div>
             </div>
+          </Section>
+
+          <Section
+            title="Shared components"
+            note="Our wrappers (Field, Segmented, Stepper, Toggle, SectionTitle, Notice, StatusBadge) and the overlays."
+          >
+            <ComponentsDemo />
           </Section>
 
           <Section title="Panels" note="The 05 'Lab' structure with the 01 strip.">

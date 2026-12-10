@@ -71,14 +71,6 @@
   background: var(--surface);
 }
 
-.settings .section-title {
-  margin-bottom: 0;
-}
-
-.input--mono {
-  letter-spacing: 0.04em;
-}
-
 .hearts {
   display: flex;
   gap: 0.2rem;
@@ -121,21 +113,24 @@
   gap: 0.6rem;
 }
 
-.start__actions .ghost-btn {
+/* Reset: an outline button that reads on the green card */
+.start__reset {
   border-color: rgb(250 250 246 / 35%);
   background: transparent;
   color: var(--on-primary);
 }
 
-.start__actions .ghost-btn:hover {
+.start__reset:hover {
   border-color: var(--on-primary);
+  background: rgb(250 250 246 / 10%);
+  color: var(--on-primary);
 }
 
 .start__btn {
   flex: 1;
   padding: 0.7rem 1rem;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: var(--on-primary);
   color: var(--primary-fill);
   font-size: var(--text-small);
@@ -166,11 +161,6 @@
 .sim-presets {
   display: flex;
   gap: 0.4rem;
-}
-
-/* the games field holds the preset buttons and the exact number */
-.setup__settings .field .segmented + .input {
-  margin-top: 0.1rem;
 }
 
 /* ----- Recent runs, below the bot library ----- */
@@ -217,26 +207,12 @@
   text-overflow: ellipsis;
 }
 
-.sim-recent__item span {
+.sim-recent__item > span:not([data-slot]) {
   color: var(--text-muted);
-}
-
-.sim-recent__item .status {
-  align-self: flex-start;
-  margin-top: 0.3rem;
 }
 
 /* ----- Mode switch: Play / Watch / Simulate, above the title ----- */
 
 .setup__modes {
   margin-bottom: 0.9rem;
-}
-
-.setup__modes .segmented {
-  width: max-content;
-}
-
-.setup__modes .segmented__option {
-  padding: 0.5rem 1.4rem;
-  font-size: var(--text-small);
 }

@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Header, Footer } from "../../components/Header";
+import { Loading, Notice } from "../../components/Notice";
+import { StatusBadge } from "../../components/StatusBadge";
 import { deleteRun, useRuns } from "../../sims/api";
 import { count, duration, lineupText, pct, seriesColor, when } from "../../sims/format";
 import { isActive, type RunRecord } from "../../sims/types";
@@ -61,42 +68,53 @@ export default function History() {
             <div className="stats__aside">
               <div className="controls">
                 {selected.length > 0 && (
-                  <button type="button" className="btn btn--danger" onClick={removeSelected}>
-                    Delete {selected.length} selected
-                  </button>
+                  <Button type="button" variant="destructive" onClick={removeSelected}>
+                    <Trash2 /> Delete {selected.length} selected
+                  </Button>
                 )}
-                <button type="button" className="btn btn--primary" onClick={() => navigate("/new?mode=simulate")}>
-                  New simulation
-                </button>
+                <Button type="button" onClick={() => navigate("/new?mode=simulate")}>
+                  <Plus /> New simulation
+                </Button>
               </div>
             </div>
           </header>
 
           {error ? (
-            <div className="notice">
-              <p>
-                {error} Start it from the project root with <code>uvicorn server:app --port 8000</code>.
-              </p>
-              <button type="button" className="ghost-btn" onClick={reload}>
-                Try again
-              </button>
-            </div>
+            <Notice
+              tone="error"
+              action={
+                <Button type="button" variant="outline" size="sm" onClick={reload}>
+                  Try again
+                </Button>
+              }
+            >
+              {error} Start it from the project root with <code>uvicorn server:app --port 8000</code>.
+            </Notice>
           ) : !runs ? (
-            <p className="notice">Loading…</p>
+            <Loading label="Loading runs" rows={4} height="h-14" />
           ) : !runs.length ? (
-            <div className="notice">
-              <p>No simulations yet.</p>
-              <Link to="/new?mode=simulate" className="link-btn">
-                Run the first one →
-              </Link>
-            </div>
+            <Notice
+              action={
+                <Button asChild variant="link" size="sm">
+                  <Link to="/new?mode=simulate">
+                    Run the first one <ArrowRight />
+                  </Link>
+                </Button>
+              }
+            >
+              No simulations yet.
+            </Notice>
           ) : (
             <div className="stat-card stat-card--flush">
               <table className="runs">
                 <thead>
                   <tr>
                     <th className="runs__pick">
-                      <input type="checkbox" aria-label="Select all" checked={allPicked} onChange={toggleAll} />
+                      <Checkbox
+                        aria-label="Select all"
+                        checked={allPicked ? true : selected.length ? "indeterminate" : false}
+                        onCheckedChange={toggleAll}
+                      />
                     </th>
                     <th>Run</th>
                     <th>Game win rates</th>
@@ -122,11 +140,10 @@ export default function History() {
                           toggle(r.id);
                         }}
                       >
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           aria-label={`Select ${r.config.name}`}
                           checked={picked.has(r.id)}
-                          onChange={() => toggle(r.id)}
+                          onCheckedChange={() => toggle(r.id)}
                           onClick={(e) => e.stopPropagation()}
                         />
                       </td>
@@ -136,12 +153,19 @@ export default function History() {
                         </Link>
                         <span className="runs__lineup">
                           {r.config.measureTime && (
-                            <span
-                              className="runs__badge"
-                              title="Think time measured: this run has the Performance section (and ran about 20% slower)"
-                            >
-                              think time
-                            </span>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Badge
+                                  variant="outline"
+                                  className="mr-1.5 h-4 px-1.5 text-[0.625rem] text-muted-foreground"
+                                >
+                                  think time
+                                </Badge>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                Think time measured: this run has the Performance section (and ran about 20% slower)
+                              </TooltipContent>
+                            </Tooltip>
                           )}
                           {lineupText(r)}
                         </span>
@@ -165,21 +189,22 @@ export default function History() {
                               {r.durationSec ? ` · ${count(Math.round(r.config.games / r.durationSec))} games/s` : ""}
                             </>
                           ) : (
-                            <span className={`status status--${r.status}`}>{r.status}</span>
+                            <StatusBadge status={r.status} />
                           )}
                         </span>
                       </td>
                       <td className="num">
-                        <button
+                        <Button
                           type="button"
-                          className="btn"
+                          variant="ghost"
+                          size="sm"
                           onClick={(e) => {
                             e.stopPropagation();
                             remove(r);
                           }}
                         >
                           {isActive(r) ? "Stop" : "Delete"}
-                        </button>
+                        </Button>
                       </td>
                     </tr>
                   ))}
