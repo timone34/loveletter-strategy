@@ -138,7 +138,7 @@ export default function Dashboard() {
                 <TabsTrigger
                   key={v.id}
                   value={v.id}
-                  className="h-9 w-full flex-none gap-2.5 rounded-lg px-3 text-small data-active:bg-muted data-active:font-semibold dark:data-active:border-transparent dark:data-active:bg-muted"
+                  className="h-9 w-full flex-none gap-2.5 rounded-lg px-3 text-small data-[state=active]:bg-muted data-[state=active]:font-semibold dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-muted"
                 >
                   <v.icon />
                   {v.label}

@@ -41,6 +41,15 @@ function App() {
           />
           {/* the UI overhaul's workbench: every token and component (not in the menu) */}
           <Route path="/styleguide" element={<Styleguide />} />
+          {/* any other address */}
+          <Route
+            path="*"
+            element={
+              <ComingSoon eyebrow="404" title="Nothing here">
+                This address doesn't lead to a page. Maybe a run was deleted, or a link was cut short.
+              </ComingSoon>
+            }
+          />
         </Routes>
         <RunToasts />
       </BrowserRouter>
