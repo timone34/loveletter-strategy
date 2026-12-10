@@ -20,6 +20,7 @@ type Props = {
   pickable?: boolean[];
   picked?: number | null; // the card you chose, while you pick its target or guess
   onTarget?: () => void; // set while you're choosing a target and this seat is one
+  targetKey?: number; // the number key that picks this seat as the target
   dealer?: boolean; // this player dealt the round: shows the dealer button
 };
 
@@ -47,6 +48,7 @@ export function PlayerSeat({
   pickable,
   picked,
   onTarget,
+  targetKey,
   dealer,
 }: Props) {
   const size = SIZES[variant];
@@ -55,7 +57,7 @@ export function PlayerSeat({
 
   return (
     // data-seat: where badges like "Rejected" pop up (motion/FlightLayer.tsx).
-    // While targeting, the whole seat is a button (the panel's buttons work too).
+    // While targeting, the whole seat is a button (or press the number on its badge).
     <div
       className={cn(
         "flex min-w-0 flex-col gap-3.5 rounded-xl border border-[rgb(250_250_246/12%)] px-4.5 pt-3.5 pb-4.5 text-(--on-primary) glass",
@@ -90,6 +92,15 @@ export function PlayerSeat({
         </span>
 
         <div className="ml-auto flex flex-none items-center gap-1.5">
+          {onTarget && targetKey !== undefined && (
+            // the key that targets this seat (Play.tsx), like a key cap
+            <kbd
+              className="grid h-[1.35rem] min-w-[1.35rem] flex-none place-items-center rounded-md bg-(--on-primary) px-1 font-sans text-label font-bold text-[#2f3a24] shadow-[0_2px_0_rgb(0_0_0/30%)]"
+              aria-hidden="true"
+            >
+              {targetKey}
+            </kbd>
+          )}
           {dealer && (
             <Hint text="Dealer">
               {/* the dealer button: a small white token, as on a card table */}

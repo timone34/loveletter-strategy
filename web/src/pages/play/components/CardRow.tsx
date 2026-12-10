@@ -12,6 +12,7 @@ type Props = {
   onPick?: (index: number) => void; // makes the cards clickable
   pickable?: boolean[]; // per card; missing = pickable
   picked?: number | null; // the card you chose: stays raised while you pick its target or guess
+  label?: (id: CardId) => string; // what clicking a card does, for screen readers (default "Play the ...")
   slot?: string; // card i gets data-slot `${slot}${i}`, e.g. "s2-h" -> "s2-h0" (see motion/plan.ts)
 };
 
@@ -42,6 +43,7 @@ export function CardRow({
   onPick,
   pickable,
   picked,
+  label = (id) => `Play the ${CARD_BY_ID[id].name}`,
   slot,
 }: Props) {
   const style = { "--card-w": width, "--overlap": overlap } as CSSProperties;
@@ -83,7 +85,7 @@ export function CardRow({
             className="group/pick block flex-none rounded-[calc(var(--card-w)*0.05)] outline-none disabled:cursor-not-allowed"
             disabled={!enabled}
             onClick={() => onPick(i)}
-            aria-label={id ? `Play the ${CARD_BY_ID[id].name}` : "Play this card"}
+            aria-label={id ? label(id) : "Play this card"}
           >
             <Card
               id={id ?? undefined}

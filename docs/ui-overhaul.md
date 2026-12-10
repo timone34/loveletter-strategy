@@ -348,6 +348,11 @@ One commit (or a few) per page; delete the page's `.css` file when done.
       overlays that would cover the table while the game runs (a round ends every ~20 s in Watch mode).
       The cheat sheet stays a column beside the felt (now with a shadcn `Switch`), the round summary
       stays in the box beside the deck. Both restyled with Tailwind.
+      Later (owner, 2026-12-10: the box was "ugly and not necessary"): **no box at all**
+      (`TableTalk.tsx`). The middle row of the felt says it in words left of the deck (prompts,
+      round result, game over) and puts only clickable things right of it: the Guard guess as small
+      cards, the showdown cards, the buttons. Targetable seats show their number key; the card you
+      picked stays raised.
 - [x] `Card.tsx` to Tailwind, keeping the container-query sizing (`@container`, sizes in `cqw`).
       Q11 decided by the owner (2026-12-10): no icon, but **a ribbon across the top-right corner in the
       card's own colour**, muted takes on the original game's card backgrounds (`--card-1..8` in

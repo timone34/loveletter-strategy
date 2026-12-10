@@ -3,6 +3,10 @@ import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
+// The game server: uvicorn server:app --port 8000. API_URL points elsewhere, e.g. a
+// second server on another port: API_URL=http://localhost:8001 npx vite --port 5180
+const api = process.env.API_URL ?? "http://localhost:8000";
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -12,9 +16,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      // the game server: uvicorn server:app --port 8000
-      "/ws": { target: "http://localhost:8000", ws: true },
-      "/api": "http://localhost:8000",
+      "/ws": { target: api, ws: true },
+      "/api": api,
     },
   },
 });

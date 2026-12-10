@@ -7,7 +7,7 @@ import { CARD_BY_ID } from "../../components/cardData";
 
 import { PlayerSeat, type SeatVariant } from "./components/PlayerSeat";
 import { DeckPile } from "./components/DeckPile";
-import { TablePanel } from "./components/TablePanel";
+import { TableTalk } from "./components/TableTalk";
 import { TableControls } from "./components/TableControls";
 import { ActionLog } from "./components/ActionLog";
 import { CheatSheet } from "./components/CheatSheet";
@@ -116,6 +116,10 @@ export default function Play() {
     const i = targetPrompt?.options.indexOf(seat) ?? -1;
     return i >= 0 ? () => game.choose(i) : undefined;
   };
+  const targetKey = (seat: number) => {
+    const i = targetPrompt?.options.indexOf(seat) ?? -1;
+    return i >= 0 ? i + 1 : undefined; // the number key that picks it (see Keyboard)
+  };
   const winsNeeded = table?.winsNeeded ?? 3;
   const seat = (p: PlayerView, variant: SeatVariant, zoom: "down" | "up", className?: string) => (
     <div key={p.seat} className={className}>
@@ -126,6 +130,7 @@ export default function Play() {
         zoom={zoom}
         dealer={p.seat === table?.dealer}
         onTarget={onTarget(p.seat)}
+        targetKey={targetKey(p.seat)}
       />
     </div>
   );
@@ -157,7 +162,7 @@ export default function Play() {
       else if (key === "c") toggleCheatSheet();
       else if (key === "r" && status.connected) game.toggleReveal();
       else if (digit >= 1 && digit <= 9 && livePrompt) {
-        // 1, 2, ...: the cards in your hand or the targets in the panel;
+        // 1, 2, ...: the cards in your hand or the targets (the number on each seat's badge);
         // a Guard guess by the card's value (2 = Priest ... 8 = Princess)
         const i =
           livePrompt.kind === "guess"
@@ -176,26 +181,13 @@ export default function Play() {
 
   const caption = view !== null ? feed[view].caption : game.caption;
 
+  // The row between the seats: what the table tells you on the left, the deck in
+  // the middle, things to click on the right (TableTalk.tsx).
   const middle = (
     <div className="relative [grid-column:1/-1] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] place-items-center gap-x-10">
-      <p
-        className="max-w-[320px] justify-self-end text-right text-small leading-normal text-pretty text-[rgb(250_250_246/85%)]"
-        aria-live="polite"
-      >
-        {caption}
-      </p>
-      {table ? (
-        <DeckPile
-          count={table.deckCount}
-          inRound={table.round > 0}
-          burn={table.burn ?? null}
-          burnTaken={table.burnTaken ?? false}
-        />
-      ) : (
-        <span />
-      )}
-      <TablePanel
+      <TableTalk
         table={table}
+        caption={caption}
         prompt={livePrompt}
         status={status}
         winner={live ? game.winner : null}
@@ -212,6 +204,16 @@ export default function Play() {
         onReconnect={game.reconnect}
         feed={live ? feed : []}
       />
+      <div className="[grid-area:1/2]">
+        {table && (
+          <DeckPile
+            count={table.deckCount}
+            inRound={table.round > 0}
+            burn={table.burn ?? null}
+            burnTaken={table.burnTaken ?? false}
+          />
+        )}
+      </div>
     </div>
   );
 
@@ -342,6 +344,7 @@ export default function Play() {
                   pickable={cardPrompt?.playable}
                   picked={game.picked}
                   onTarget={onTarget(you.seat)}
+                  targetKey={targetKey(you.seat)}
                 />
               )}
             </>
