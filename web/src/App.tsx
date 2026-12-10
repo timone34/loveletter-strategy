@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Routes, Route, useLocation, useParams } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { HINT_TIMING } from "@/components/hintTiming";
 import ComingSoon from "./pages/ComingSoon";
 import Home from "./pages/home/Home";
 import Play from "./pages/play/Play";
@@ -10,10 +11,10 @@ import Dashboard from "./pages/stats/dashboard/Dashboard";
 import Styleguide from "./pages/styleguide/Styleguide";
 
 function App() {
-  // TooltipProvider: one shared delay for every Tooltip. Toaster: where toast()
-  // messages appear (bottom right).
+  // TooltipProvider: the timing of every hint (see components/Hint.tsx). Toaster:
+  // where toast() messages appear (bottom right).
   return (
-    <TooltipProvider delayDuration={300}>
+    <TooltipProvider {...HINT_TIMING}>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />

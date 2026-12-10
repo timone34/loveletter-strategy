@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import { NavLink } from "react-router-dom";
 import { Monitor, Moon, Plus, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -77,10 +78,12 @@ function RunningDot() {
   const { runs } = useRuns();
   if (!runs?.some(isActive)) return null;
   return (
-    <span className="relative flex size-2" title="A simulation is running">
-      <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
-      <span className="relative inline-flex size-2 rounded-full bg-primary" />
-    </span>
+    <Hint text="A simulation is running" side="bottom">
+      <span className="relative flex size-2" role="img" aria-label="A simulation is running">
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
+        <span className="relative inline-flex size-2 rounded-full bg-primary" />
+      </span>
+    </Hint>
   );
 }
 

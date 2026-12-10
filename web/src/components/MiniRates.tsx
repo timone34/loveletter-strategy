@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import { cn } from "@/lib/utils";
 import { pct, seriesColor } from "@/sims/format";
 import type { RunRecord } from "@/sims/types";
@@ -18,8 +19,10 @@ export function MiniRates({ run, className }: { run: RunRecord; className?: stri
   return (
     <div className={cn("grid grid-cols-[auto_minmax(4rem,1fr)_3rem] items-center gap-x-3 gap-y-0.5", className)}>
       {run.stats.players.map((p, i) => (
-        <div key={p.name} className="contents text-label" title={`${p.name} (${run.botNames[p.bot ?? ""] ?? p.bot})`}>
-          <span className="truncate font-medium">{p.name}</span>
+        <div key={p.name} className="contents text-label">
+          <Hint text={`${p.name} (${run.botNames[p.bot ?? ""] ?? p.bot})`} side="left">
+            <span className="truncate font-medium">{p.name}</span>
+          </Hint>
           <span className="relative h-1.5 rounded-full bg-muted">
             <span
               className="absolute inset-y-0 left-0 rounded-full"

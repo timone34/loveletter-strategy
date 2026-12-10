@@ -345,6 +345,13 @@ One commit (or a few) per page; delete the page's `.css` file when done.
       check every animation after each change (Guard, Priest, Baron, Prince, King, eliminations,
       history browsing back/forward).
 - [ ] Keyframes stay in CSS where that's clearer than utilities.
+- [ ] **Watch mode: the four bots in the four corners** (asked 2026-12-10). Now one bot sits in the
+      big "you" seat at the bottom and three sit across the top, so one bot's view looks favoured. When
+      `youSeat` is null, every seat gets the same size, one per corner, in seat order clockwise, with
+      the deck and the log in the middle. `plan.ts` flies between `data-slot`s, so the animations
+      follow wherever the seats are.
+- [x] Seat numbers on the table: "Seat 2 · CardCounterV2" under each name, as on the Setup tiles.
+- [x] Browser `title=""` hints replaced by `Hint` (timing in `components/hintTiming.ts`).
 
 ### Phase 6: Project tidy-up `[ ]`
 - [ ] `dev.py` at the root: starts uvicorn and Vite together, one Ctrl+C stops both.

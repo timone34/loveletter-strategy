@@ -84,5 +84,5 @@ parts above and documented at the top of its file; `/styleguide` shows them all,
 | `SectionTitle`                            | "01 Seats · note · [action]" headings on the Setup page.                            |
 | `Notice`, `Loading`                       | A message in place of content (info or error); grey placeholders while loading.     |
 | `StatusBadge`                             | A run's state: queued, running, done, outdated, failed.                             |
-| `Hint`                                    | A tooltip on any one element, in place of `title=""`.                               |
+| `Hint`                                    | A tooltip on any one element; never use `title=""`. Timing: `hintTiming.ts`.        |
 | `Header`, `Footer`                        | The site's top bar (with the theme menu) and footer.                                |

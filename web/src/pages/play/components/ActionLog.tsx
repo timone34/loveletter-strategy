@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import { useEffect, useRef } from "react";
 import { isLogged, type FeedEntry } from "../useGame";
 import type { TableView } from "../types";
@@ -34,14 +35,11 @@ export function ActionLog({ feed, viewing, table, onSelect }: Props) {
         {viewing === null ? (
           <span className="log__live">Live</span>
         ) : (
-          <button
-            type="button"
-            className="log__back"
-            onClick={() => onSelect(null)}
-            title="Back to the live game (End)"
-          >
-            Back to live
-          </button>
+          <Hint text="Back to the live game (End)">
+            <button type="button" className="log__back" onClick={() => onSelect(null)}>
+              Back to live
+            </button>
+          </Hint>
         )}
       </div>
 

@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import { useState, type PointerEvent, type FocusEvent } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { count } from "@/sims/format";
@@ -101,13 +102,14 @@ export function LossBars({ rows }: { rows: Row[] }) {
                     );
                   })}
                 {mode === "rounds" && row.line.roundWins > 0 && (
-                  <span
-                    className="flex min-w-0 items-center justify-center overflow-hidden rounded-r-[4px] border border-dashed border-border text-tiny font-medium text-muted-foreground"
-                    style={{ width: `${(row.line.roundWins / row.line.rounds) * 100}%` }}
-                    title={`${count(row.line.roundWins)} rounds won`}
-                  >
-                    won {pc(row.line.roundWins / row.line.rounds, 0)}
-                  </span>
+                  <Hint text={`${count(row.line.roundWins)} rounds won`}>
+                    <span
+                      className="flex min-w-0 items-center justify-center overflow-hidden rounded-r-[4px] border border-dashed border-border text-tiny font-medium text-muted-foreground"
+                      style={{ width: `${(row.line.roundWins / row.line.rounds) * 100}%` }}
+                    >
+                      won {pc(row.line.roundWins / row.line.rounds, 0)}
+                    </span>
+                  </Hint>
                 )}
               </span>
               <span className="flex flex-col items-end leading-tight" style={{ opacity: dim(i) }}>

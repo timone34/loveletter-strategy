@@ -1,13 +1,11 @@
-import { Info } from "lucide-react";
 import type { ReactNode } from "react";
-import { Hint } from "@/components/Hint";
 import { Card } from "@/components/ui/card";
 
 // Layout pieces of the dashboard: a panel (one chart or table), a key-number
 // tile, a legend, and the caps label used above small groups.
 
-// One chart or table, on a shadcn Card. The note (how to read it) sits behind
-// the info icon: hover or tab to it. `action` is a control on the right of the title row.
+// One chart or table, on a shadcn Card. The note (how to read it) sits under
+// the title. `action` is a control on the right of the title row.
 export function Panel({
   title,
   note,
@@ -23,21 +21,11 @@ export function Panel({
 }) {
   return (
     <Card className={`min-w-0 gap-4 p-5 ${className}`}>
-      <header className="flex min-h-7 flex-wrap items-center justify-between gap-3">
-        <h3 className="flex items-center gap-1.5 text-small font-semibold">
-          {title}
-          {note && (
-            <Hint text={note}>
-              <button
-                type="button"
-                aria-label={note}
-                className="cursor-help rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-              >
-                <Info className="size-3.5" />
-              </button>
-            </Hint>
-          )}
-        </h3>
+      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="flex max-w-[110ch] min-w-0 flex-1 basis-80 flex-col gap-1">
+          <h3 className="flex min-h-7 items-center text-small font-semibold">{title}</h3>
+          {note && <p className="text-label text-pretty text-muted-foreground">{note}</p>}
+        </div>
         {action}
       </header>
       {children}

@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import type { CSSProperties } from "react";
 import { CARD_BY_ID } from "../../../components/cardData";
 import { Heart } from "../../../components/Heart";
@@ -69,23 +70,31 @@ export function PlayerSeat({
         </div>
         <span className="seat__who">
           <strong className="seat__name">{player.name}</strong>
-          <small className="seat__detail">{player.strategy}</small>
+          <small className="seat__detail">
+            Seat {player.seat + 1} · {player.strategy}
+          </small>
         </span>
 
         <div className="seat__meta">
           {dealer && (
-            <span className="seat__dealer" title="Dealer" role="img" aria-label="Dealer">
-              D
-            </span>
+            <Hint text="Dealer">
+              <span className="seat__dealer" role="img" aria-label="Dealer">
+                D
+              </span>
+            </Hint>
           )}
           {/* status as small icons; hover for the word. "Rejected" is shown in the hand slot */}
           {player.active && (
-            <span className="seat__status seat__status--active" title="Playing" role="img" aria-label="Playing" />
+            <Hint text="Playing">
+              <span className="seat__status seat__status--active" role="img" aria-label="Playing" />
+            </Hint>
           )}
           {player.protected && (
-            <span className="seat__status" title="Protected" role="img" aria-label="Protected">
-              <Shield />
-            </span>
+            <Hint text="Protected">
+              <span className="seat__status" role="img" aria-label="Protected">
+                <Shield />
+              </span>
+            </Hint>
           )}
 
           <span className="seat__wins" role="img" aria-label={`${player.roundWins} of ${winsNeeded} round wins`}>

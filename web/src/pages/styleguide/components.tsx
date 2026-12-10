@@ -3,6 +3,7 @@ import { MoreHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Field, Segmented, Stepper, Toggle } from "@/components/Field";
 import { Heart } from "@/components/Heart";
+import { Hint } from "@/components/Hint";
 import { Loading, Notice } from "@/components/Notice";
 import { SectionTitle } from "@/components/SectionTitle";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -118,7 +119,12 @@ export function ComponentsDemo() {
 
       {/* states and feedback */}
       <div className="flex flex-col gap-5 rounded-xl border bg-card p-6">
-        <SectionTitle n={5} title="Feedback" note="Notice, Loading, StatusBadge, Tooltip, toast" className="mb-0" />
+        <SectionTitle
+          n={5}
+          title="Feedback"
+          note="Notice, Loading, StatusBadge, Tooltip, Hint, toast"
+          className="mb-0"
+        />
         <div className="flex flex-wrap gap-2">
           {["queued", "running", "done", "outdated", "failed"].map((s) => (
             <StatusBadge key={s} status={s} />
@@ -149,6 +155,23 @@ export function ComponentsDemo() {
             Show a toast
           </Button>
           <ToggleSpeed value={speed} onChange={setSpeed} />
+        </div>
+        {/* Hint: our replacement for the browser's title="" tooltip */}
+        <div className="flex flex-col gap-2 rounded-lg bg-muted/60 p-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-small">
+            <span className="font-semibold">Hint</span>
+            {["Guard", "Priest", "Baron", "Handmaid"].map((c, i) => (
+              <Hint key={c} text={`Won 2${i}.4% after playing the ${c} (95% interval 2${i}.1% – 2${i}.8%)`}>
+                <span tabIndex={0} className="cursor-default rounded-sm underline decoration-dotted underline-offset-4">
+                  {c}
+                </span>
+              </Hint>
+            ))}
+          </div>
+          <p className="text-label text-muted-foreground">
+            Slide along the row: the first hint waits 400 ms, the next ones open at once, and each closes as soon as you
+            leave it. Tab works too, Escape closes. Timing in components/hintTiming.ts.
+          </p>
         </div>
       </div>
 

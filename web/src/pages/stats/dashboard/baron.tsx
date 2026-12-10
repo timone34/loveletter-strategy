@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import { count } from "@/sims/format";
 import { CardBars } from "./cardbars";
 import { Caps } from "./parts";
@@ -41,13 +42,11 @@ export function BaronPanel({ rows }: { rows: Row[] }) {
                     <span className="text-tiny text-muted-foreground">{count(b.played)} Barons</span>
                   </span>
                 </span>
-                <span
-                  className="border-t py-1.5 text-right font-semibold"
-                  style={{ opacity: dim(i) }}
-                  title={won ? `95% interval ${pc(won.lo)} – ${pc(won.hi)}` : undefined}
-                >
-                  {compared ? pc(b.won / compared) : "–"}
-                </span>
+                <Hint text={won ? `95% interval ${pc(won.lo)} – ${pc(won.hi)}` : undefined}>
+                  <span className="border-t py-1.5 text-right font-semibold" style={{ opacity: dim(i) }}>
+                    {compared ? pc(b.won / compared) : "–"}
+                  </span>
+                </Hint>
                 <span className="border-t py-1.5 text-right" style={{ opacity: dim(i) }}>
                   {compared ? pc(b.tied / compared) : "–"}
                 </span>
@@ -98,7 +97,9 @@ export function BaronPanel({ rows }: { rows: Row[] }) {
                 return [
                   card,
                   n >= MIN_N ? (
-                    <span title={`${count(o!.won)} of ${count(n)} compared`}>{pc(o!.won / n, 0)}</span>
+                    <Hint text={`${count(o!.won)} of ${count(n)} compared`}>
+                      <span>{pc(o!.won / n, 0)}</span>
+                    </Hint>
                   ) : null,
                 ];
               }),

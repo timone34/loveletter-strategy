@@ -155,7 +155,6 @@ export function ConvergenceChart({
 
               {ends.map((e) => (
                 <g key={e.s.label} opacity={dim(e.i)}>
-                  <title>{e.s.label}</title>
                   <circle cx={w} cy={e.y} r={4} fill={e.s.color} className="ring" />
                   <path className="leader" d={`M${w + 7},${e.y}L${w + 16},${e.labelY}`} />
                   <text className="end-label" x={w + 20} y={e.labelY} dy="0.32em">

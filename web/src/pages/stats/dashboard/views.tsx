@@ -284,7 +284,7 @@ export function CardsView({ rows }: ViewProps) {
       <Panel
         className="xl:col-span-12"
         title="Card choices"
-        note="For each pair of different cards held: how often each was played, and how often the round was won after that choice. ▲ marks the choice that won clearly more often (95% intervals apart). Not a controlled test: a bot picks a card for a reason (a Guard when it knows the target's card), so part of a gap is that reason. Pairs held fewer than 30 times are left out."
+        note="For each pair of different cards held (lower card first): how often each was played, and how often the round was won after that choice. The gap bar points at the card that won more often: slate when the bot mostly plays that card, ochre when it mostly plays the other. ▲ marks the choice that won clearly more often (95% intervals apart). Not a controlled test: a bot picks a card for a reason (a Guard when it knows the target's card), so part of a gap is that reason. Pairs held fewer than 30 times are left out."
       >
         <PairChoices rows={rows} />
       </Panel>

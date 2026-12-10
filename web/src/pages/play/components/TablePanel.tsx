@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import type { ReactNode } from "react";
 import { Card } from "../../../components/Card";
 import { CARD_BY_ID } from "../../../components/cardData";
@@ -117,9 +118,11 @@ type PromptProps = { prompt: Prompt; table: TableView; onChoose: (i: number) => 
 function PromptPanel({ prompt, table, onChoose, onCancel }: PromptProps) {
   // "Back": choose another card instead (Esc or Backspace)
   const back = prompt.kind !== "card" && prompt.cancellable && (
-    <button type="button" className="panel__back" onClick={onCancel} title="Pick another card (Esc)">
-      ← Back
-    </button>
+    <Hint text="Pick another card (Esc)">
+      <button type="button" className="panel__back" onClick={onCancel}>
+        ← Back
+      </button>
+    </Hint>
   );
 
   switch (prompt.kind) {
