@@ -60,19 +60,17 @@ With the same seed, round *r* of game *i* always gets the same deck, no matter w
 
 ### Play in the browser
 
-Start the game server and the web front end in two terminals:
+From the project root, with the virtual environment active:
 
 ```bash
-# terminal 1 - from the project root
-uvicorn server:app --port 8000
-
-# terminal 2
-cd web
-npm install
-npm run dev
+python dev.py            # the game server and the web front end together; Ctrl+C stops both
+python dev.py --reload   # also restarts the game server when you change a .py file
 ```
 
-Then open the URL Vite prints (usually http://localhost:5173). The Vite dev server proxies `/ws` and `/api` to the FastAPI server on port 8000. Everything starts on the **New** page: pick a lineup of bots, then choose a mode:
+The first time, it runs `npm install` in `web/` for you. (By hand, it's two terminals:
+`uvicorn server:app --port 8000` in the root and `npm run dev` in `web/`.)
+
+Then open http://localhost:5173. The Vite dev server proxies `/ws` and `/api` to the FastAPI server on port 8000. Everything starts on the **New** page: pick a lineup of bots, then choose a mode:
 
 - **Play**: you and three bots, on the table.
 - **Watch**: four bots play one game on the table at the speed you choose, with every hand face up (or only what a spectator could see).
@@ -100,9 +98,11 @@ Runs are saved in `simulations/` (one JSON file per run, plus a compressed `.lln
 | [lln/](lln/) | Love Letter Notation: writing (`save_lln`) and parsing (`load_lln`) `.lln` files |
 | [stats/](stats/) | `simulate()` / `iter_games()`, `Tally` (the stats the webapp shows), `Dataset`, metrics (`winrate`, `guard_accuracy`, ...) and plots |
 | [runs/](runs/) | Simulation runs for the webapp: settings, a background queue and the saved history |
+| [dev.py](dev.py) | Starts the game server and the web front end together for development |
 | [server.py](server.py) | FastAPI server: the table WebSocket for Play and Watch (`/ws/play`), the bot list and the simulations API (`/api/...`) |
 | [web/](web/) | React + TypeScript + Vite front end |
 | [games/](games/) | Example games recorded in LLN |
+| [.github/workflows/check.yml](.github/workflows/check.yml) | The check on every pull request: `pytest`, then the website's formatting, lint, type check and build |
 
 ## Bots
 

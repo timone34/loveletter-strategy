@@ -13,7 +13,12 @@ npm run dev        # http://localhost:5173, with the game server on port 8000 (s
 npm run build      # type-check + production build into dist/
 npm run lint       # ESLint
 npm run format -- src/some/File.tsx   # Prettier on the files you name
+npm run format:check                  # is everything in src/ formatted?
 ```
+
+Every pull request runs `format:check`, `lint` and `build` (plus the Python tests) on GitHub
+(`.github/workflows/check.yml`); run them before pushing to avoid a red cross. From the project root,
+`python dev.py` starts this dev server together with the game server.
 
 ## Where things are
 

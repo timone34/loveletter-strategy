@@ -368,12 +368,17 @@ One commit (or a few) per page; delete the page's `.css` file when done.
 - [x] Two words on one seat at once ("Baron? Yes!", then "Rejected") now stack instead of overlapping.
 - [x] The legacy bold-headings rule is gone from `index.css`; every heading sets its own weight.
 
-### Phase 6: Project tidy-up `[ ]`
-- [ ] `dev.py` at the root: starts uvicorn and Vite together, one Ctrl+C stops both.
-- [ ] Optional: FastAPI serves `web/dist` in production, so a built site runs as one process.
-- [ ] README "Running it" section and CLAUDE.md "Webapp" section updated (Tailwind/shadcn conventions:
-      where tokens live, how to add a component, "no new `.css` files unless it's keyframes").
-- [ ] Optional: a GitHub Action running `pytest` + `npm run build` + `npm run lint` on every PR.
+### Phase 6: Project tidy-up `[x]`
+- [x] `dev.py` at the root: starts uvicorn and Vite together (runs `npm install` the first time), one
+      Ctrl+C stops both, and if one server stops the other is stopped too. `--reload` for the game server.
+- [ ] ~~FastAPI serves `web/dist` in production~~: not wanted for now (owner, 2026-12-10).
+- [x] README "Play in the browser", `web/README.md` and CLAUDE.md "Webapp" updated (Tailwind/shadcn
+      conventions, the check on PRs, `dev.py`).
+- [x] A GitHub Action (`.github/workflows/check.yml`) on every PR: `pytest`, then in `web/`
+      `npm run format:check`, `lint` and `build` (the TypeScript type check). No Python type check yet.
+- [x] Found while setting that up: a run said "done" a moment before its record and the lineup speeds were
+      saved, so `test_simulations.py` failed about one run in three. `runs/history.py` now makes the
+      outcome public only after saving.
 
 ### Phase 7: Polish `[ ]`
 - [ ] Accessibility pass: focus rings, contrast in both themes, keyboard paths on Setup and History.

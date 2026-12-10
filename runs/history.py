@@ -98,11 +98,13 @@ class Run:
         self.lock = threading.Lock()  # the worker adds games while the server reads
         self.cancelled = threading.Event()
 
-    def to_json(self) -> dict[str, Any]:
+    def to_json(self, status: str | None = None) -> dict[str, Any]:
+        """The record as served and saved. `status` overrides the run's own: the
+        worker saves the final record while the run still reads "running"."""
         # one consistent snapshot: the worker sets the status under the same lock,
         # so a "done" record always carries the final stats
         with self.lock:
-            status = self.status
+            status = status or self.status
             done = self.tally.games
             stats = self.tally.to_json() if done else None
         bots = available_bots()
@@ -228,20 +230,27 @@ class History:
             run = self.queue.get()
             if run.cancelled.is_set():
                 continue
-            self._play(run)
+            outcome = self._play(run)
+            # the run says "done" only once its files are saved, so whoever sees
+            # it finish can read the record and the lineup speeds straight away
             if not run.cancelled.is_set():
-                self._save(run.id, run.to_json())
-                if run.status == "done":
+                self._save(run.id, run.to_json(status=outcome))
+                if outcome == "done":
                     self.record_speed(run)
+            with run.lock:
+                run.status = outcome
             self.active.pop(run.id, None)
 
-    def _play(self, run: Run) -> None:
+    def _play(self, run: Run) -> str:
+        """Play the run's games; returns how it ended ("done" or "failed"),
+        which _work makes public after saving."""
         cfg = run.config
         lln_tmp = self.dir / f"{run.id}.lln.bz2.part"
         lln = None
         run.status = "running"
         start = time.perf_counter()
         clock = time.perf_counter_ns
+        outcome = "failed"
         try:
             bots = available_bots()
             players = {p.name: bots[p.bot]() for p in cfg.players}
@@ -279,24 +288,22 @@ class History:
                 phases["play"] += t1 - t0
                 phases["count"] += t2 - t1
                 phases["lln"] += t3 - t2
-            with run.lock:
-                run.duration = time.perf_counter() - start
-                run.status = "done"
+            run.duration = time.perf_counter() - start
+            outcome = "done"
         except Exception as exc:
             traceback.print_exc()
-            with run.lock:
-                run.error = f"{type(exc).__name__}: {exc}"
-                run.status = "failed"
+            run.error = f"{type(exc).__name__}: {exc}"
         finally:
             if run.duration is None:
                 run.duration = time.perf_counter() - start
             if lln is not None:
                 lln.close()
-                if run.status == "done" and not run.cancelled.is_set():
+                if outcome == "done" and not run.cancelled.is_set():
                     os.replace(lln_tmp, self.dir / f"{run.id}.lln.bz2")
                     run.has_lln = True
                 else:
                     lln_tmp.unlink(missing_ok=True)
+        return outcome
 
     def record_speed(self, run: Run) -> None:
         """Keep this run's speed as its lineup's latest, separately for runs with
