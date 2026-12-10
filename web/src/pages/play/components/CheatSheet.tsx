@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import { useState } from "react";
 import { CARD_BY_ID, GAME_CARDS, type GameCardId } from "../../../components/cardData";
 import type { TableView } from "../types";
@@ -38,23 +39,26 @@ export function CheatSheet({ table, onClose }: Props) {
     <aside className="cheat" aria-label="Cheat sheet">
       <header className="cheat__header">
         <h2 className="cheat__title">Cards</h2>
-        <button type="button" className="cheat__close" onClick={onClose} aria-label="Close the cheat sheet (C)" title="Close (C)">
-          ×
-        </button>
+        <Hint text="Close (C)">
+          <button type="button" className="cheat__close" onClick={onClose} aria-label="Close the cheat sheet (C)">
+            ×
+          </button>
+        </Hint>
       </header>
 
       <div className="cheat__legend">
-        <button
-          type="button"
-          className="cheat__toggle"
-          role="switch"
-          aria-checked={counting}
-          onClick={toggleCounting}
-          title="Count the copies you haven't seen: in the deck, burned, or in a hand you can't see"
-        >
-          <span className="cheat__switch" aria-hidden="true" />
-          Count unseen
-        </button>
+        <Hint text="Count the copies you haven't seen: in the deck, burned, or in a hand you can't see">
+          <button
+            type="button"
+            className="cheat__toggle"
+            role="switch"
+            aria-checked={counting}
+            onClick={toggleCounting}
+          >
+            <span className="cheat__switch" aria-hidden="true" />
+            Count unseen
+          </button>
+        </Hint>
         <span>{counting ? "Unseen / total" : "In the deck"}</span>
       </div>
 
@@ -67,9 +71,17 @@ export function CheatSheet({ table, onClose }: Props) {
               <div className="cheat__body">
                 <div className="cheat__head">
                   <strong className="cheat__name">{card.name}</strong>
-                  <span className="cheat__count" title={`${unseen} of ${card.copies} not seen yet`}>
-                    {seen ? <><b>{unseen}</b>/{card.copies}</> : <>×{card.copies}</>}
-                  </span>
+                  <Hint text={seen ? `${unseen} of ${card.copies} not seen yet` : undefined}>
+                    <span className="cheat__count">
+                      {seen ? (
+                        <>
+                          <b>{unseen}</b>/{card.copies}
+                        </>
+                      ) : (
+                        <>×{card.copies}</>
+                      )}
+                    </span>
+                  </Hint>
                 </div>
                 <p className="cheat__text">{card.text}</p>
               </div>

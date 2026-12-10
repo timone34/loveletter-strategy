@@ -8,9 +8,8 @@
   max-height: 100%;
   padding: 1.15rem 1.1rem 0.75rem;
   border: 1px solid var(--secondary);
-  border-radius: 16px;
+  border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--surface) 82%, transparent);
-  box-shadow: 0 12px 30px -26px rgb(var(--shadow) / 45%);
 }
 
 .log__header {
@@ -23,7 +22,7 @@
 
 .log__title {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--text-body);
   line-height: 1.2;
   letter-spacing: -0.04em;
 }
@@ -32,7 +31,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.65rem;
+  font-size: var(--text-tiny);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -49,7 +48,9 @@
 }
 
 @keyframes log-pulse {
-  50% { opacity: 0.3; }
+  50% {
+    opacity: 0.3;
+  }
 }
 
 .log__back {
@@ -59,7 +60,7 @@
   background: var(--primary-fill);
   color: var(--on-primary);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: var(--text-tiny);
   font-weight: 600;
   cursor: pointer;
 }
@@ -74,14 +75,14 @@
   padding: 0 0 0.75rem;
   border-bottom: 1px solid var(--secondary);
   list-style: none;
-  font-size: 0.72rem;
+  font-size: var(--text-label);
 }
 
 .log__player {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  transition: opacity 0.25s ease;
+  transition: opacity var(--motion-base) ease;
 }
 
 .log__player--out {
@@ -111,7 +112,7 @@
 
 .log__empty {
   padding: 0.75rem 0;
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   color: var(--text-muted);
 }
 
@@ -120,11 +121,11 @@
   margin-top: 0.6rem;
   padding: 0.3rem 0.4rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.65rem;
+  font-size: var(--text-tiny);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-align: left;
@@ -142,11 +143,11 @@
   width: 100%;
   padding: 0.35rem 0.4rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   line-height: 1.45;
   text-align: left;
   cursor: pointer;
@@ -187,8 +188,8 @@
 }
 
 .log__lln {
-  font-family: var(--font-display);
-  font-size: 0.68rem;
+  font-family: var(--font-code);
+  font-size: var(--text-tiny);
   color: var(--primary);
 }
 
@@ -202,7 +203,7 @@
   padding: 0 0.4rem;
   border: 1.5px solid;
   border-radius: 999px;
-  font-size: 0.62rem;
+  font-size: var(--text-tiny);
   font-weight: 700;
   color: var(--neg);
   white-space: nowrap;
@@ -211,10 +212,12 @@
 .log__hint {
   padding-top: 0.5rem;
   border-top: 1px solid var(--secondary);
-  font-size: 0.62rem;
+  font-size: var(--text-tiny);
   color: var(--text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .log__live::before { animation: none; }
+  .log__live::before {
+    animation: none;
+  }
 }

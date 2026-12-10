@@ -1,4 +1,12 @@
-import { createElement, useLayoutEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  createElement,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 
 // Two small helpers every chart uses.
 
@@ -37,6 +45,7 @@ export function useTooltip() {
   };
   const hide = () => setTip(null);
 
-  const node = tip && createElement("div", { className: "tip", style: { left: tip.x, top: tip.y }, role: "tooltip" }, tip.content);
+  const node =
+    tip && createElement("div", { className: "tip", style: { left: tip.x, top: tip.y }, role: "tooltip" }, tip.content);
   return { show, hide, node };
 }

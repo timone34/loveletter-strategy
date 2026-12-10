@@ -4,7 +4,7 @@
 export function niceStep(span: number, count: number): number {
   const raw = span / count;
   const mag = 10 ** Math.floor(Math.log10(raw));
-  return ([1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag);
+  return [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag;
 }
 
 export function niceTicks(a: number, b: number, count: number): number[] {

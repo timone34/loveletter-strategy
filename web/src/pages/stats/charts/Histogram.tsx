@@ -43,7 +43,9 @@ export function Histogram({ data, unit }: { data: [number, number][]; unit: stri
               {yTicks.map((v) => (
                 <g key={v}>
                   <line className="grid" x1={0} x2={w} y1={y(v)} y2={y(v)} />
-                  <text className="axis" x={-8} y={y(v)} dy="0.32em" textAnchor="end">{count(v)}</text>
+                  <text className="axis" x={-8} y={y(v)} dy="0.32em" textAnchor="end">
+                    {count(v)}
+                  </text>
                 </g>
               ))}
               {slots.map(([k, n], i) => {
@@ -52,8 +54,16 @@ export function Histogram({ data, unit }: { data: [number, number][]; unit: stri
                 return (
                   <g key={k}>
                     {n > 0 && <path d={column(cx - barW / 2, y(n), barW, h - y(n))} className="column" />}
-                    {k === mode && <text className="value-label" x={cx} y={y(n) - 6} textAnchor="middle">{pct(n / total, 0)}</text>}
-                    {(k - lo) % labelEvery === 0 && <text className="axis" x={cx} y={h + 18} textAnchor="middle">{k}</text>}
+                    {k === mode && (
+                      <text className="value-label" x={cx} y={y(n) - 6} textAnchor="middle">
+                        {pct(n / total, 0)}
+                      </text>
+                    )}
+                    {(k - lo) % labelEvery === 0 && (
+                      <text className="axis" x={cx} y={h + 18} textAnchor="middle">
+                        {k}
+                      </text>
+                    )}
                     <rect
                       x={band * i}
                       width={band}

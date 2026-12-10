@@ -56,7 +56,10 @@ export function useGame() {
   const [winner, setWinner] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<GameStatus>({
-    connected: false, running: false, paused: false, reveal: false,
+    connected: false,
+    running: false,
+    paused: false,
+    reveal: false,
   });
   const [attempt, setAttempt] = useState(0); // bump to reconnect
   const socket = useRef<WebSocket | null>(null);
@@ -93,10 +96,12 @@ export function useGame() {
           setError(msg.message);
           setPrompt(null);
           return;
-        case "table": { // resent after toggling "reveal hands", with the log's events
+        case "table": {
+          // resent after toggling "reveal hands", with the log's events
           const beforeFeed = feedRef.current;
           if (msg.history) putFeed(reseen(beforeFeed, msg.history));
-          if (lastTable.current) setFlip({ seq: ++seq.current, before: lastTable.current, after: msg.table, beforeFeed });
+          if (lastTable.current)
+            setFlip({ seq: ++seq.current, before: lastTable.current, after: msg.table, beforeFeed });
           lastTable.current = msg.table;
           setTable(msg.table);
           return;
@@ -129,32 +134,32 @@ export function useGame() {
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
   }, []);
 
-  const newGame = useCallback((config: TableConfig) => {
-    setPrompt(null);
-    setWinner(null);
-    setError(null);
-    putFeed([]);
-    send({ type: "new_game", config });
-  }, [send, putFeed]);
-
-  const togglePause = useCallback(
-    () => send({ type: status.paused ? "resume" : "pause" }),
-    [send, status.paused],
+  const newGame = useCallback(
+    (config: TableConfig) => {
+      setPrompt(null);
+      setWinner(null);
+      setError(null);
+      putFeed([]);
+      send({ type: "new_game", config });
+    },
+    [send, putFeed],
   );
 
-  const toggleReveal = useCallback(
-    () => send({ type: "reveal", on: !status.reveal }),
-    [send, status.reveal],
-  );
+  const togglePause = useCallback(() => send({ type: status.paused ? "resume" : "pause" }), [send, status.paused]);
+
+  const toggleReveal = useCallback(() => send({ type: "reveal", on: !status.reveal }), [send, status.reveal]);
 
   // changes the pace of the running game (new games take it from their config)
   const setSpeed = useCallback((speed: Speed) => send({ type: "speed", speed }), [send]);
 
   // answer the current prompt with an index into prompt.options
-  const choose = useCallback((index: number) => {
-    setPrompt(null);
-    send({ type: "choice", index });
-  }, [send]);
+  const choose = useCallback(
+    (index: number) => {
+      setPrompt(null);
+      send({ type: "choice", index });
+    },
+    [send],
+  );
 
   // "Back" on a target or guess prompt: the server asks for a card again
   const cancel = useCallback(() => {
@@ -167,8 +172,21 @@ export function useGame() {
   const latest = feed.length ? feed[feed.length - 1] : null;
 
   return {
-    table, prompt, feed, latest, flip, winner, error, status,
+    table,
+    prompt,
+    feed,
+    latest,
+    flip,
+    winner,
+    error,
+    status,
     caption: latest?.caption ?? "",
-    newGame, togglePause, toggleReveal, setSpeed, choose, cancel, reconnect,
+    newGame,
+    togglePause,
+    toggleReveal,
+    setSpeed,
+    choose,
+    cancel,
+    reconnect,
   };
 }

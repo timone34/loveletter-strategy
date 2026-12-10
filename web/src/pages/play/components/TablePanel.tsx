@@ -1,3 +1,4 @@
+import { Hint } from "@/components/Hint";
 import type { ReactNode } from "react";
 import { Card } from "../../../components/Card";
 import { CARD_BY_ID } from "../../../components/cardData";
@@ -30,11 +31,13 @@ export function TablePanel(props: Props) {
     return (
       <Panel title="Can't reach the game server">
         <p className="panel__text">
-          Start it from the project root with <code className="panel__code">uvicorn server:app --port 8000</code>,
-          then try again.
+          Start it from the project root with <code className="panel__code">uvicorn server:app --port 8000</code>, then
+          try again.
         </p>
         <div className="panel__options">
-          <button type="button" className="panel__option" onClick={props.onReconnect}>Try again</button>
+          <button type="button" className="panel__option" onClick={props.onReconnect}>
+            Try again
+          </button>
         </div>
       </Panel>
     );
@@ -45,21 +48,28 @@ export function TablePanel(props: Props) {
       <Panel title="Something went wrong">
         <p className="panel__text">{error}</p>
         <div className="panel__options">
-          <button type="button" className="panel__option" onClick={props.onNewGame}>New game</button>
-          <button type="button" className="panel__option" onClick={props.onSettings}>Table settings</button>
+          <button type="button" className="panel__option" onClick={props.onNewGame}>
+            New game
+          </button>
+          <button type="button" className="panel__option" onClick={props.onSettings}>
+            Table settings
+          </button>
         </div>
       </Panel>
     );
   }
 
-  if (prompt && table) return <PromptPanel prompt={prompt} table={table} onChoose={props.onChoose} onCancel={props.onCancel} />;
+  if (prompt && table)
+    return <PromptPanel prompt={prompt} table={table} onChoose={props.onChoose} onCancel={props.onCancel} />;
 
   if (winner !== null && table) {
     const name = winner === table.youSeat ? "You win" : `${table.players[winner].name} wins`;
     return (
       <Panel title={`${name} the game!`}>
         <div className="panel__options">
-          <button type="button" className="panel__option" onClick={props.onNewGame}>{props.watching ? "Watch another" : "Play again"}</button>
+          <button type="button" className="panel__option" onClick={props.onNewGame}>
+            {props.watching ? "Watch another" : "Play again"}
+          </button>
         </div>
       </Panel>
     );
@@ -69,11 +79,17 @@ export function TablePanel(props: Props) {
     return (
       <Panel title="Ready when you are">
         <p className="panel__text">
-          {props.watching ? `${listNames(props.opponents)} are ready to play.` : `${listNames(props.opponents)} are waiting for a fourth.`}
+          {props.watching
+            ? `${listNames(props.opponents)} are ready to play.`
+            : `${listNames(props.opponents)} are waiting for a fourth.`}
         </p>
         <div className="panel__options">
-          <button type="button" className="panel__option" onClick={props.onNewGame}>New game</button>
-          <button type="button" className="panel__option" onClick={props.onSettings}>Table settings</button>
+          <button type="button" className="panel__option" onClick={props.onNewGame}>
+            New game
+          </button>
+          <button type="button" className="panel__option" onClick={props.onSettings}>
+            Table settings
+          </button>
         </div>
       </Panel>
     );
@@ -86,7 +102,9 @@ export function TablePanel(props: Props) {
     return (
       <Panel title="Paused">
         <div className="panel__options">
-          <button type="button" className="panel__option" onClick={props.onResume}>Resume</button>
+          <button type="button" className="panel__option" onClick={props.onResume}>
+            Resume
+          </button>
         </div>
       </Panel>
     );
@@ -100,9 +118,11 @@ type PromptProps = { prompt: Prompt; table: TableView; onChoose: (i: number) => 
 function PromptPanel({ prompt, table, onChoose, onCancel }: PromptProps) {
   // "Back": choose another card instead (Esc or Backspace)
   const back = prompt.kind !== "card" && prompt.cancellable && (
-    <button type="button" className="panel__back" onClick={onCancel} title="Pick another card (Esc)">
-      ← Back
-    </button>
+    <Hint text="Pick another card (Esc)">
+      <button type="button" className="panel__back" onClick={onCancel}>
+        ← Back
+      </button>
+    </Hint>
   );
 
   switch (prompt.kind) {
@@ -189,7 +209,9 @@ function RoundSummary({ round, winners, showdown, table }: Summary) {
   const tied = Object.keys(showdown.discard_totals).length > 0;
   return (
     <Panel title={title}>
-      <p className="panel__text">{tied ? "A tie at the showdown, so the discards decided." : "The highest card at the showdown."}</p>
+      <p className="panel__text">
+        {tied ? "A tie at the showdown, so the discards decided." : "The highest card at the showdown."}
+      </p>
       <div className="panel__hands">
         {Object.entries(showdown.contender_hands).map(([seat, card]) => {
           const s = Number(seat);
@@ -199,7 +221,9 @@ function RoundSummary({ round, winners, showdown, table }: Summary) {
               <Card id={card} width="56px" />
               <figcaption>
                 {name(s)}
-                {tied && showdown.discard_totals[seat] !== undefined && <small> · {showdown.discard_totals[seat]} in discards</small>}
+                {tied && showdown.discard_totals[seat] !== undefined && (
+                  <small> · {showdown.discard_totals[seat]} in discards</small>
+                )}
               </figcaption>
             </figure>
           );

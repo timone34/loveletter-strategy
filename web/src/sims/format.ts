@@ -10,6 +10,9 @@ import type { LineupSpeed, Line, Rate, RunConfig, RunRecord } from "./types";
 export const SERIES = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
 export const seriesColor = (i: number) => SERIES[i % SERIES.length];
 
+// Turn order rows on the Stats page, by position in the round
+export const ORDINALS = ["Moves 1st", "Moves 2nd", "Moves 3rd", "Moves 4th (dealer)"];
+
 export function pct(x: number | null | undefined, digits = 1): string {
   return x == null ? "–" : `${(x * 100).toFixed(digits)}%`;
 }
@@ -44,7 +47,8 @@ export function when(iso: string): string {
 // "Ann" for a player line, "Card Counter Bot ×2" for a bot line, "Seat 1" for a seat.
 export function lineLabel(line: Line, run: RunRecord): string {
   if (line.name != null) return line.name;
-  if (line.seat != null) return `Seat ${line.seat + 1}${line.seat === 0 ? " · deals" : line.seat === 1 ? " · starts" : ""}`;
+  if (line.seat != null)
+    return `Seat ${line.seat + 1}${line.seat === 0 ? " · deals" : line.seat === 1 ? " · starts" : ""}`;
   const bot = line.bot ?? "";
   const name = run.botNames[bot] ?? bot;
   return line.seats && line.seats > 1 ? `${name} ×${line.seats}` : name;
@@ -54,9 +58,7 @@ export function lineLabel(line: Line, run: RunRecord): string {
 export function lineupText(run: RunRecord): string {
   const counts = new Map<string, number>();
   for (const p of run.config.players) counts.set(p.bot, (counts.get(p.bot) ?? 0) + 1);
-  return [...counts]
-    .map(([bot, n]) => `${n > 1 ? `${n}× ` : ""}${run.botNames[bot] ?? bot}`)
-    .join(" vs ");
+  return [...counts].map(([bot, n]) => `${n > 1 ? `${n}× ` : ""}${run.botNames[bot] ?? bot}`).join(" vs ");
 }
 
 // The name the server gives a run left unnamed (runs/config.py, default_name):

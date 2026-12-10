@@ -1,16 +1,24 @@
-import { Link } from "react-router";
-import "./ComingSoon.css";
- 
-type Props = { title: string };
- 
-export default function ComingSoon({ title }: Props) {
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Page } from "@/components/Page";
+
+// A page that's in the menu but not built yet (for now: Bots, the ladder).
+export default function ComingSoon({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <main className="soon">
-      <h1>{title}</h1>
-      <p>Nothing here yet.</p>
-      <Link to="/" className="soon__link">
-        Back to the menu
-      </Link>
-    </main>
+    <Page>
+      <main className="grid flex-1 place-content-center justify-items-center gap-4 px-8 py-16 text-center">
+        <span className="text-tiny font-semibold tracking-widest text-muted-foreground uppercase">Coming soon</span>
+        <h1 className="text-page font-bold tracking-tight">{title}</h1>
+        <p className="max-w-[52ch] text-body text-muted-foreground">{children ?? "Nothing here yet."}</p>
+        <Button asChild variant="outline" className="mt-2">
+          <Link to="/">
+            <ArrowLeft aria-hidden="true" />
+            Back to the start
+          </Link>
+        </Button>
+      </main>
+    </Page>
   );
 }

@@ -25,7 +25,13 @@ export function DeckPile({ count, inRound, burn, burnTaken }: Props) {
       <div className="deck-pile deck-pile--burn">
         <div className="deck-pile__stack" style={box}>
           {burnOnTable ? (
-            <Card id={burn ?? undefined} faceDown={!burn} width={`${CARD_W}px`} className="deck-pile__burned" slot="burn" />
+            <Card
+              id={burn ?? undefined}
+              faceDown={!burn}
+              width={`${CARD_W}px`}
+              className="deck-pile__burned"
+              slot="burn"
+            />
           ) : (
             <div className="deck-pile__empty" />
           )}

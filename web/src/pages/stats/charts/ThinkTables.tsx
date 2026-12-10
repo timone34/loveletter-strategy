@@ -3,9 +3,9 @@ import { count, secs } from "../../../sims/format";
 import type { Timing } from "../../../sims/types";
 import { HeatTable, type HeatRow } from "./HeatTable";
 import { TipRow } from "./TipRow";
-import { blue } from "./ramps";
+import { shade } from "./ramps";
 
-// Two tables of mean think time, built on HeatTable and shaded one blue,
+// Two tables of mean think time, built on HeatTable and shaded on the ink scale,
 // more highlighted = slower (darker in light mode, brighter in dark mode, see ramps.ts),
 // against the slowest cell in the table:
 //   by decision   which call the time goes to (choosing the card, the target,
@@ -16,7 +16,7 @@ const MIN_N = 20; // fewer turns than this: shown, but not shaded (too noisy)
 
 function timingCell(row: HeatRow, t: Timing | null | undefined, max: number, what: string) {
   if (!t) return null;
-  const [bg, ink] = t.n >= MIN_N ? blue(t.mean, max) : ["transparent", "var(--text-muted)"];
+  const [bg, ink] = t.n >= MIN_N ? shade(t.mean, max) : ["transparent", "var(--text-muted)"];
   return {
     text: secs(t.mean),
     bg,
@@ -24,8 +24,12 @@ function timingCell(row: HeatRow, t: Timing | null | undefined, max: number, wha
     tip: (
       <>
         <TipRow color={row.color} value={secs(t.mean)} label={`${row.label} · ${what}`} />
-        <div className="tip__note">mean of {count(t.n)} · 95% {secs(t.lo)} – {secs(t.hi)}</div>
-        <div className="tip__note">median {secs(t.median)} · p95 {secs(t.p95)} · slowest {secs(t.max)}</div>
+        <div className="tip__note">
+          mean of {count(t.n)} · 95% {secs(t.lo)} – {secs(t.hi)}
+        </div>
+        <div className="tip__note">
+          median {secs(t.median)} · p95 {secs(t.p95)} · slowest {secs(t.max)}
+        </div>
       </>
     ),
   };

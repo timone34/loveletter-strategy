@@ -17,6 +17,7 @@ export const THEME_CHOICES: { value: ThemeChoice; label: string }[] = [
 
 const KEY = "theme"; // same key as the script in index.html
 const SYSTEM_DARK = "(prefers-color-scheme: dark)";
+const CHOICE_EVENT = "themechoice"; // tells every useTheme() about a new choice
 
 function savedChoice(): ThemeChoice {
   try {
@@ -40,6 +41,13 @@ export function useTheme(): { choice: ThemeChoice; theme: Theme; setChoice: (c: 
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
+  // several components may use this hook (the header's menu, /styleguide): keep them in step
+  useEffect(() => {
+    const onChoice = (e: Event) => setChoiceState((e as CustomEvent<ThemeChoice>).detail);
+    window.addEventListener(CHOICE_EVENT, onChoice);
+    return () => window.removeEventListener(CHOICE_EVENT, onChoice);
+  }, []);
+
   const theme: Theme = choice === "system" ? (systemDark ? "dark" : "light") : choice;
 
   useEffect(() => {
@@ -53,6 +61,7 @@ export function useTheme(): { choice: ThemeChoice; theme: Theme; setChoice: (c: 
       // storage blocked: the theme still switches, it just isn't remembered
     }
     setChoiceState(c);
+    window.dispatchEvent(new CustomEvent(CHOICE_EVENT, { detail: c }));
   };
 
   return { choice, theme, setChoice };

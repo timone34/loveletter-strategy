@@ -11,3 +11,6 @@ simulations/
 
 # personal Claude Code settings
 .claude/settings.local.json
+
+# Playwright MCP screenshots and logs
+.playwright-mcp/

@@ -64,7 +64,7 @@ export function saveConfig(config: TableConfig): void {
 
 // The bots at the table, for texts like "Alice, Bob and Charlie are waiting".
 export function botsAtTable(config: TableConfig): Opponent[] {
-  return config.mode === "watch" ? config.players ?? [] : config.opponents;
+  return config.mode === "watch" ? (config.players ?? []) : config.opponents;
 }
 
 export function randomSeed(): string {

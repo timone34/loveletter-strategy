@@ -1,17 +1,38 @@
-:root {
-  /* Core palette */
-  --text: #2a2829;
-  --text-muted: #6a6663;
-  --background: #f1f1ec;
-  --surface: #fafaf6; /* card faces, raised panels */
-  --primary: #5e6140; /* lightened from #43442B */
-  --secondary: #d0c7b3;
-  --accent: #939575;
-  --accent-soft: #c9cbb2;
+/* Global styles: Tailwind, the colour tokens (light + dark) and a few base rules.
+   Every colour on the site comes from the tokens below; pages read them as
+   var(--text) etc. in their .css files, or as Tailwind classes (bg-card,
+   text-muted-foreground, ...) through the @theme block further down. */
 
-  --primary-fill: var(--primary); /* olive used as a background (buttons, your seat); --primary is for text and lines */
-  --on-primary: #fafaf6; /* text on --primary-fill and on the felt (the felt stays green in both themes) */
-  --shadow: 42 40 41; /* RGB channels, used as rgb(var(--shadow) / 45%) */
+@import "tailwindcss"; /* Tailwind itself: the reset ("preflight") and the utility classes */
+@import "tw-animate-css"; /* enter/exit animations used by shadcn components (dialogs, menus) */
+@import "shadcn/tailwind.css"; /* shadcn's helpers: data-open:, data-checked:, ... variants */
+@import "@fontsource-variable/geist"; /* the site font, served from our own bundle (no Google Fonts) */
+@import "@fontsource-variable/geist-mono"; /* only for text that must line up like code: LLN lines */
+
+/* Tailwind's dark: prefix follows our data-theme attribute (theme.ts), not a .dark class */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* The two token tables (light and dark) are aligned by hand, so Prettier leaves them alone. */
+/* prettier-ignore */
+:root {
+  /* Core palette: "Moss", beige paper and a muted moss green (picked on /styleguide, Dec 2026) */
+  --text: #262620;
+  --text-muted: #6c6a5d;
+  --background: #f1eee5;
+  --surface: #faf8f2; /* card faces, raised panels */
+  --primary: #4f5e3e; /* moss green for text and lines */
+  --secondary: #d9d3c3; /* lines, borders */
+  --accent: #97a07e; /* mid-tone: card art, numbers */
+  --accent-soft: #dde1cc; /* pale fill: selected, chips */
+
+  --primary-fill: var(--primary); /* green used as a background (buttons, your seat); --primary is for text and lines */
+  --on-primary: #faf8f2; /* text on --primary-fill and on the felt */
+  --shadow: 38 38 32; /* RGB channels, used as rgb(var(--shadow) / 45%) */
+
+  /* The Play table's felt (Play.css): a little darker in dark mode, green in both. */
+  --felt-1: #5e6e4a;    /* centre */
+  --felt-2: #46543a;    /* edge */
+  --felt-glow: 140 156 108; /* RGB channels of the light pool in the middle */
 
   /* Status chips and error boxes */
   --warn-bg: #f6ecd2;
@@ -25,32 +46,48 @@
   --series-3: #199e70;
   --series-4: #9e3f6e;
 
-  /* Good/bad poles and two greys: Baron outcomes; *-ink is the text that reads on it */
-  --pos: #2a78d6;      --pos-ink: #fff;
+  /* Stats colours. The four player colours all sit at medium lightness, so every colour
+     below is either pale or dark: then none of them can be mistaken for a player (checked
+     with the dataviz palette validator against all four, in both themes). *-ink is the
+     text that reads on it.
+     --neg: "rejected" on the play table; two greys for "nothing happened". */
   --neg: #e34948;      --neg-ink: #fff;
   --grey-1: #b9b7ad;   --grey-1-ink: #2a2829;
   --grey-2: #dedcd3;   --grey-2-ink: #2a2829;
 
-  /* Heat tables (pages/stats/charts/ramps.ts): sequential blue, faint -> strong */
-  --blue-0: #eef4fc;   --blue-0-ink: #2a2829;
-  --blue-1: #cde2fb;   --blue-1-ink: #2a2829;
-  --blue-2: #9ec5f4;   --blue-2-ink: #2a2829;
-  --blue-3: #6da7ec;   --blue-3-ink: #2a2829;
-  --blue-4: #3987e5;   --blue-4-ink: #fff;
-  --blue-5: #256abf;   --blue-5-ink: #fff;
-  --blue-6: #184f95;   --blue-6-ink: #fff;
+  /* Heat tables (pages/stats/charts/ramps.ts): sequential, faint -> strong. No hue at all
+     (warm ink), so a cell never reads as a player; darker = more. */
+  --seq-0: #f4f1ec;    --seq-0-ink: #262620;
+  --seq-1: #e5e1d9;    --seq-1-ink: #262620;
+  --seq-2: #cfcac0;    --seq-2-ink: #262620;
+  --seq-3: #b3ada3;    --seq-3-ink: #262620;
+  --seq-4: #8e897e;    --seq-4-ink: #1f1e19;
+  --seq-5: #676359;    --seq-5-ink: #fff;
+  --seq-6: #443f36;    --seq-6-ink: #fff;
 
-  /* Heat tables: diverging, around a neutral middle */
+  /* Better / worse than a reference, around a neutral middle: slate above, ochre below.
+     Also Baron won (--above-3) / lost (--below-3). */
   --neutral: #efeee8;  --neutral-ink: #2a2829;
-  --above-1: #d7e6f9;  --above-1-ink: #2a2829;
-  --above-2: #86b6ef;  --above-2-ink: #2a2829;
-  --above-3: #2a78d6;  --above-3-ink: #fff;
-  --below-1: #f8dad9;  --below-1-ink: #2a2829;
-  --below-2: #ef9a99;  --below-2-ink: #2a2829;
-  --below-3: #d43c3b;  --below-3-ink: #fff;
+  --above-1: #e5e6fc;  --above-1-ink: #262620;
+  --above-2: #cacaee;  --above-2-ink: #262620;
+  --above-3: #a8a7df;  --above-3-ink: #262620;
+  --below-1: #f7e6c3;  --below-1-ink: #262620;
+  --below-2: #e3cb99;  --below-2-ink: #262620;
+  --below-3: #cfb070;  --below-3-ink: #262620;
+  /* the bots' share of the run's time (Performance) */
+  --think: #a8a7df;
+  /* how a round was lost: dark warm grey (showdown), slates (opponents' cards), ochres (own cards) */
+  --cause-showdown: #45423c; --cause-showdown-ink: #f1eee5;
+  --cause-opp-1: #e5e6fc;    --cause-opp-1-ink: #262620;
+  --cause-opp-2: #a8a7df;    --cause-opp-2-ink: #262620;
+  --cause-opp-3: #33324e;    --cause-opp-3-ink: #fff;
+  --cause-own-1: #f7e6c3;    --cause-own-1-ink: #262620;
+  --cause-own-2: #cfb070;    --cause-own-2-ink: #262620;
+  --cause-own-3: #594414;    --cause-own-3-ink: #fff;
 
-  --font-display: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
-  --font-body: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif; /* headings, labels, card letters */
+  --font-body: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "Geist Mono Variable", ui-monospace, "Cascadia Code", monospace; /* LLN and other code */
 
   color-scheme: light;
 }
@@ -58,19 +95,24 @@
 /* Dark mode: <html data-theme="dark">, set by src/theme.ts (and before the
    first paint by the little script in index.html). Only the tokens change;
    every component reads them, so nothing else needs a dark variant. */
+/* prettier-ignore */
 :root[data-theme="dark"] {
-  --text: #e9e8e1;
-  --text-muted: #a29e96;
-  --background: #1a1b16;
-  --surface: #24251f;
-  --primary: #8a8f5f; /* lifted so it still reads as text on the dark background */
-  --primary-fill: #5c6040; /* but fills stay deep, so white text on them stays readable */
-  --secondary: #3b3c33;
-  --accent: #7a7d5c;
-  --accent-soft: #3e4030;
+  --text: #e8e4d8;
+  --text-muted: #a29d8e;
+  --background: #171712;
+  --surface: #201f19;
+  --primary: #a9b88e; /* lifted so it still reads as text on the dark background */
+  --primary-fill: #56663f; /* but fills stay deep, so white text on them stays readable */
+  --secondary: #36352c;
+  --accent: #7d8763;
+  --accent-soft: #2d3224;
 
-  --on-primary: #fafaf6;
+  --on-primary: #f4f1e8;
   --shadow: 0 0 0;
+
+  --felt-1: #51603f;
+  --felt-2: #3b4630;
+  --felt-glow: 120 138 92;
 
   --warn-bg: #3d3216;
   --warn-text: #e9c97a;
@@ -83,75 +125,242 @@
   --series-3: #2fb886;
   --series-4: #cc6aa3;
 
-  --pos: #5598e8;      --pos-ink: #14161a;
   --neg: #ea6463;      --neg-ink: #14161a;
   --grey-1: #6e6d65;   --grey-1-ink: #f1f0ea;
   --grey-2: #45453e;   --grey-2-ink: #f1f0ea;
 
   /* on a dark background "more" means brighter: the ramp runs dark -> light */
-  --blue-0: #1e2733;   --blue-0-ink: #c9d6e6;
-  --blue-1: #1d3350;   --blue-1-ink: #dbe6f4;
-  --blue-2: #1f4675;   --blue-2-ink: #eef4fc;
-  --blue-3: #255c9f;   --blue-3-ink: #fff;
-  --blue-4: #3478cc;   --blue-4-ink: #fff;
-  --blue-5: #5f9de8;   --blue-5-ink: #10141a;
-  --blue-6: #9cc4f3;   --blue-6-ink: #10141a;
+  --seq-0: #292621;    --seq-0-ink: #e8e4d8;
+  --seq-1: #38352e;    --seq-1-ink: #e8e4d8;
+  --seq-2: #4e4a42;    --seq-2-ink: #e8e4d8;
+  --seq-3: #676359;    --seq-3-ink: #f4f1e8;
+  --seq-4: #888379;    --seq-4-ink: #14130f;
+  --seq-5: #aca79d;    --seq-5-ink: #14130f;
+  --seq-6: #d4d0c8;    --seq-6-ink: #14130f;
 
   --neutral: #2c2d27;  --neutral-ink: #e9e8e1;
-  --above-1: #1f3550;  --above-1-ink: #dbe6f4;
-  --above-2: #2a5c99;  --above-2-ink: #fff;
-  --above-3: #6aa6ec;  --above-3-ink: #10141a;
-  --below-1: #4a2524;  --below-1-ink: #f6dcdb;
-  --below-2: #933534;  --below-2-ink: #fff;
-  --below-3: #ec7a79;  --below-3-ink: #1a1010;
+  --above-1: #2e2d44;  --above-1-ink: #e8e4d8;
+  --above-2: #424064;  --above-2-ink: #e8e4d8;
+  --above-3: #595789;  --above-3-ink: #f4f1e8;
+  --below-1: #3f3112;  --below-1-ink: #f3e7c8;
+  --below-2: #5c4717;  --below-2-ink: #f3e7c8;
+  --below-3: #785f28;  --below-3-ink: #fbf3df;
+  --think: #595789;
+  --cause-showdown: #77746e; --cause-showdown-ink: #14130f;
+  --cause-opp-1: #2c2b41;    --cause-opp-1-ink: #e8e4d8;
+  --cause-opp-2: #51507b;    --cause-opp-2-ink: #fff;
+  --cause-opp-3: #d0d0f5;    --cause-opp-3-ink: #14130f;
+  --cause-own-1: #3f3112;    --cause-own-1-ink: #f3e7c8;
+  --cause-own-2: #725a21;    --cause-own-2-ink: #fff;
+  --cause-own-3: #fae2b0;    --cause-own-3-ink: #14130f;
+
+  /* the paper of the playing cards in dark mode (the .card rule below) */
+  --card-surface: #e6e2d5;
+  --card-text: #262620;
+  --card-text-muted: #6c6a5d;
+  --card-secondary: #cfc8b6;
+  --card-accent: #97a07e;
+  --card-accent-soft: #dde1cc;
 
   color-scheme: dark;
 }
 
 /* Cards are paper in both themes: inside a card the light palette comes
    back, with the face dimmed a little so it doesn't glare on the dark page. */
-:root[data-theme="dark"] .card {
-  --surface: #e6e5dc;
-  --text: #2a2829;
-  --text-muted: #6a6663;
-  --secondary: #c9c1ad;
-  --accent: #939575;
-  --accent-soft: #c9cbb2;
+[data-theme="dark"] .card {
+  --surface: var(--card-surface);
+  --text: var(--card-text);
+  --text-muted: var(--card-text-muted);
+  --secondary: var(--card-secondary);
+  --accent: var(--card-accent);
+  --accent-soft: var(--card-accent-soft);
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* ----- Tailwind / shadcn names for our tokens ---------------------------
+   shadcn components are written with classes like bg-primary or
+   text-muted-foreground. These lines tell Tailwind which of our tokens each
+   name means, so the components pick up our palette and switch with the
+   theme automatically. Mind the clashes: our --primary is olive *text*, but
+   shadcn's "primary" is a button *fill* (our --primary-fill); our
+   --secondary is a border colour, shadcn's "secondary" is a soft fill.
+   "inline" makes Tailwind write var(--surface) etc. into its classes instead
+   of copying the values, so the dark theme's values apply too. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--primary-fill);
+  --color-primary-foreground: var(--on-primary);
+  --color-link: var(--primary); /* green as text: lighter than the fill in dark mode (text-link) */
+  --color-secondary: var(--accent-soft);
+  --color-secondary-foreground: var(--text);
+  --color-muted: color-mix(
+    in oklab,
+    var(--secondary) var(--muted-mix),
+    var(--background)
+  ); /* hover/selected fill: part way from page to border colour */
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--accent-soft);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--error-text);
+  --color-border: var(--secondary);
+  --color-input: var(--secondary);
+  --color-ring: var(--primary);
+
+  /* one per player, by lineup position (same as --series-*) */
+  --color-chart-1: var(--series-1);
+  --color-chart-2: var(--series-2);
+  --color-chart-3: var(--series-3);
+  --color-chart-4: var(--series-4);
+
+  /* status colours: bg-warn text-warn-foreground, bg-error text-error-foreground */
+  --color-warn: var(--warn-bg);
+  --color-warn-foreground: var(--warn-text);
+  --color-error: var(--error-bg);
+  --color-error-foreground: var(--error-text);
+
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-mono: var(--font-code);
 }
 
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font: 400 1.0625rem/1.55 var(--font-body);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  transition: background-color 0.2s ease, color 0.2s ease;
+/* Sizes: type, corners. One step = one token, used everywhere: the page .css
+   files read them as var(--text-label), Tailwind as text-label / rounded-xl.
+   To make every label bigger, change --text-label here; nothing else.
+   "static" makes Tailwind always write these to :root, used by a class or not,
+   so the plain .css files can rely on them. */
+@theme static {
+  /* Type scale (UI overhaul Q5). Line heights come from the element (body: 1.55). */
+  --text-tiny: 0.6875rem; /* 11px: uppercase labels (SEAT 1), chart axes, tiny badges */
+  --text-label: 0.75rem; /* 12px: small text: chips, hints, table cells */
+  --text-small: 0.875rem; /* 14px: secondary text, inputs, buttons */
+  --text-body: 1rem; /* 16px: body text */
+  --text-title: 1.25rem; /* 20px: panel and card titles, lead paragraphs */
+  --text-section: 1.75rem; /* 28px: section headings, big numbers */
+  --text-page: 2.5rem; /* 40px: page titles */
+  --text-display: 4rem; /* 64px: the home hero */
+  /* Tailwind's own small steps (text-xs/sm/base, used by shadcn) follow ours */
+  --text-xs: var(--text-label);
+  --text-sm: var(--text-small);
+  --text-base: var(--text-body);
+
+  /* Corner radii (Q6, Q7). Pills (999px) and circles (50%) stay as they are. */
+  --radius-sm: 0.375rem; /* 6px: small bits: keys, tags */
+  --radius-md: 0.5rem; /* 8px: buttons, inputs */
+  --radius-lg: 0.625rem; /* 10px: small panels, list rows */
+  --radius-xl: 1rem; /* 16px: cards and panels */
 }
 
-#root {
-  min-height: 100svh;
+:root {
+  --radius: var(--radius-lg); /* shadcn's base radius */
+  --muted-mix: 45%; /* how far bg-muted goes from the page towards --secondary */
+
+  /* Depth (Q7): borders, not shadows. Only things that float get one:
+     playing cards, menus, tooltips, the sticky "Sit down" bar. */
+  --shadow-float: 0 18px 30px -18px rgb(var(--shadow) / 45%);
+
+  /* Motion (Q14): durations and the easing for hovers, panels and bars.
+     Card flights on the table are timed in plan.ts, to fit the server's pace. */
+  --motion-fast: 150ms; /* hovers, colour changes */
+  --motion-base: 250ms; /* panels, lifts, toggles */
+  --motion-slow: 400ms; /* bars and progress filling up */
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1); /* quick start, soft landing */
+
+  /* Home: the mode cards are dealt in one by one (animate-deal, delay per card) */
+  --animate-deal: deal 0.7s var(--motion-ease) backwards;
+  @keyframes deal {
+    from {
+      opacity: 0;
+      transform: translateY(60px);
+    }
+  }
 }
 
-h1,
-h2,
-p {
-  margin: 0;
+/* Reduced motion (an OS setting): transitions that use the tokens become instant. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
 }
 
-button {
-  font: inherit;
-  color: inherit;
+:root[data-theme="dark"] {
+  --muted-mix: 90%; /* on dark backgrounds the step has to be bigger to show */
 }
 
-:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 4px;
+/* shadcn's base rules: lines and focus outlines default to the theme colours.
+   In a @layer, so any rule in our own .css files still wins over them. */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Legacy: Tailwind's reset (preflight) makes headings regular weight. The
+     Play table's .css files (not on Tailwind yet) count on the browser's bold
+     headings, so "revert" brings that back. Delete once the table is
+     converted (roadmap phase 5). */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: revert;
+  }
+}
+
+/* ----- Base rules -----
+   In Tailwind's base layer, after its reset: they still beat the reset, but
+   any Tailwind class (text-sm, text-primary-foreground, outline-none ...) beats
+   them, so shadcn components look as designed. Plain rules in the pages'
+   own .css files are unlayered and still win over these, as before. */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font: 400 var(--text-body) / 1.55 var(--font-body);
+    font-variant-numeric: tabular-nums; /* equal-width digits, so numbers line up in tables and counters */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition:
+      background-color var(--motion-base) ease,
+      color var(--motion-base) ease;
+  }
+
+  #root {
+    min-height: 100svh;
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 4px;
+  }
 }

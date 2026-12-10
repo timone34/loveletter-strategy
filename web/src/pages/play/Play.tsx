@@ -1,6 +1,7 @@
+import { Badge } from "@/components/ui/badge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Header, Footer } from "../../components/Header";
+import { Page } from "../../components/Page";
 import { CARD_BY_ID } from "../../components/cardData";
 
 import { PlayerSeat } from "./components/PlayerSeat";
@@ -76,9 +77,7 @@ export default function Play() {
   // The bottom seat is yours; when watching (no seat of yours) it's seat 1.
   const bottom = table?.youSeat ?? 0;
   const you = table?.players[bottom];
-  const opponents = table
-    ? [...table.players.slice(bottom + 1), ...table.players.slice(0, bottom)]
-    : [];
+  const opponents = table ? [...table.players.slice(bottom + 1), ...table.players.slice(0, bottom)] : [];
   const livePrompt = live ? prompt : null; // a past table can't be played on
   const cardPrompt = livePrompt?.kind === "card" ? livePrompt : null;
   const targetPrompt = livePrompt?.kind === "target" ? livePrompt : null;
@@ -100,7 +99,13 @@ export default function Play() {
       if (key === "arrowleft" || key === "arrowup") step(-1);
       else if (key === "arrowright" || key === "arrowdown") step(1);
       else if (key === "home") browse.goTo(feed.findIndex(isLogged) >= 0 ? feed.findIndex(isLogged) : null);
-      else if ((key === "escape" || key === "backspace") && livePrompt && livePrompt.kind !== "card" && livePrompt.cancellable) game.cancel();
+      else if (
+        (key === "escape" || key === "backspace") &&
+        livePrompt &&
+        livePrompt.kind !== "card" &&
+        livePrompt.cancellable
+      )
+        game.cancel();
       else if (key === "end" || key === "escape") browse.goTo(null);
       else if (key === " " && status.running) game.togglePause();
       else if (key === "f") fullscreen.toggle();
@@ -109,9 +114,10 @@ export default function Play() {
       else if (digit >= 1 && digit <= 9 && livePrompt) {
         // 1, 2, ...: the cards in your hand or the targets in the panel;
         // a Guard guess by the card's value (2 = Priest ... 8 = Princess)
-        const i = livePrompt.kind === "guess"
-          ? livePrompt.options.findIndex((id) => CARD_BY_ID[id].value === digit)
-          : digit - 1;
+        const i =
+          livePrompt.kind === "guess"
+            ? livePrompt.options.findIndex((id) => CARD_BY_ID[id].value === digit)
+            : digit - 1;
         if (i < 0) return;
         if (i >= livePrompt.options.length) return;
         if (livePrompt.kind === "card" && !livePrompt.playable[i]) return;
@@ -126,9 +132,7 @@ export default function Play() {
   const caption = view !== null ? feed[view].caption : game.caption;
 
   return (
-    <div className="page">
-      <Header />
-
+    <Page className="play-page">
       <main className={cheatSheet ? "play play--cheat" : "play"}>
         {cheatSheet && <CheatSheet table={table} onClose={toggleCheatSheet} />}
 
@@ -136,9 +140,7 @@ export default function Play() {
           <header className="table__header">
             <div>
               <p className="table__eyebrow">
-                {table && table.round > 0
-                  ? `Round ${table.round} • ${table.players.length} Players`
-                  : "4 Players"}
+                {table && table.round > 0 ? `Round ${table.round} • ${table.players.length} Players` : "4 Players"}
               </p>
               <h1 className="table__title">{table?.name ?? config.name}</h1>
             </div>
@@ -146,9 +148,11 @@ export default function Play() {
             <div className="table__aside">
               {table && (
                 <div className="table__chips">
-                  <span className="chip">First to {table.winsNeeded}</span>
-                  {table.youSeat !== null && <span className="chip">{table.visibility === "public" ? "Public" : "Private"}</span>}
-                  {config.deckSeed && <span className="chip">Seed · {config.deckSeed}</span>}
+                  <Badge variant="outline">First to {table.winsNeeded}</Badge>
+                  {table.youSeat !== null && (
+                    <Badge variant="outline">{table.visibility === "public" ? "Public" : "Private"}</Badge>
+                  )}
+                  {config.deckSeed && <Badge variant="outline">Seed · {config.deckSeed}</Badge>}
                 </div>
               )}
 
@@ -177,14 +181,27 @@ export default function Play() {
 
             <div className="opponents">
               {opponents.map((p) => (
-                <PlayerSeat key={p.seat} player={p} winsNeeded={winsNeeded} dealer={p.seat === table?.dealer} onTarget={onTarget(p.seat)} />
+                <PlayerSeat
+                  key={p.seat}
+                  player={p}
+                  winsNeeded={winsNeeded}
+                  dealer={p.seat === table?.dealer}
+                  onTarget={onTarget(p.seat)}
+                />
               ))}
             </div>
 
             <div className="deck-area">
-              <p className="deck-area__caption" aria-live="polite">{caption}</p>
+              <p className="deck-area__caption" aria-live="polite">
+                {caption}
+              </p>
               {table ? (
-                <DeckPile count={table.deckCount} inRound={table.round > 0} burn={table.burn ?? null} burnTaken={table.burnTaken ?? false} />
+                <DeckPile
+                  count={table.deckCount}
+                  inRound={table.round > 0}
+                  burn={table.burn ?? null}
+                  burnTaken={table.burnTaken ?? false}
+                />
               ) : (
                 <span />
               )}
@@ -225,8 +242,6 @@ export default function Play() {
 
       {/* outside the felt: its "earlier in the game" filter would shift fixed-position ghosts */}
       <FlightLayer step={browse.motion} root={felt} dim={!live} />
-
-      <Footer />
-    </div>
+    </Page>
   );
 }

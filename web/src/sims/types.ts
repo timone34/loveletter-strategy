@@ -36,7 +36,14 @@ export type Line = {
   rounds: number;
   roundWins: number;
   roundWinRate: Rate;
-  guard: { played: number; correct: number; incorrect: number; protected: number; accuracy: Rate; countingBest: number | null };
+  guard: {
+    played: number;
+    correct: number;
+    incorrect: number;
+    protected: number;
+    accuracy: Rate;
+    countingBest: number | null;
+  };
   baron: { played: number; won: number; lost: number; tied: number; protected: number };
   losses: Record<Cause, number>; // how each lost round was lost
   // the definitions of these are in stats/tally.py's docstring
@@ -49,7 +56,16 @@ export type Line = {
 
 // A set of durations, all in seconds (stats/timing.py, Timings.to_json).
 // mean has a 95% interval [lo, hi]; median and p95 are accurate to ~12%.
-export type Timing = { n: number; total: number; mean: number; lo: number; hi: number; median: number; p95: number; max: number };
+export type Timing = {
+  n: number;
+  total: number;
+  mean: number;
+  lo: number;
+  hi: number;
+  median: number;
+  p95: number;
+  max: number;
+};
 
 // One line's think time: the time spent inside the bot's own methods on a turn.
 // The definitions are in stats/tally.py's docstring.
@@ -62,7 +78,13 @@ export type Think = {
 };
 
 // Think time per turn and game time over one stretch of the run, ending after `games`.
-export type PerfPoint = { games: number; gameTime: number | null; players: (number | null)[]; bots: (number | null)[]; seats: (number | null)[] };
+export type PerfPoint = {
+  games: number;
+  gameTime: number | null;
+  players: (number | null)[];
+  bots: (number | null)[];
+  seats: (number | null)[];
+};
 
 export type Performance = {
   games: number;
@@ -86,7 +108,13 @@ export type RunTiming = {
 
 // The latest speed of a lineup (runs/history.py, record_speed), from /api/lineup-speeds.
 export type SpeedRun = { msPerGame: number; playUsPerTurn?: number | null; games: number; runId: string; at: string };
-export type LineupSpeed = { bots: string[]; targetRoundWins: number; timed?: SpeedRun; plain?: SpeedRun; llnMsPerGame?: number };
+export type LineupSpeed = {
+  bots: string[];
+  targetRoundWins: number;
+  timed?: SpeedRun;
+  plain?: SpeedRun;
+  llnMsPerGame?: number;
+};
 
 export type BaronOutcomes = { won: number; tied: number; lost: number; protected: number };
 

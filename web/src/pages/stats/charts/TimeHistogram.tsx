@@ -11,7 +11,12 @@ import { TipRow } from "./TipRow";
 const HEIGHT = 200;
 const M = { top: 22, right: 8, bottom: 28, left: 44 };
 
-export function TimeHistogram({ bins, median, p95, unit = "games" }: {
+export function TimeHistogram({
+  bins,
+  median,
+  p95,
+  unit = "games",
+}: {
   bins: [number, number, number][]; // [from s, to s, count]
   median: number;
   p95: number;
@@ -50,16 +55,33 @@ export function TimeHistogram({ bins, median, p95, unit = "games" }: {
               {yTicks.map((v) => (
                 <g key={v}>
                   <line className="grid" x1={0} x2={w} y1={y(v)} y2={y(v)} />
-                  <text className="axis" x={-8} y={y(v)} dy="0.32em" textAnchor="end">{count(v)}</text>
+                  <text className="axis" x={-8} y={y(v)} dy="0.32em" textAnchor="end">
+                    {count(v)}
+                  </text>
                 </g>
               ))}
               {bins.map(([from, to, k], i) => {
-                const content = <TipRow value={`${count(k)} ${unit}`} label={`${secs(from)} – ${secs(to)} · ${pct(k / total)}`} />;
+                const content = (
+                  <TipRow value={`${count(k)} ${unit}`} label={`${secs(from)} – ${secs(to)} · ${pct(k / total)}`} />
+                );
                 const barW = Math.max(1, band - 1);
                 return (
                   <g key={i}>
-                    {k > 0 && <rect className="column" x={band * i} y={y(k)} width={barW} height={h - y(k)} rx={Math.min(2, barW / 2)} />}
-                    {i % labelEvery === 0 && <text className="axis" x={band * i} y={h + 18} textAnchor="start">{secs(from)}</text>}
+                    {k > 0 && (
+                      <rect
+                        className="column"
+                        x={band * i}
+                        y={y(k)}
+                        width={barW}
+                        height={h - y(k)}
+                        rx={Math.min(2, barW / 2)}
+                      />
+                    )}
+                    {i % labelEvery === 0 && (
+                      <text className="axis" x={band * i} y={h + 18} textAnchor="start">
+                        {secs(from)}
+                      </text>
+                    )}
                     <rect
                       x={band * i}
                       width={band}
@@ -78,7 +100,9 @@ export function TimeHistogram({ bins, median, p95, unit = "games" }: {
               {markers.map((m, i) => (
                 <g key={m.label} pointerEvents="none">
                   <line className="ref" x1={xOf(m.s)} x2={xOf(m.s)} y1={-6} y2={h} />
-                  <text className="axis" x={xOf(m.s) + (i ? 4 : -4)} y={-8} textAnchor={i ? "start" : "end"}>{m.label} {secs(m.s)}</text>
+                  <text className="axis" x={xOf(m.s) + (i ? 4 : -4)} y={-8} textAnchor={i ? "start" : "end"}>
+                    {m.label} {secs(m.s)}
+                  </text>
                 </g>
               ))}
             </g>
