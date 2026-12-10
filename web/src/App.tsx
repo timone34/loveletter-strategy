@@ -1,11 +1,11 @@
-import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route, useLocation, useParams } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import ComingSoon from "./pages/ComingSoon";
 import Home from "./pages/home/Home";
 import Play from "./pages/play/Play";
 import Setup from "./pages/setup/Setup";
 import History from "./pages/stats/History";
-import Results from "./pages/stats/Results";
 import Dashboard from "./pages/stats/dashboard/Dashboard";
 import Styleguide from "./pages/styleguide/Styleguide";
 
@@ -23,9 +23,17 @@ function App() {
           <Route path="/simulate" element={<Navigate to="/new?mode=simulate" replace />} />
           <Route path="/play/table" element={<Play />} />
           <Route path="/stats" element={<History />} />
-          <Route path="/stats/:id" element={<Results />} />
-          {/* MOCK of the Stats page as a dashboard (docs/ui-overhaul.md, Q8) */}
-          <Route path="/stats/:id/dashboard" element={<Dashboard />} />
+          {/* one run's stats; /dashboard was its address while it was a preview */}
+          <Route path="/stats/:id" element={<Dashboard />} />
+          <Route path="/stats/:id/dashboard" element={<ToStats />} />
+          <Route
+            path="/bots"
+            element={
+              <ComingSoon title="Bots">
+                The ladder: every bot version with its results across runs, and two runs side by side.
+              </ComingSoon>
+            }
+          />
           {/* the UI overhaul's workbench: every token and component (not in the menu) */}
           <Route path="/styleguide" element={<Styleguide />} />
         </Routes>
@@ -39,6 +47,11 @@ function App() {
 // already there), so it starts again from the defaults.
 function FreshSetup() {
   return <Setup key={useLocation().key} />;
+}
+
+// old links to the dashboard preview land on the run's Stats page
+function ToStats() {
+  return <Navigate to={`/stats/${useParams().id}`} replace />;
 }
 
 export default App;

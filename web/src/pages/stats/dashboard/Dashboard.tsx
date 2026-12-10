@@ -1,8 +1,8 @@
-// MOCK (UI overhaul, Q8): a run's stats as a dashboard, at /stats/<id>/dashboard.
-// Once the layout is agreed, this replaces Results.tsx (phase 4).
+// One simulation's stats, as a dashboard (/stats/<id>). While the run is
+// going, useRun polls and every chart redraws with the games so far.
 //
 // Layout: a sidebar on the left with
-//   - what this run is (name, lineup, settings),
+//   - what this run is (name, which you can edit; lineup, settings),
 //   - the views as vertical tabs (Overview, Cards, Luck, Performance, All numbers),
 //   - the standings, which double as the legend of every chart: hover a row to
 //     highlight that line everywhere, click to keep it highlighted,
@@ -11,23 +11,35 @@
 // all of them on top: by player, by bot or by seat. The view is kept in the URL
 // (?view=cards), so a link or a reload lands on the same view.
 
-import { Dices, Gauge, Layers, LayoutDashboard, Table2, type LucideIcon } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import {
+  Dices,
+  Download,
+  Gauge,
+  Layers,
+  LayoutDashboard,
+  Pencil,
+  RotateCcw,
+  Table2,
+  type LucideIcon,
+} from "lucide-react";
+import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
-import { Footer, Header } from "@/components/Header";
+import { Confirm, type Ask } from "@/components/Confirm";
+import { Hint } from "@/components/Hint";
+import { Loading, Notice } from "@/components/Notice";
+import { Page } from "@/components/Page";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { deleteRun, llnUrl, startRun, useRun } from "@/sims/api";
+import { deleteRun, llnUrl, renameRun, startRun, useRun } from "@/sims/api";
 import { count, editable, lineLabel, lineupText, seriesColor, when } from "@/sims/format";
 import { isActive, type RunRecord } from "@/sims/types";
-import { Progress } from "../Results";
+import { Progress } from "./progress";
 import { Caps } from "./parts";
 import { FocusContext, pc, type Row } from "./shared";
 import { CardsView, LuckView, NumbersView, OverviewView, PerformanceView } from "./views";
 import "../charts/charts.css";
-import "../Stats.css";
 
 type Group = "players" | "bots" | "seats";
 
@@ -71,7 +83,7 @@ const VIEWS: { id: string; label: string; icon: LucideIcon; title: string; blurb
 
 export default function Dashboard() {
   const { id } = useParams();
-  const { run, error } = useRun(id);
+  const { run, error, setRun } = useRun(id);
   const [params, setParams] = useSearchParams();
   const [group, setGroup] = useState<Group>("players");
   const [hover, setHover] = useState<number | null>(null);
@@ -79,9 +91,14 @@ export default function Dashboard() {
 
   if (error || !run) {
     return (
-      <Shell>
-        <p className="p-6 text-muted-foreground">{error ?? "Loading…"}</p>
-      </Shell>
+      <Page>
+        <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 py-12">
+          {error ? <Notice tone="error">{error}</Notice> : <Loading label="Loading the run" rows={3} height="h-24" />}
+          <Button asChild variant="link" size="sm" className="self-start px-0">
+            <Link to="/stats">All runs</Link>
+          </Button>
+        </main>
+      </Page>
     );
   }
 
@@ -103,17 +120,17 @@ export default function Dashboard() {
   };
 
   return (
-    <Shell>
+    <Page>
       <FocusContext.Provider value={hover ?? pinned}>
         <Tabs
           orientation="vertical"
           value={view}
           onValueChange={(v) => setParams(v === "overview" ? {} : { view: v }, { replace: true })}
-          className="mx-auto grid w-full max-w-[1680px] grid-cols-1 items-start gap-6 px-6 pb-12 lg:grid-cols-[16rem_minmax(0,1fr)]"
+          className="mx-auto grid w-full max-w-[1680px] grid-cols-1 items-start gap-6 px-6 pt-6 pb-12 lg:grid-cols-[16rem_minmax(0,1fr)]"
         >
           {/* ----- Sidebar ----- */}
           <aside className="flex flex-col gap-6 lg:sticky lg:top-4">
-            <RunIdentity run={run} />
+            <RunIdentity run={run} onRenamed={setRun} />
 
             <TabsList className="h-auto w-full gap-0.5 bg-transparent p-0">
               {VIEWS.map((v) => (
@@ -194,35 +211,50 @@ export default function Dashboard() {
           </main>
         </Tabs>
       </FocusContext.Provider>
-    </Shell>
+    </Page>
   );
 }
 
-function Shell({ children }: { children: ReactNode }) {
-  return (
-    <div className="page">
-      <Header />
-      {children}
-      <Footer />
-    </div>
-  );
-}
-
-// Name, lineup and settings of the run.
-function RunIdentity({ run }: { run: RunRecord }) {
+// Name (click to edit), lineup and settings of the run.
+function RunIdentity({ run, onRenamed }: { run: RunRecord; onRenamed: (run: RunRecord) => void }) {
   const c = run.config;
+  const [problem, setProblem] = useState<string | null>(null);
+  const rename = (name: string) => {
+    if (!name.trim() || name === c.name) return;
+    renameRun(run.id, name.trim())
+      .then(onRenamed)
+      .catch((e: Error) => setProblem(e.message));
+  };
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-label text-muted-foreground">
-        <Link to="/stats" className="text-muted-foreground no-underline hover:text-foreground">
+      <p className="text-label">
+        <Link to="/stats" className="text-muted-foreground hover:text-foreground">
           History
-        </Link>{" "}
-        ·{" "}
-        <Link to={`/stats/${run.id}`} className="text-muted-foreground no-underline hover:text-foreground">
-          classic view
         </Link>
       </p>
-      <h2 className="text-title leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">{c.name}</h2>
+      {/* the name is an input that looks like a title: edit it in place, Enter or click away to save */}
+      <label className="group relative -mx-2 block">
+        <span className="sr-only">Run name</span>
+        <textarea
+          key={c.name}
+          rows={1}
+          defaultValue={c.name}
+          maxLength={60}
+          className="block field-sizing-content w-full resize-none rounded-md border border-transparent bg-transparent px-2 py-0.5 pr-7 text-title leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] transition-colors outline-none hover:border-border focus:border-ring focus:bg-card"
+          onBlur={(e) => rename(e.target.value.replace(/\s+/g, " "))}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              e.currentTarget.blur();
+            }
+          }}
+        />
+        <Pencil
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1.5 right-2 size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+        />
+      </label>
+      {problem && <p className="text-label text-error-foreground">{problem}</p>}
       {!c.nameAuto && <p className="text-label text-muted-foreground">{lineupText(run)}</p>}
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-label">
         <dt className="text-muted-foreground">Played</dt>
@@ -235,6 +267,12 @@ function RunIdentity({ run }: { run: RunRecord }) {
         <dd>{c.rotateSeats ? "rotate every game" : "fixed"}</dd>
         <dt className="text-muted-foreground">Seed</dt>
         <dd className="truncate font-mono">{c.seed}</dd>
+        {c.measureTime && (
+          <>
+            <dt className="text-muted-foreground">Timing</dt>
+            <dd>think time measured</dd>
+          </>
+        )}
       </dl>
     </div>
   );
@@ -311,43 +349,54 @@ function Standings({
   );
 }
 
-// Run again (same seed), edit the settings, download the games, delete.
+// Run again (same seed), edit the settings, download the games, delete
+// (asks first).
 function Actions({ run }: { run: RunRecord }) {
   const navigate = useNavigate();
   const [problem, setProblem] = useState<string | null>(null);
+  const [ask, setAsk] = useState<Ask | null>(null);
   const act = (fn: () => Promise<unknown>) => () => {
     setProblem(null);
     fn().catch((e: Error) => setProblem(e.message));
   };
+  // same games: keep the seed, but a lineup name the server made stays automatic
   const runAgain = act(async () =>
-    navigate(`/stats/${(await startRun({ ...editable(run.config), seed: run.config.seed })).id}/dashboard`),
+    navigate(`/stats/${(await startRun({ ...editable(run.config), seed: run.config.seed })).id}`),
   );
-  const remove = act(async () => {
-    const msg = isActive(run)
-      ? "Stop this simulation? Its results are thrown away."
-      : `Delete “${run.config.name}” from the history?`;
-    if (!window.confirm(msg)) return;
-    await deleteRun(run.id);
-    navigate("/stats");
-  });
+  const remove = () =>
+    setAsk({
+      title: isActive(run) ? "Stop this simulation?" : `Delete “${run.config.name}”?`,
+      body: isActive(run)
+        ? "It stops where it is and leaves the history; the games played so far are lost."
+        : "Its stats and saved games leave the history for good.",
+      action: isActive(run) ? "Stop" : "Delete",
+      run: act(async () => {
+        await deleteRun(run.id);
+        navigate("/stats");
+      }),
+    });
 
   return (
     <div className="flex flex-col gap-2 border-t pt-4">
       <div className="grid grid-cols-2 gap-2">
         <Button size="sm" onClick={runAgain}>
+          <RotateCcw aria-hidden="true" />
           Run again
         </Button>
         <Button size="sm" variant="outline" onClick={() => navigate("/new", { state: { run: run.config } })}>
           Edit & run
         </Button>
         {run.hasLln && (
-          <Button size="sm" variant="outline" asChild>
-            <a href={llnUrl(run.id)} download>
-              Download LLN
-            </a>
-          </Button>
+          <Hint text="Every game as plain-text LLN (kept compressed on disk)">
+            <Button size="sm" variant="outline" asChild>
+              <a href={llnUrl(run.id)} download>
+                <Download aria-hidden="true" />
+                LLN
+              </a>
+            </Button>
+          </Hint>
         )}
-        <Button size="sm" variant="ghost" onClick={remove}>
+        <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-destructive" onClick={remove}>
           {isActive(run) ? "Stop" : "Delete"}
         </Button>
       </div>
@@ -356,6 +405,7 @@ function Actions({ run }: { run: RunRecord }) {
           {problem}
         </p>
       )}
+      <Confirm ask={ask} onClose={() => setAsk(null)} />
     </div>
   );
 }

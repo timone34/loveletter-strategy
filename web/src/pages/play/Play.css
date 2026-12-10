@@ -169,7 +169,7 @@
 
 /* the dimmed look of an earlier turn; the animations (FlightLayer, outside
    the felt) use the same variable, so ghosts and table always match */
-.page {
+.play-page {
   --past-filter: saturate(0.55);
 }
 

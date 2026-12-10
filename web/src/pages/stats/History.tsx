@@ -2,32 +2,31 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Header, Footer } from "../../components/Header";
-import { Loading, Notice } from "../../components/Notice";
-import { StatusBadge } from "../../components/StatusBadge";
-import { deleteRun, useRuns } from "../../sims/api";
-import { count, duration, lineupText, pct, seriesColor, when } from "../../sims/format";
-import { isActive, type RunRecord } from "../../sims/types";
-import "./Stats.css";
+import { Confirm, type Ask } from "@/components/Confirm";
+import { MiniRates } from "@/components/MiniRates";
+import { Loading, Notice } from "@/components/Notice";
+import { Page } from "@/components/Page";
+import { PageHeader } from "@/components/PageHeader";
+import { StatusBadge } from "@/components/StatusBadge";
+import { deleteRun, useRuns } from "@/sims/api";
+import { count, duration, lineupText, when } from "@/sims/format";
+import { isActive, type RunRecord } from "@/sims/types";
 
 // The simulation history (/stats): every run, newest first. Click a row for
 // its stats. Runs still going show their progress and update by themselves.
-// Tick the checkboxes to delete (or stop) several runs at once.
+// Tick the checkboxes to delete (or stop) several runs at once; every delete
+// asks first (Confirm, an AlertDialog).
 
 export default function History() {
   const navigate = useNavigate();
   const { runs, error, reload } = useRuns();
-
-  const remove = async (run: RunRecord) => {
-    const msg = isActive(run) ? `Stop “${run.config.name}”?` : `Delete “${run.config.name}” from the history?`;
-    if (!window.confirm(msg)) return;
-    await deleteRun(run.id).catch(() => undefined);
-    reload();
-  };
+  const [ask, setAsk] = useState<Ask | null>(null);
 
   // ids of the ticked rows; ids of runs that no longer exist are ignored
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -42,210 +41,204 @@ export default function History() {
     });
   const toggleAll = () => setPicked(allPicked ? new Set() : new Set(runs?.map((r) => r.id)));
 
-  const removeSelected = async () => {
-    const active = selected.filter(isActive).length;
+  const remove = (run: RunRecord) =>
+    setAsk(
+      isActive(run)
+        ? {
+            title: `Stop “${run.config.name}”?`,
+            body: "It stops where it is and leaves the history; the games played so far are lost.",
+            action: "Stop",
+            run: async () => {
+              await deleteRun(run.id).catch(() => undefined);
+              reload();
+            },
+          }
+        : {
+            title: `Delete “${run.config.name}”?`,
+            body: "Its stats and saved games leave the history for good.",
+            action: "Delete",
+            run: async () => {
+              await deleteRun(run.id).catch(() => undefined);
+              reload();
+            },
+          },
+    );
+
+  const removeSelected = () => {
     const n = selected.length;
-    const msg =
-      `Delete ${n} simulation${n === 1 ? "" : "s"} from the history?` +
-      (active ? ` ${active} still going will be stopped.` : "");
-    if (!window.confirm(msg)) return;
-    await Promise.allSettled(selected.map((r) => deleteRun(r.id)));
-    setPicked(new Set());
-    reload();
+    const active = selected.filter(isActive).length;
+    setAsk({
+      title: `Delete ${n} simulation${n === 1 ? "" : "s"}?`,
+      body: "They leave the history for good." + (active ? ` ${active} still going will be stopped.` : ""),
+      action: `Delete ${n}`,
+      run: async () => {
+        await Promise.allSettled(selected.map((r) => deleteRun(r.id)));
+        setPicked(new Set());
+        reload();
+      },
+    });
   };
 
   return (
-    <div className="page">
-      <Header />
-      <main>
-        <div className="stats">
-          <header className="stats__head">
-            <div className="stats__titles">
-              <p className="stats__eyebrow">History</p>
-              <h1 className="stats__title stats__title--static">Simulation history</h1>
-              <p className="stats__lineup">Every simulation you've run. Pick one to see its stats.</p>
-            </div>
-            <div className="stats__aside">
-              <div className="controls">
-                {selected.length > 0 && (
-                  <Button type="button" variant="destructive" onClick={removeSelected}>
-                    <Trash2 /> Delete {selected.length} selected
-                  </Button>
-                )}
-                <Button type="button" onClick={() => navigate("/new?mode=simulate")}>
-                  <Plus /> New simulation
+    <Page>
+      <main className="mx-auto flex w-full max-w-[1500px] flex-col gap-6 px-[clamp(20px,4vw,64px)] pt-8 pb-12">
+        <PageHeader
+          title="Simulation history"
+          actions={
+            <>
+              {selected.length > 0 && (
+                <Button type="button" variant="destructive" onClick={removeSelected}>
+                  <Trash2 /> Delete {selected.length} selected
                 </Button>
-              </div>
-            </div>
-          </header>
+              )}
+              <Button type="button" onClick={() => navigate("/new?mode=simulate")}>
+                <Plus /> New simulation
+              </Button>
+            </>
+          }
+        >
+          Every simulation you've run. Pick one to see its stats.
+        </PageHeader>
 
-          {error ? (
-            <Notice
-              tone="error"
-              action={
-                <Button type="button" variant="outline" size="sm" onClick={reload}>
-                  Try again
-                </Button>
-              }
-            >
-              {error} Start it from the project root with <code>uvicorn server:app --port 8000</code>.
-            </Notice>
-          ) : !runs ? (
-            <Loading label="Loading runs" rows={4} height="h-14" />
-          ) : !runs.length ? (
-            <Notice
-              action={
-                <Button asChild variant="link" size="sm">
-                  <Link to="/new?mode=simulate">
-                    Run the first one <ArrowRight />
-                  </Link>
-                </Button>
-              }
-            >
-              No simulations yet.
-            </Notice>
-          ) : (
-            <div className="stat-card stat-card--flush">
-              <table className="runs">
-                <thead>
-                  <tr>
-                    <th className="runs__pick">
-                      <Checkbox
-                        aria-label="Select all"
-                        checked={allPicked ? true : selected.length ? "indeterminate" : false}
-                        onCheckedChange={toggleAll}
-                      />
-                    </th>
-                    <th>Run</th>
-                    <th>Game win rates</th>
-                    <th className="num">Games</th>
-                    <th className="num">Rounds / game</th>
-                    <th>Seed</th>
-                    <th>When</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {runs.map((r) => (
-                    <tr
-                      key={r.id}
-                      className={picked.has(r.id) ? "runs__row--picked" : undefined}
-                      onClick={() => navigate(`/stats/${r.id}`)}
+        {error ? (
+          <Notice
+            tone="error"
+            action={
+              <Button type="button" variant="outline" size="sm" onClick={reload}>
+                Try again
+              </Button>
+            }
+          >
+            {error} Start it from the project root with <code>uvicorn server:app --port 8000</code>.
+          </Notice>
+        ) : !runs ? (
+          <Loading label="Loading runs" rows={4} height="h-14" />
+        ) : !runs.length ? (
+          <Notice
+            action={
+              <Button asChild variant="link" size="sm">
+                <Link to="/new?mode=simulate">
+                  Run the first one <ArrowRight />
+                </Link>
+              </Button>
+            }
+          >
+            No simulations yet.
+          </Notice>
+        ) : (
+          <div className="overflow-hidden rounded-xl border bg-card">
+            <Table className="text-label [&_td]:px-4 [&_td]:py-3 [&_th]:px-4">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent [&_th]:text-tiny [&_th]:font-semibold [&_th]:tracking-wider [&_th]:text-muted-foreground [&_th]:uppercase">
+                  <TableHead className="w-10">
+                    <Checkbox
+                      aria-label="Select all"
+                      checked={allPicked ? true : selected.length ? "indeterminate" : false}
+                      onCheckedChange={toggleAll}
+                    />
+                  </TableHead>
+                  <TableHead>Run</TableHead>
+                  <TableHead className="w-[22rem]">Game win rates</TableHead>
+                  <TableHead className="text-right">Games</TableHead>
+                  <TableHead className="text-right">Rounds / game</TableHead>
+                  <TableHead>Seed</TableHead>
+                  <TableHead>When</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {runs.map((r) => (
+                  <TableRow
+                    key={r.id}
+                    data-state={picked.has(r.id) ? "selected" : undefined}
+                    className="cursor-pointer data-[state=selected]:bg-accent/60"
+                    onClick={() => navigate(`/stats/${r.id}`)}
+                  >
+                    {/* the whole cell toggles, so a near-miss doesn't open the run */}
+                    <TableCell
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggle(r.id);
+                      }}
                     >
-                      {/* the whole cell toggles, so a near-miss doesn't open the run */}
-                      <td
-                        className="runs__pick"
+                      <Checkbox
+                        aria-label={`Select ${r.config.name}`}
+                        checked={picked.has(r.id)}
+                        onCheckedChange={() => toggle(r.id)}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </TableCell>
+                    <TableCell className="max-w-0 min-w-64 whitespace-normal">
+                      <Link
+                        to={`/stats/${r.id}`}
+                        className="text-small font-semibold hover:underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {r.config.name}
+                      </Link>
+                      <div className="mt-0.5 flex items-center gap-1.5 text-muted-foreground">
+                        {r.config.measureTime && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Badge variant="outline" className="h-4 px-1.5 text-[0.625rem] text-muted-foreground">
+                                think time
+                              </Badge>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              Think time measured: this run has the Performance section (and ran about 20% slower)
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                        <span className="truncate">{lineupText(r)}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="whitespace-normal">
+                      <MiniRates run={r} />
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {isActive(r) ? `${count(r.progress.done)} / ${count(r.progress.total)}` : count(r.config.games)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {r.stats?.roundsPerGame.mean?.toFixed(2) ?? "–"}
+                    </TableCell>
+                    <TableCell>
+                      <code className="font-mono text-muted-foreground">{r.config.seed}</code>
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-medium">{when(r.createdAt)}</div>
+                      <div className={cn("mt-0.5 text-muted-foreground", r.status !== "done" && "mt-1")}>
+                        {r.status === "done" ? (
+                          <>
+                            {duration(r.durationSec)}
+                            {r.durationSec ? ` · ${count(Math.round(r.config.games / r.durationSec))} games/s` : ""}
+                          </>
+                        ) : (
+                          <StatusBadge status={r.status} />
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-muted-foreground hover:text-destructive"
                         onClick={(e) => {
                           e.stopPropagation();
-                          toggle(r.id);
+                          remove(r);
                         }}
                       >
-                        <Checkbox
-                          aria-label={`Select ${r.config.name}`}
-                          checked={picked.has(r.id)}
-                          onCheckedChange={() => toggle(r.id)}
-                          onClick={(e) => e.stopPropagation()}
-                        />
-                      </td>
-                      <td>
-                        <Link to={`/stats/${r.id}`} className="runs__name" onClick={(e) => e.stopPropagation()}>
-                          {r.config.name}
-                        </Link>
-                        <span className="runs__lineup">
-                          {r.config.measureTime && (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Badge
-                                  variant="outline"
-                                  className="mr-1.5 h-4 px-1.5 text-[0.625rem] text-muted-foreground"
-                                >
-                                  think time
-                                </Badge>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                Think time measured: this run has the Performance section (and ran about 20% slower)
-                              </TooltipContent>
-                            </Tooltip>
-                          )}
-                          {lineupText(r)}
-                        </span>
-                      </td>
-                      <td>
-                        <WinRates run={r} />
-                      </td>
-                      <td className="num">
-                        {isActive(r) ? `${count(r.progress.done)} / ${count(r.progress.total)}` : count(r.config.games)}
-                      </td>
-                      <td className="num">{r.stats?.roundsPerGame.mean?.toFixed(2) ?? "–"}</td>
-                      <td>
-                        <code className="runs__seed">{r.config.seed}</code>
-                      </td>
-                      <td className="runs__when">
-                        {when(r.createdAt)}
-                        <span>
-                          {r.status === "done" ? (
-                            <>
-                              {duration(r.durationSec)}
-                              {r.durationSec ? ` · ${count(Math.round(r.config.games / r.durationSec))} games/s` : ""}
-                            </>
-                          ) : (
-                            <StatusBadge status={r.status} />
-                          )}
-                        </span>
-                      </td>
-                      <td className="num">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            remove(r);
-                          }}
-                        >
-                          {isActive(r) ? "Stop" : "Delete"}
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                        {isActive(r) ? "Stop" : "Delete"}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
       </main>
-      <Footer />
-    </div>
-  );
-}
-
-// Each player's game win rate as a short labelled bar, in seat order.
-// The track runs 0-50%, so the fair 25% line sits in the middle.
-function WinRates({ run }: { run: RunRecord }) {
-  if (!run.stats) {
-    const why =
-      run.status === "failed"
-        ? run.error
-        : run.status === "outdated"
-          ? "Saved by an older version: open it to run it again."
-          : "–";
-    return <span className="runs__lineup">{why}</span>;
-  }
-  return (
-    <div className="mini-rates">
-      {run.stats.players.map((p, i) => (
-        <span key={p.name} className="mini-rates__row" title={`${p.name} (${run.botNames[p.bot ?? ""] ?? p.bot})`}>
-          <span className="mini-rates__name">{p.name}</span>
-          <span className="mini-rates__track">
-            <span
-              className="mini-rates__bar"
-              style={{ width: `${Math.min(1, (p.gameWinRate?.p ?? 0) * 2) * 100}%`, background: seriesColor(i) }}
-            />
-            <span className="mini-rates__ref" />
-          </span>
-          <span className="mini-rates__value">{pct(p.gameWinRate?.p)}</span>
-        </span>
-      ))}
-    </div>
+      <Confirm ask={ask} onClose={() => setAsk(null)} />
+    </Page>
   );
 }

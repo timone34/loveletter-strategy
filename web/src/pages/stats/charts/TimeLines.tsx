@@ -12,7 +12,7 @@ import { useDim } from "./focus";
 // at 0, so lines can be compared by height. Hover anywhere: a crosshair snaps
 // to the nearest x and the tooltip lists every line there.
 //
-// Used by the Performance section of Results.tsx.
+// Used by the Performance view (dashboard/views.tsx, bystep.tsx).
 
 export type TimePoint = { y: number; lo?: number; hi?: number; n?: number } | null;
 export type TimeSeries = { label: string; color: string; points: TimePoint[] }; // points[i] at xs[i]

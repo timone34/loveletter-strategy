@@ -268,6 +268,15 @@
   --motion-base: 250ms; /* panels, lifts, toggles */
   --motion-slow: 400ms; /* bars and progress filling up */
   --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1); /* quick start, soft landing */
+
+  /* Home: the mode cards are dealt in one by one (animate-deal, delay per card) */
+  --animate-deal: deal 0.7s var(--motion-ease) backwards;
+  @keyframes deal {
+    from {
+      opacity: 0;
+      transform: translateY(60px);
+    }
+  }
 }
 
 /* Reduced motion (an OS setting): transitions that use the tokens become instant. */
@@ -304,10 +313,6 @@
   h5,
   h6 {
     font-weight: revert;
-  }
-  a {
-    color: revert;
-    text-decoration: revert;
   }
   input[type="checkbox"],
   input[type="radio"] {

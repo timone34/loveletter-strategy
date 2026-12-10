@@ -5,7 +5,7 @@
 
 import { Card as PlayingCard } from "@/components/Card";
 import type { CardId } from "@/components/cardData";
-import { Footer, Header } from "@/components/Header";
+import { Page } from "@/components/Page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -100,8 +100,7 @@ export default function Styleguide() {
   const deps = [theme];
 
   return (
-    <div className="page">
-      <Header />
+    <Page>
       <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-8 px-8 pb-16">
         {/* the controls stay on screen while scrolling */}
         <div className="sticky top-0 z-10 -mx-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-b bg-background/90 px-8 py-4 backdrop-blur">
@@ -345,7 +344,6 @@ export default function Styleguide() {
           </Section>
         </div>
       </div>
-      <Footer />
-    </div>
+    </Page>
   );
 }

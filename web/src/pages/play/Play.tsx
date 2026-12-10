@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Header, Footer } from "../../components/Header";
+import { Page } from "../../components/Page";
 import { CARD_BY_ID } from "../../components/cardData";
 
 import { PlayerSeat } from "./components/PlayerSeat";
@@ -132,9 +132,7 @@ export default function Play() {
   const caption = view !== null ? feed[view].caption : game.caption;
 
   return (
-    <div className="page">
-      <Header />
-
+    <Page className="play-page">
       <main className={cheatSheet ? "play play--cheat" : "play"}>
         {cheatSheet && <CheatSheet table={table} onClose={toggleCheatSheet} />}
 
@@ -244,8 +242,6 @@ export default function Play() {
 
       {/* outside the felt: its "earlier in the game" filter would shift fixed-position ghosts */}
       <FlightLayer step={browse.motion} root={felt} dim={!live} />
-
-      <Footer />
-    </div>
+    </Page>
   );
 }

@@ -5,7 +5,7 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Header, Footer } from "../../components/Header";
+import { Page } from "../../components/Page";
 import { Loading, Notice } from "../../components/Notice";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Field, Segmented, Stepper, Toggle } from "../../components/Field";
@@ -156,9 +156,7 @@ export default function Setup() {
   const sections = { seats: 1, bots: 2, recent: 3, settings: simulate ? 4 : 3 };
 
   return (
-    <div className="page">
-      <Header />
-
+    <Page>
       <form className="setup" onSubmit={start}>
         <header className="setup__head">
           {/* the mode switches what the page is for: Tabs, without panels (the page is the panel) */}
@@ -590,9 +588,7 @@ export default function Setup() {
           </div>
         </aside>
       </form>
-
-      <Footer />
-    </div>
+    </Page>
   );
 }
 

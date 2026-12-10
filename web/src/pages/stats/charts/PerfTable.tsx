@@ -7,19 +7,21 @@ import { useDim } from "./focus";
 // behind the Performance charts. Median and p95 are read from log buckets
 // (accurate to ~12%); mean, max and totals are exact. The share bar is each
 // row's part of all the bots' thinking in the run.
-// Styles: .numbers in Stats.css, .perf-share in charts.css.
+// Same table look as All numbers (dashboard/numbers.tsx).
 
 export function PerfTable({ rows }: { rows: { label: string; color: string; line: Line }[] }) {
   const all = rows.reduce((s, r) => s + (r.line.think?.turn.total ?? 0), 0);
   const dim = useDim();
   return (
-    <div className="numbers-wrap">
-      <table className="numbers">
-        <thead>
+    <div className="overflow-x-auto">
+      <table className="w-full text-label tabular-nums [&_td]:text-right [&_td,&_th]:border-b [&_td,&_th]:px-3 [&_td,&_th]:py-2 [&_td,&_th]:whitespace-nowrap">
+        <thead className="[&_th]:text-right [&_th]:text-tiny [&_th]:font-semibold [&_th]:text-muted-foreground [&_th:first-child]:text-left">
           <tr>
             <th />
             <th>Turns</th>
-            <th title="Mean think time per turn, with its 95% interval">Mean (95%)</th>
+            <Hint text="Mean think time per turn, with its 95% interval">
+              <th>Mean (95%)</th>
+            </Hint>
             <th>Median</th>
             <Hint text="95% of turns took less than this">
               <th>p95</th>
@@ -29,14 +31,17 @@ export function PerfTable({ rows }: { rows: { label: string; color: string; line
             <th>Share of bot time</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="[&_th]:text-left [&_th]:font-medium">
           {rows.map(({ label, color, line }, i) => {
             const t = line.think?.turn;
             const share = t && all ? t.total / all : null;
             return (
-              <tr key={label} style={{ opacity: dim(i) }}>
+              <tr key={label} className="transition-opacity" style={{ opacity: dim(i) }}>
                 <th scope="row">
-                  <span className="swatch" style={{ background: color }} />
+                  <span
+                    className="mr-2 inline-block size-2.5 rounded-full align-middle"
+                    style={{ background: color }}
+                  />
                   {label}
                 </th>
                 <td>{t ? count(t.n) : "–"}</td>
@@ -46,12 +51,9 @@ export function PerfTable({ rows }: { rows: { label: string; color: string; line
                 <td>{secs(t?.max)}</td>
                 <td>{secs(t?.total)}</td>
                 <td>
-                  <span className="perf-share">
-                    <span className="perf-share__track">
-                      <span
-                        className="perf-share__bar"
-                        style={{ width: `${(share ?? 0) * 100}%`, background: color }}
-                      />
+                  <span className="inline-flex min-w-28 items-center justify-end gap-2">
+                    <span className="inline-block h-2 w-16 overflow-hidden rounded-xs bg-(--neutral)">
+                      <span className="block h-full" style={{ width: `${(share ?? 0) * 100}%`, background: color }} />
                     </span>
                     <span>{pct(share)}</span>
                   </span>

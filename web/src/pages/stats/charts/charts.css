@@ -1,5 +1,9 @@
-/* The charts on a run's Stats page. Chart colours (one per player) come from
-   sims/format.ts; everything else here uses the palette in index.css.
+/* Inside the charts on a run's Stats page: the SVG pieces (grid, axes, labels),
+   the hover tooltip, legends and the heat tables. The panels around the charts
+   are Tailwind (dashboard/); these stay CSS because the chart files draw SVG
+   by hand and only name their parts (class="axis", "grid", ...).
+   Chart colours (one per player) come from sims/format.ts; everything else
+   here uses the palette in index.css.
    Rules every chart follows: thin marks, hairline solid gridlines, text in
    text colours (never the series colour), a swatch beside a name for identity. */
 
@@ -132,131 +136,7 @@
   font-weight: 700;
 }
 
-/* ----- Rate bars: label | track | value ----- */
-
-.rate-bars,
-.baron {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.rate-bars__row,
-.baron__row {
-  display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr) 4rem;
-  align-items: center;
-  gap: 0.8rem;
-}
-
-.rate-bars__label {
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  font-size: var(--text-label);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.rate-bars__value {
-  text-align: right;
-  font-size: var(--text-small);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.rate-bars__track {
-  position: relative;
-  height: 22px;
-}
-
-.rate-bars__grid,
-.rate-bars__ref {
-  position: absolute;
-  top: -5px;
-  bottom: -5px;
-  width: 1px;
-  background: var(--background);
-}
-
-.rate-bars__ref {
-  z-index: 2;
-  background: var(--text-muted);
-  opacity: 0.6;
-}
-
-.rate-bars__bar {
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 0;
-  border-radius: 0 4px 4px 0; /* rounded at the data end, square at the baseline */
-  transition: width var(--motion-slow) ease;
-}
-
-/* the 95% interval: a thin line with end ticks, across the end of the bar */
-.rate-bars__ci {
-  position: absolute;
-  z-index: 3;
-  top: 50%;
-  height: 2px;
-  margin-top: -1px;
-  background: var(--text);
-  transition:
-    left var(--motion-slow) ease,
-    width var(--motion-slow) ease;
-}
-
-.rate-bars__ci::before,
-.rate-bars__ci::after {
-  position: absolute;
-  top: -4px;
-  width: 2px;
-  height: 10px;
-  background: var(--text);
-  content: "";
-}
-
-.rate-bars__ci::before {
-  left: 0;
-}
-.rate-bars__ci::after {
-  right: 0;
-}
-
-.rate-bars__hit {
-  position: absolute;
-  z-index: 4;
-  inset: -4px 0;
-}
-
-.rate-bars__hit:focus {
-  outline: none;
-}
-
-.rate-bars__row:hover .rate-bars__bar,
-.rate-bars__row:focus-within .rate-bars__bar {
-  filter: brightness(1.12);
-}
-
-.rate-bars__axis .rate-bars__track {
-  height: 1rem;
-}
-
-.rate-bars__tick,
-.rate-bars__ref-label {
-  position: absolute;
-  font-size: var(--text-tiny);
-  color: var(--text-muted);
-  transform: translateX(-50%);
-}
-
-.rate-bars__ref-label {
-  top: 1rem;
-  font-weight: 600;
-}
-
-/* ----- Baron: 100% bars split into outcomes ----- */
+/* ----- Legend: swatch + name, in a row ----- */
 
 .legend {
   display: flex;
@@ -271,46 +151,7 @@
   align-items: center;
 }
 
-.baron__bar {
-  display: flex;
-  gap: 2px; /* the surface gap between segments */
-  height: 22px;
-}
-
-.baron__part {
-  display: grid;
-  place-items: center;
-  min-width: 2px;
-  font-size: var(--text-tiny);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  transition: filter var(--motion-fast) ease;
-}
-
-.baron__part:first-child {
-  border-radius: 4px 0 0 4px;
-}
-.baron__part:last-child {
-  border-radius: 0 4px 4px 0;
-}
-.baron__part:only-child {
-  border-radius: 4px;
-}
-
-.baron__part:hover,
-.baron__part:focus {
-  outline: none;
-  filter: brightness(1.08);
-}
-
-.baron__empty {
-  align-self: center;
-  font-size: var(--text-label);
-  color: var(--text-muted);
-}
-
-/* ----- Heat tables (causes of rejection, start cards, Baron by card) ----- */
+/* ----- Heat tables (think time by card and by decision) ----- */
 
 .heat {
   width: 100%;
@@ -384,46 +225,6 @@
   outline: none;
 }
 
-/* ----- RateBars: a row's own reference tick (Guard accuracy: best from card counting) ----- */
-
-/* a short solid tick, just taller than the bar, so neighbouring rows' ticks stay apart */
-.rate-bars__mark {
-  position: absolute;
-  z-index: 3;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--text);
-}
-
-.rate-bars__mark-key {
-  display: inline-block;
-  width: 2px;
-  height: 0.8rem;
-  margin-right: 0.45rem;
-  background: var(--text);
-}
-
-/* ----- Card choices: an 8x8 grid ----- */
-
-.choices__controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.choices__corner {
-  font-weight: 400 !important;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.choices__same {
-  font-weight: 400 !important;
-}
-
 /* first column: names; last: the unshaded total */
 .heat thead th:first-child {
   width: 9.5rem;
@@ -471,28 +272,6 @@
 .phase__part:focus {
   outline: none;
   filter: brightness(1.08);
-}
-
-/* PerfTable: a small bar behind the share column */
-.perf-share {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 7rem;
-}
-
-.perf-share__track {
-  display: inline-block;
-  width: 4rem;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--neutral);
-  overflow: hidden;
-}
-
-.perf-share__bar {
-  display: block;
-  height: 100%;
 }
 
 /* TimeLines: the legend sits above the plot */

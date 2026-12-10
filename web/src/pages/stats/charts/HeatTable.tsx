@@ -7,7 +7,7 @@ import { useDim } from "./focus";
 // A table with one row per player (or bot, or seat) and one column per card,
 // every cell shaded. What a cell shows is up to the caller: `cell` returns its
 // text, colours and tooltip, or null for "nothing to show" (an empty cell).
-// Styles: .heat in charts.css (shared with the cause-of-rejection table).
+// Styles: .heat in charts.css.
 
 export type HeatCell = { text: string; bg: string; ink: string; tip: ReactNode };
 export type HeatRow = { label: string; color: string; line: Line };

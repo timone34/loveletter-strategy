@@ -1,5 +1,7 @@
 import { NavLink } from "react-router-dom";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Plus, Sun } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,30 +11,76 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useRuns } from "@/sims/api";
+import { isActive } from "@/sims/types";
 import { THEME_CHOICES, useTheme, type ThemeChoice } from "../theme";
-import "./Header.css";
 
+// The same side padding as the pages' own content, so the wordmark lines up.
+const GUTTER = "px-[clamp(20px,4vw,64px)]";
+
+// The site's top bar: wordmark, the pages, and on the right "New" (the setup
+// page: play, watch or simulate) and the theme menu. A link is "active" on its
+// own page and the pages under it (History stays lit on a run's Stats page).
 export function Header() {
   return (
-    <header className="topbar">
-      <NavLink to="/" className="wordmark">
+    <header className={cn("flex h-16 shrink-0 items-center gap-8 border-b", GUTTER)}>
+      <NavLink to="/" className="flex items-baseline gap-2 font-semibold whitespace-nowrap text-link">
         Love Letter Strategy
+        <span className="text-label font-normal text-muted-foreground">v1.0</span>
       </NavLink>
-      <span className="version">v1.0</span>
 
-      <nav className="navigation">
-        {/* New: play, watch or simulate (pages/setup). History: every simulation run. */}
-        <NavLink to="/new" className="navigation__link">
-          New
-        </NavLink>
-
-        <NavLink to="/stats" className="navigation__link">
+      <nav className="flex items-center gap-1" aria-label="Pages">
+        <NavItem to="/stats">
           History
-        </NavLink>
+          <RunningDot />
+        </NavItem>
+        {/* a page still to come (docs/ui-overhaul.md, Q9): the bot ladder */}
+        <NavItem to="/bots">
+          Bots
+          <Badge variant="outline" className="h-4 px-1.5 text-[10px] tracking-wide text-muted-foreground uppercase">
+            soon
+          </Badge>
+        </NavItem>
       </nav>
 
-      <ThemeMenu />
+      <div className="ml-auto flex items-center gap-3">
+        <Button asChild size="sm">
+          <NavLink to="/new">
+            <Plus aria-hidden="true" />
+            New
+          </NavLink>
+        </Button>
+        <ThemeMenu />
+      </div>
     </header>
+  );
+}
+
+function NavItem({ to, children }: { to: string; children: React.ReactNode }) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        cn(
+          "inline-flex h-8 items-center gap-2 rounded-md px-3 text-small font-medium transition-colors",
+          isActive ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
+        )
+      }
+    >
+      {children}
+    </NavLink>
+  );
+}
+
+// a small pulsing dot while a simulation is queued or running
+function RunningDot() {
+  const { runs } = useRuns();
+  if (!runs?.some(isActive)) return null;
+  return (
+    <span className="relative flex size-2" title="A simulation is running">
+      <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
+      <span className="relative inline-flex size-2 rounded-full bg-primary" />
+    </span>
   );
 }
 
@@ -46,12 +94,7 @@ function ThemeMenu() {
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              className="ml-auto rounded-full text-muted-foreground"
-              aria-label="Theme"
-            >
+            <Button variant="ghost" size="icon-sm" className="rounded-full text-muted-foreground" aria-label="Theme">
               <ThemeIcon choice={choice} />
             </Button>
           </DropdownMenuTrigger>
@@ -79,5 +122,9 @@ function ThemeIcon({ choice }: { choice: ThemeChoice }) {
 }
 
 export function Footer() {
-  return <footer className="footer">made with {"<3"} by timone34</footer>;
+  return (
+    <footer className={cn("flex h-12 shrink-0 items-center justify-end text-label text-muted-foreground", GUTTER)}>
+      made with {"<3"} by timone34
+    </footer>
+  );
 }
