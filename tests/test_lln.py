@@ -306,3 +306,47 @@ def test_rerun_decks_rejects_wrong_player_count():
     recorded = load_lln(GAMES_DIR / "example_game.lln")
     with pytest.raises(ValueError, match="4 players, but 2"):
         rerun_decks(recorded, {"A": RandomChoice(), "B": RandomChoice()})
+
+
+# --- drafts: a scene typed up for the table, which may stop anywhere --- #
+
+DRAFT = """\
+[Version: 1.5]
+[Seat 1: Alice, CardCounter]
+[Seat 2: Bob, RandomChoice]
+[Seat 3: Charlie, NoPrincess]
+[Seat 4: Diane, RandomChoice]
+
+[Game: 1]
+[Round: 1]
+[Deck: gQgpBHgggpBHPPKC]
+1. {moves}
+"""
+
+
+def draft(moves: str):
+    from lln.parser import parse_text, replay
+
+    return replay(parse_text(DRAFT.format(moves=moves), draft=True)[0], draft=True)
+
+
+def test_draft_may_stop_anywhere():
+    assert draft("Q#").rounds == []  # Bob plays the Princess, and the scene ends there
+    with pytest.raises(LLNParseError, match="no \\[Target\\]"):
+        parse_lln(DRAFT.format(moves="Q#"))  # not a complete file
+
+
+def test_draft_moves_are_still_checked():
+    with pytest.raises(LLNParseError, match="gives '1.2. Q#'"):
+        draft("Q")  # the outcome marks must match what happens
+    with pytest.raises(LLNParseError, match="cannot play Priest") as err:
+        draft("H p2")
+    assert err.value.line == 10 and err.value.message.startswith("seat 3")
+
+
+def test_draft_only_the_last_round_may_stop_early():
+    from lln.parser import parse_text, replay
+
+    text = DRAFT.format(moves="Q#") + "\n[Round: 2]\n[Deck: gQgpBHgggpBHPPKC]\n"
+    with pytest.raises(LLNParseError, match="round 1 is not over yet"):
+        replay(parse_text(text, draft=True)[0], draft=True)

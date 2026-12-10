@@ -46,6 +46,9 @@ export function describe(event: GameEvent, table: TableView): string {
 
     case "game_end":
       return `${name(event.winner)} ${verb(event.winner, "win")} the game!`;
+
+    case "replay_end":
+      return "The recording ends here.";
   }
 }
 

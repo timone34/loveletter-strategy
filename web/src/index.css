@@ -17,7 +17,7 @@
 :root {
   /* Core palette: "Moss", beige paper and a muted moss green (picked on /styleguide, Dec 2026) */
   --text: #262620;
-  --text-muted: #6c6a5d;
+  --text-muted: #636156; /* 4.5:1 or more on every light surface, --accent-soft included (WCAG AA) */
   --background: #f1eee5;
   --surface: #faf8f2; /* card faces, raised panels */
   --primary: #4f5e3e; /* moss green for text and lines */
@@ -171,7 +171,7 @@
   /* the paper of the playing cards in dark mode (the .paper rule below) */
   --card-surface: #e6e2d5;
   --card-text: #262620;
-  --card-text-muted: #6c6a5d;
+  --card-text-muted: #636156;
   --card-secondary: #cfc8b6;
   --card-accent: #97a07e;
   --card-accent-soft: #dde1cc;
@@ -356,12 +356,22 @@
   backdrop-filter: blur(6px);
 }
 
-/* Reduced motion (an OS setting): transitions that use the tokens become instant. */
+/* Reduced motion (an OS setting): transitions that use the tokens become instant,
+   and as a safety net every other CSS animation and transition too (shadcn's
+   dialogs, menus, ...). The card flights skip themselves (FlightLayer.tsx). */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 0ms;
     --motion-base: 0ms;
     --motion-slow: 0ms;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

@@ -19,6 +19,7 @@ import {
   LayoutDashboard,
   Pencil,
   RotateCcw,
+  Search,
   Table2,
   type LucideIcon,
 } from "lucide-react";
@@ -393,6 +394,16 @@ function Actions({ run }: { run: RunRecord }) {
                 <Download aria-hidden="true" />
                 LLN
               </a>
+            </Button>
+          </Hint>
+        )}
+        {run.hasLln && run.status === "done" && (
+          <Hint text="Search the games for a moment (e.g. someone plays the Princess) and replay it on the table">
+            <Button size="sm" variant="outline" asChild>
+              <Link to={`/replay?run=${run.id}`}>
+                <Search aria-hidden="true" />
+                Find a moment
+              </Link>
             </Button>
           </Hint>
         )}

@@ -21,6 +21,7 @@ export type FeedEntry = {
   table: TableView;
   before: TableView | null;
   caption: string; // describe(event): one plain-English sentence
+  quiet?: boolean; // arrived in a replay's catch-up: in the log, but not animated
 };
 
 // Which events get a line in the action log. The others (game_start,
@@ -54,6 +55,7 @@ export function useGame() {
   const [feed, setFeed] = useState<FeedEntry[]>([]); // this game's events, oldest first
   const [flip, setFlip] = useState<FlipEvent | null>(null);
   const [winner, setWinner] = useState<number | null>(null);
+  const [ended, setEnded] = useState(false); // a replayed draft ran out of moves
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<GameStatus>({
     connected: false,
@@ -106,6 +108,22 @@ export function useGame() {
           setTable(msg.table);
           return;
         }
+        case "catch_up": {
+          // a replay that starts in a later round: the rounds before it, all at once
+          let before: TableView | null = null;
+          const entries = msg.history.map((h) => {
+            const entry = { ...toEntry(h, ++seq.current, before), quiet: true };
+            before = entry.table;
+            return entry;
+          });
+          putFeed(entries);
+          lastTable.current = before;
+          if (before) setTable(before);
+          setWinner(null);
+          setEnded(false);
+          setError(null);
+          return;
+        }
         case "prompt":
           lastTable.current = msg.table;
           setTable(msg.table);
@@ -121,9 +139,11 @@ export function useGame() {
       putFeed(event.type === "game_start" ? [entry] : [...feedRef.current, entry]);
       if (event.type === "game_start") {
         setWinner(null);
+        setEnded(false);
         setError(null);
       }
       if (event.type === "game_end") setWinner(event.winner);
+      if (event.type === "replay_end") setEnded(true);
     };
 
     return () => ws.close();
@@ -138,6 +158,7 @@ export function useGame() {
     (config: TableConfig) => {
       setPrompt(null);
       setWinner(null);
+      setEnded(false);
       setError(null);
       putFeed([]);
       send({ type: "new_game", config });
@@ -178,6 +199,7 @@ export function useGame() {
     latest,
     flip,
     winner,
+    ended,
     error,
     status,
     caption: latest?.caption ?? "",

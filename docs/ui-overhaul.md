@@ -380,11 +380,28 @@ One commit (or a few) per page; delete the page's `.css` file when done.
       saved, so `test_simulations.py` failed about one run in three. `runs/history.py` now makes the
       outcome public only after saving.
 
-### Phase 7: Polish `[ ]`
-- [ ] Accessibility pass: focus rings, contrast in both themes, keyboard paths on Setup and History.
-- [ ] `prefers-reduced-motion`.
-- [ ] Toasts: run finished, server unreachable, game ended.
-- [ ] Presentation mode for recording (Q13).
+### Phase 7: Polish `[x]`
+- [x] Accessibility pass: focus rings, contrast in both themes, keyboard paths on Setup and History.
+  Every Tab stop on Home, Setup, History, a Stats page and Replay shows focus (bot cards, tab
+  panels and the chart segments were missing it). Contrast measured for every text/background
+  token pair in both themes: all at least 4.5:1 (WCAG AA) after `--text-muted` went one step
+  darker in light (#6c6a5d → #636156; it was 4.07 on `--accent-soft`).
+- [x] `prefers-reduced-motion`: the motion tokens drop to 0 ms (already), the card flights skip
+  themselves (already), and now every other CSS animation and transition too (`index.css`).
+- [x] Toasts (`components/RunToasts.tsx`): "Run finished" / "Run failed" with an "Open stats"
+  button, from any page except that run's own; "Can't reach the game server" once it stops
+  answering (and gone when it's back). It polls the new, cheap `GET /api/simulations/active`.
+  ~~Game ended~~: not a toast, the table's own panel already says it (and a toast over the felt
+  would sit in the way of a recording).
+- [x] Presentation mode for recording (Q13): **P** in Watch and Replay. Hides the header, the
+  action log and the cheat sheet, makes the felt 16:9 and as big as the window allows, bigger
+  cards, and type at 125%. A hint says "P to leave" for 2.5 s; Esc leaves too.
+- [x] Added at the owner's request (2026-12-10): a **Replay** page (`/replay`,
+  `web/src/pages/replay/`). Paste or type LLN, checked as you type (errors point at their line),
+  then play it on the table move for move, from any round. LLN may be a *draft*: no [Score],
+  [Dealer] or [Result], and it may stop mid-round ("The recording ends here"), so a hand-written
+  scene ("a bot plays the Princess") needs only a deck and its moves. **Find a moment** searches a
+  saved run's LLN for a move (presets or a regular expression) and opens that round.
 
 ### Later, not part of this overhaul
 Bots page (the ladder), bots' reasoning while watching, accounts/online play. They'll be quick to build

@@ -4,7 +4,7 @@ import { isActive, type LineupSpeed, type RunConfig, type RunRecord } from "./ty
 // Talking to /api/simulations (server.py). Every call goes through the Vite
 // proxy to FastAPI, like /api/bots.
 
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
+export async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, {
     ...init,
     headers: init?.body ? { "Content-Type": "application/json" } : undefined,

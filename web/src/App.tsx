@@ -2,9 +2,11 @@ import { BrowserRouter, Navigate, Routes, Route, useLocation, useParams } from "
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { HINT_TIMING } from "@/components/hintTiming";
+import { RunToasts } from "@/components/RunToasts";
 import ComingSoon from "./pages/ComingSoon";
 import Home from "./pages/home/Home";
 import Play from "./pages/play/Play";
+import Replay from "./pages/replay/Replay";
 import Setup from "./pages/setup/Setup";
 import History from "./pages/stats/History";
 import Dashboard from "./pages/stats/dashboard/Dashboard";
@@ -12,7 +14,8 @@ import Styleguide from "./pages/styleguide/Styleguide";
 
 function App() {
   // TooltipProvider: the timing of every hint (see components/Hint.tsx). Toaster:
-  // where toast() messages appear (bottom right).
+  // where toast() messages appear (bottom right). RunToasts: "run finished" and
+  // "can't reach the server" toasts, on every page.
   return (
     <TooltipProvider {...HINT_TIMING}>
       <BrowserRouter>
@@ -23,6 +26,7 @@ function App() {
           <Route path="/play" element={<Navigate to="/new?mode=play" replace />} />
           <Route path="/simulate" element={<Navigate to="/new?mode=simulate" replace />} />
           <Route path="/play/table" element={<Play />} />
+          <Route path="/replay" element={<Replay />} />
           <Route path="/stats" element={<History />} />
           {/* one run's stats; /dashboard was its address while it was a preview */}
           <Route path="/stats/:id" element={<Dashboard />} />
@@ -38,6 +42,7 @@ function App() {
           {/* the UI overhaul's workbench: every token and component (not in the menu) */}
           <Route path="/styleguide" element={<Styleguide />} />
         </Routes>
+        <RunToasts />
       </BrowserRouter>
       <Toaster position="bottom-right" />
     </TooltipProvider>

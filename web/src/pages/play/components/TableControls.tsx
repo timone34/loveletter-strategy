@@ -7,6 +7,7 @@ import {
   Minimize2,
   Pause,
   Play,
+  Presentation,
   Rabbit,
   RotateCcw,
   Settings2,
@@ -32,6 +33,9 @@ type Props = {
   onSpeed: (speed: Speed) => void;
   onCheatSheet: () => void;
   onFullscreen: () => void;
+  onPresent?: () => void; // spectators only: presentation mode, for recording
+  newGameLabel?: string; // "New game", or "Replay again" for a replay
+  settingsLabel?: string; // "Table settings", or "Edit LLN" for a replay
 };
 
 const SPEEDS: { value: Speed; label: string; icon: ReactNode }[] = [
@@ -50,7 +54,7 @@ export function TableControls(props: Props) {
   return (
     <div className="flex flex-none items-center gap-1.5" role="toolbar" aria-label="Table controls">
       <Button type="button" className="rounded-full" onClick={props.onNewGame} disabled={!status.connected}>
-        <RotateCcw aria-hidden="true" /> New game
+        <RotateCcw aria-hidden="true" /> {props.newGameLabel ?? "New game"}
       </Button>
 
       {/* the three speeds share one pill: exactly one is on */}
@@ -106,7 +110,13 @@ export function TableControls(props: Props) {
         {props.fullscreen ? <Minimize2 /> : <Maximize2 />}
       </IconButton>
 
-      <IconButton label="Table settings" onClick={props.onSettings}>
+      {props.onPresent && (
+        <IconButton label="Presentation mode" kbd="P" onClick={props.onPresent}>
+          <Presentation />
+        </IconButton>
+      )}
+
+      <IconButton label={props.settingsLabel ?? "Table settings"} onClick={props.onSettings}>
         <Settings2 />
       </IconButton>
     </div>

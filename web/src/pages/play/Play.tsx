@@ -73,12 +73,39 @@ export default function Play() {
 
   const felt = useRef<HTMLDivElement>(null);
   const fullscreen = useFullscreen();
+  const replay = config.mode === "replay";
+  const settings = useCallback(
+    () => (replay ? navigate("/replay", { state: { keep: true } }) : navigate("/new", { state: { keep: true } })),
+    [replay, navigate],
+  );
+
+  // Presentation mode (spectators only), for recording: no bars or side columns,
+  // bigger cards and type. P (or Esc) leaves it; every other key still works.
+  const [present, setPresent] = useState(false);
+  const [presentHint, setPresentHint] = useState(false); // "P to leave", shown for a moment
+  const togglePresent = useCallback(() => {
+    setPresent((p) => !p);
+    setPresentHint(true);
+  }, []);
+  useEffect(() => {
+    if (!present) return;
+    // type is in rem everywhere, so this makes every label on the table bigger
+    document.documentElement.style.fontSize = "125%";
+    return () => {
+      document.documentElement.style.fontSize = "";
+    };
+  }, [present]);
+  useEffect(() => {
+    if (!presentHint) return;
+    const t = window.setTimeout(() => setPresentHint(false), 2500);
+    return () => window.clearTimeout(t);
+  }, [presentHint]);
 
   // ----- Seats ----- //
   // Playing: your seat is the big one at the bottom, the others across the top
   // in turn order. Watching (no seat of yours): every seat the same size, one
   // per corner, clockwise from bottom left, so no bot's view looks favoured.
-  const watching = table ? table.youSeat === null : config.mode === "watch";
+  const watching = table ? table.youSeat === null : config.mode !== "play";
   const bottom = table?.youSeat ?? 0;
   const you = table && !watching ? table.players[bottom] : undefined;
   const opponents = table ? [...table.players.slice(bottom + 1), ...table.players.slice(0, bottom)] : [];
@@ -122,6 +149,8 @@ export default function Play() {
         livePrompt.cancellable
       )
         game.cancel();
+      else if (key === "escape" && present) setPresent(false);
+      else if (key === "p" && watching) togglePresent();
       else if (key === "end" || key === "escape") browse.goTo(null);
       else if (key === " " && status.running) game.togglePause();
       else if (key === "f") fullscreen.toggle();
@@ -143,7 +172,7 @@ export default function Play() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [step, feed, status, game, fullscreen, toggleCheatSheet, livePrompt, browse]);
+  }, [step, feed, status, game, fullscreen, toggleCheatSheet, livePrompt, browse, present, watching, togglePresent]);
 
   const caption = view !== null ? feed[view].caption : game.caption;
 
@@ -170,11 +199,13 @@ export default function Play() {
         prompt={livePrompt}
         status={status}
         winner={live ? game.winner : null}
+        ended={live && game.ended}
+        replay={replay}
         error={game.error}
         onChoose={game.choose}
         onCancel={game.cancel}
         onNewGame={newGame}
-        onSettings={() => navigate("/new", { state: { keep: true } })}
+        onSettings={settings}
         opponents={botsAtTable(config).map((o) => o.name)}
         watching={watching}
         onResume={game.togglePause}
@@ -189,7 +220,14 @@ export default function Play() {
     // --past-filter: the dimmed look of an earlier turn, shared with the
     // animations (FlightLayer, outside the felt) so ghosts and table match.
     <div className="flex h-svh min-h-[640px] flex-col [--past-filter:saturate(0.55)]">
-      <header className="flex h-14 flex-none items-center gap-4 border-b px-[clamp(20px,3vw,48px)]">
+      {present && presentHint && (
+        <div className="pointer-events-none fixed top-4 left-1/2 z-40 -translate-x-1/2 animate-rise rounded-full bg-[rgb(20_22_14/80%)] px-4 py-1.5 text-label text-(--on-primary)">
+          Presentation mode · P to leave
+        </div>
+      )}
+      <header
+        className={cn("flex h-14 flex-none items-center gap-4 border-b px-[clamp(20px,3vw,48px)]", present && "hidden")}
+      >
         <Link to="/" className="text-small font-semibold whitespace-nowrap text-link" aria-label="Home">
           Love Letter Strategy
         </Link>
@@ -197,7 +235,13 @@ export default function Play() {
         <div className="flex min-w-0 items-baseline gap-3">
           <h1 className="truncate text-body font-semibold tracking-[-0.02em]">{table?.name ?? config.name}</h1>
           <span className="text-label whitespace-nowrap text-muted-foreground">
-            {table && table.round > 0 ? `Round ${table.round}` : watching ? "Watching" : "4 players"}
+            {table && table.round > 0
+              ? `Round ${table.round}`
+              : replay
+                ? "Replay"
+                : watching
+                  ? "Watching"
+                  : "4 players"}
           </span>
         </div>
 
@@ -207,7 +251,8 @@ export default function Play() {
             <>
               <Badge variant="outline">First to {table.winsNeeded}</Badge>
               {!watching && <Badge variant="outline">{table.visibility === "public" ? "Public" : "Private"}</Badge>}
-              {config.deckSeed && <Badge variant="outline">Seed · {config.deckSeed}</Badge>}
+              {replay && <Badge variant="outline">From LLN</Badge>}
+              {!replay && config.deckSeed && <Badge variant="outline">Seed · {config.deckSeed}</Badge>}
             </>
           )}
         </div>
@@ -217,7 +262,10 @@ export default function Play() {
           fullscreen={fullscreen.active}
           cheatSheet={cheatSheet}
           onNewGame={newGame}
-          onSettings={() => navigate("/new", { state: { keep: true } })}
+          onSettings={settings}
+          newGameLabel={replay ? "Replay again" : undefined}
+          settingsLabel={replay ? "Edit LLN" : undefined}
+          onPresent={watching ? togglePresent : undefined}
           onPause={game.togglePause}
           onReveal={game.toggleReveal}
           onSpeed={changeSpeed}
@@ -229,8 +277,15 @@ export default function Play() {
 
       {/* three columns: the cheat sheet (when open), the table, the log. The
           side columns stay as wide when empty, so the table stays centred. */}
-      <main className="grid min-h-0 flex-1 grid-cols-[minmax(260px,1fr)_minmax(0,1200px)_minmax(300px,1fr)] gap-x-6 px-[clamp(20px,3vw,48px)] py-4">
-        <div className="flex min-h-0 justify-end">
+      <main
+        className={cn(
+          "grid min-h-0 flex-1 gap-x-6 px-[clamp(20px,3vw,48px)] py-4",
+          present
+            ? "grid-cols-[minmax(0,1fr)] place-items-center py-6"
+            : "grid-cols-[minmax(260px,1fr)_minmax(0,1200px)_minmax(300px,1fr)]",
+        )}
+      >
+        <div className={cn("flex min-h-0 justify-end", present && "hidden")}>
           {cheatSheet && (
             <CheatSheet table={table} onClose={toggleCheatSheet} className="max-h-full w-full max-w-[320px]" />
           )}
@@ -246,6 +301,9 @@ export default function Play() {
             "[--you-hand-w:clamp(88px,calc((100svh-384px)*0.254),130px)] [--you-pile-w:clamp(68px,calc((100svh-384px)*0.196),100px)]",
             "[--corner-hand-w:clamp(70px,calc((100svh-384px)*0.2),112px)] [--corner-pile-w:clamp(56px,calc((100svh-384px)*0.16),90px)]",
             "[--deck-w:var(--opp-hand-w)]",
+            // presenting: the whole window (16:9 at most), so the cards can be bigger
+            present &&
+              "h-full w-[min(100%,calc((100svh-48px)*16/9))] [--corner-hand-w:clamp(80px,calc((100svh-380px)*0.2),130px)] [--corner-pile-w:clamp(64px,calc((100svh-380px)*0.16),104px)] [--opp-hand-w:clamp(64px,calc((100svh-380px)*0.15),96px)]",
             watching ? "grid-cols-2 grid-rows-[auto_1fr_auto] gap-x-6" : "grid-rows-[auto_1fr_auto]",
             !live && "[filter:var(--past-filter)]",
           )}
@@ -294,7 +352,7 @@ export default function Play() {
           viewing={browse.headed ?? view}
           table={table}
           onSelect={browse.goTo}
-          className="max-h-full"
+          className={cn("max-h-full", present && "hidden")}
         />
       </main>
 

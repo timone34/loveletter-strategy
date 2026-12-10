@@ -78,6 +78,8 @@ Then open http://localhost:5173. The Vite dev server proxies `/ws` and `/api` to
 
 **History** lists every simulation; each run has its own stats page (see [Statistics](#statistics)), which fill in live while it plays. *Run again* repeats a run game for game (same seed); *Edit & run* starts a new one from its settings; runs that kept their games can be downloaded as `.lln`.
 
+**Replay** plays LLN on the table, move for move: paste a game or type your own scene (it's checked as you type, and errors point at their line), pick a round and press *Play on the table*. Hand-written LLN may be a *draft* (see [Drafts](#drafts-hand-written-scenes)). *Find a moment* searches a run that kept its games for a move, such as "a bot plays the Princess" or "a Guard hits", and opens that round. On the table, **P** turns on presentation mode for recording: no header or side panels, a 16:9 table as big as the window, larger type.
+
 Runs are saved in `simulations/` (one JSON file per run, plus a compressed `.lln.bz2` if it kept its games). Every saved run records the format of its stats; a run saved by an older format is still listed, marked *outdated*, and can be run again from its seed.
 
 ## Project structure
@@ -95,7 +97,7 @@ Runs are saved in `simulations/` (one JSON file per run, plus a compressed `.lln
 | [engine/observer.py](engine/observer.py) | `Observer` base class: hooks into game events |
 | [bots/](bots/) | Bot strategies (see below), including `TerminalPlayer` for playing in the terminal |
 | [observers/](observers/) | Observer implementations; `ConsoleLogger` prints games to the terminal, `LLNWriter` saves them as `.lln` files |
-| [lln/](lln/) | Love Letter Notation: writing (`save_lln`) and parsing (`load_lln`) `.lln` files |
+| [lln/](lln/) | Love Letter Notation: writing (`save_lln`) and parsing (`load_lln`) `.lln` files; `tools.py` checks LLN and finds moves for the Replay page |
 | [stats/](stats/) | `simulate()` / `iter_games()`, `Tally` (the stats the webapp shows), `Dataset`, metrics (`winrate`, `guard_accuracy`, ...) and plots |
 | [runs/](runs/) | Simulation runs for the webapp: settings, a background queue and the saved history |
 | [dev.py](dev.py) | Starts the game server and the web front end together for development |
@@ -235,6 +237,25 @@ histories = load_lln("games/2026-11-23/CardCounter-v-3xRandomChoice_n1000.lln")
 ```
 
 A file only stores the deck, the dealer and the players' choices. The parser replays each game through the real engine to fill in everything else (held/drawn cards, Priest sightings, Prince redraws, King swaps, rejections, showdowns). It then checks every turn, result and score against the file. If something doesn't match, it raises an `LLNParseError` that gives the line number.
+
+### Drafts: hand-written scenes
+
+`parse_text(text, draft=True)` and `replay(parsed, draft=True)` accept LLN that a game didn't write: [Score], [Dealer] and [Result] may be left out ([Target] defaults to 3), and the last round may stop anywhere, even mid-turn. Every move that *is* there is still checked against the real engine, so a draft can't show something the rules don't allow. The Replay page uses this, so a scene only needs its seats, the [Deck] and the moves:
+
+```
+[Version: 1.5]
+[Seat 1: Alice, CardCounter]
+[Seat 2: Bob, RandomChoice]
+[Seat 3: Charlie, NoPrincess]
+[Seat 4: Diane, RandomChoice]
+
+[Game: 1]
+[Round: 1]
+[Deck: gQgpBHgggpBHPPKC]
+1. Q#
+```
+
+A complete file is parsed strictly as before (`load_lln`, `parse_lln`).
 
 ### Replaying recorded decks with other bots
 

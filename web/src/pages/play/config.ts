@@ -8,13 +8,16 @@ export type Visibility = "private" | "public";
 export type Opponent = { name: string; bot: string }; // bot = strategy id, e.g. "CardCounter"
 
 export type TableConfig = {
-  mode: "play" | "watch"; // watch: four bots, nobody to ask
+  mode: "play" | "watch" | "replay"; // watch: four bots, nobody to ask; replay: a game from LLN (pages/replay)
   name: string;
   you: string;
   seat: number | null; // your seat, 0-3; null = random
   opponents: Opponent[]; // play: the 3 bots, in seat order
   players?: Opponent[]; // watch: the 4 bots, in seat order
-  reveal?: boolean; // watch: start with every hand face up
+  reveal?: boolean; // watch and replay: start with every hand face up
+  lln?: string; // replay: the LLN text (a whole file, one game or a draft that stops anywhere)
+  game?: number; // replay: which game of the text
+  startRound?: number; // replay: the rounds before this one are shown at once
   targetRoundWins: number;
   speed: Speed;
   deckSeed: string; // "" = fresh shuffles
@@ -64,7 +67,7 @@ export function saveConfig(config: TableConfig): void {
 
 // The bots at the table, for texts like "Alice, Bob and Charlie are waiting".
 export function botsAtTable(config: TableConfig): Opponent[] {
-  return config.mode === "watch" ? (config.players ?? []) : config.opponents;
+  return config.mode === "play" ? config.opponents : (config.players ?? []);
 }
 
 export function randomSeed(): string {

@@ -159,7 +159,7 @@ export function DeltaTable<R extends Labelled = Row>({
             return (
               <Fragment key={m.title}>
                 <span
-                  className="relative h-8 outline-none"
+                  className="relative h-8 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   style={{ opacity: focusable ? dim(i) : 1 }}
                   tabIndex={0}
                   onPointerMove={show}
@@ -260,7 +260,7 @@ export function Dumbbell({
                 <RowLabel row={row} />
               </span>
               <span
-                className="relative h-8 outline-none"
+                className="relative h-8 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 style={{ opacity: dim(i) }}
                 tabIndex={0}
                 onPointerMove={show}

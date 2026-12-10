@@ -90,7 +90,7 @@ export function LossBars({ rows }: { rows: Row[] }) {
                       <span
                         key={p.key}
                         tabIndex={0}
-                        className="flex min-w-0 items-center justify-center overflow-hidden text-tiny font-semibold outline-none first:rounded-l-[4px] last:rounded-r-[4px]"
+                        className="flex min-w-0 items-center justify-center overflow-hidden text-tiny font-semibold outline-none first:rounded-l-[4px] last:rounded-r-[4px] focus-visible:relative focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-ring"
                         style={{ width: `${share * 100}%`, background: p.color, color: p.ink }}
                         onPointerMove={show}
                         onFocus={show}

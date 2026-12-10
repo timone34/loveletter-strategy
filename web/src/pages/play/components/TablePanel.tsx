@@ -10,6 +10,8 @@ type Props = {
   prompt: Prompt | null;
   status: GameStatus;
   winner: number | null;
+  ended: boolean; // a replayed draft ran out of moves
+  replay: boolean; // a game from LLN: "Replay again" and "Edit LLN" instead of "New game" and "Table settings"
   error: string | null;
   onChoose: (index: number) => void;
   onCancel: () => void; // "Back" on a target or guess prompt
@@ -25,6 +27,16 @@ type Props = {
 // The box beside the deck: whatever needs your attention right now.
 export function TablePanel(props: Props) {
   const { table, prompt, status, winner, error } = props;
+  const again = (
+    <button type="button" className={OPTION} onClick={props.onNewGame}>
+      {props.replay ? "Replay again" : "New game"}
+    </button>
+  );
+  const settings = (
+    <button type="button" className={OPTION} onClick={props.onSettings}>
+      {props.replay ? "Edit LLN" : "Table settings"}
+    </button>
+  );
 
   if (!status.connected) {
     return (
@@ -32,7 +44,7 @@ export function TablePanel(props: Props) {
         <p className={TEXT}>
           Start it from the project root with{" "}
           <code className="rounded-sm bg-black/25 px-1.5 py-0.5 font-mono text-label whitespace-nowrap">
-            uvicorn server:app --port 8000
+            python dev.py
           </code>
           , then try again.
         </p>
@@ -50,12 +62,8 @@ export function TablePanel(props: Props) {
       <Panel title="Something went wrong">
         <p className={TEXT}>{error}</p>
         <div className="flex flex-wrap gap-1.5">
-          <button type="button" className={OPTION} onClick={props.onNewGame}>
-            New game
-          </button>
-          <button type="button" className={OPTION} onClick={props.onSettings}>
-            Table settings
-          </button>
+          {again}
+          {settings}
         </div>
       </Panel>
     );
@@ -69,9 +77,27 @@ export function TablePanel(props: Props) {
     return (
       <Panel title={`${name} the game!`}>
         <div className="flex flex-wrap gap-1.5">
-          <button type="button" className={OPTION} onClick={props.onNewGame}>
-            {props.watching ? "Watch another" : "Play again"}
-          </button>
+          {props.replay ? (
+            <>
+              {again}
+              {settings}
+            </>
+          ) : (
+            <button type="button" className={OPTION} onClick={props.onNewGame}>
+              {props.watching ? "Watch another" : "Play again"}
+            </button>
+          )}
+        </div>
+      </Panel>
+    );
+  }
+
+  if (props.ended) {
+    return (
+      <Panel title="The recording ends here">
+        <div className="flex flex-wrap gap-1.5">
+          {again}
+          {settings}
         </div>
       </Panel>
     );
@@ -81,17 +107,17 @@ export function TablePanel(props: Props) {
     return (
       <Panel title="Ready when you are">
         <p className={TEXT}>
-          {props.watching
-            ? `${listNames(props.opponents)} are ready to play.`
-            : `${listNames(props.opponents)} are waiting for a fourth.`}
+          {props.replay
+            ? "The game from your LLN, move for move."
+            : props.watching
+              ? `${listNames(props.opponents)} are ready to play.`
+              : `${listNames(props.opponents)} are waiting for a fourth.`}
         </p>
         <div className="flex flex-wrap gap-1.5">
           <button type="button" className={OPTION} onClick={props.onNewGame}>
-            New game
+            {props.replay ? "Start the replay" : "New game"}
           </button>
-          <button type="button" className={OPTION} onClick={props.onSettings}>
-            Table settings
-          </button>
+          {settings}
         </div>
       </Panel>
     );

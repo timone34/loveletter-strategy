@@ -204,7 +204,7 @@ export function LibraryTile({
     // a div, not a button: the version dropdown can't sit inside a <button>
     <div
       data-selected={selected}
-      className="flex min-h-[140px] flex-col gap-2 rounded-xl border bg-card/60 px-[1.1rem] py-4 transition-colors duration-(--motion-fast) hover:border-[var(--accent)] hover:bg-card data-[selected=true]:border-primary data-[selected=true]:bg-card data-[selected=true]:ring-1 data-[selected=true]:ring-primary data-[selected=true]:ring-inset"
+      className="flex min-h-[140px] flex-col gap-2 rounded-xl border bg-card/60 px-[1.1rem] py-4 transition-colors duration-(--motion-fast) hover:border-[var(--accent)] hover:bg-card has-focus-visible:ring-3 has-focus-visible:ring-ring/50 data-[selected=true]:border-primary data-[selected=true]:bg-card data-[selected=true]:ring-1 data-[selected=true]:ring-primary data-[selected=true]:ring-inset"
     >
       <button
         type="button"

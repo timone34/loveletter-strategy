@@ -36,6 +36,7 @@ export function Header() {
           <RunningDot />
         </NavItem>
         {/* a page still to come (docs/ui-overhaul.md, Q9): the bot ladder */}
+        <NavItem to="/replay">Replay</NavItem>
         <NavItem to="/bots">
           Bots
           <Badge variant="outline" className="h-4 px-1.5 text-[10px] tracking-wide text-muted-foreground uppercase">
