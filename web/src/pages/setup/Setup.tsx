@@ -29,7 +29,6 @@ import {
   type Mode,
   type SetupConfig,
 } from "./config";
-import "./Setup.css";
 
 // The setup page (/new): pick the lineup and settings, then Play, Watch or
 // Simulate. Everything starts here.
@@ -157,10 +156,15 @@ export default function Setup() {
 
   return (
     <Page>
-      <form className="setup" onSubmit={start}>
-        <header className="setup__head">
+      {/* Sized for a desktop browser (fullscreen 1920x1080 fits without scrolling); smaller windows scroll.
+          Two columns: head, seats and bots on the left; the settings and the start card on the right. */}
+      <form
+        className="mx-auto grid w-full max-w-[1600px] flex-1 grid-cols-[minmax(0,1fr)_400px] grid-rows-[auto_auto_1fr] content-start gap-x-10 gap-y-8 px-[clamp(20px,4vw,64px)] pt-6 pb-4"
+        onSubmit={start}
+      >
+        <header className="col-start-1">
           {/* the mode switches what the page is for: Tabs, without panels (the page is the panel) */}
-          <Tabs value={config.mode} onValueChange={(m) => update({ mode: m as Mode })} className="setup__modes">
+          <Tabs value={config.mode} onValueChange={(m) => update({ mode: m as Mode })} className="mb-4">
             <TabsList aria-label="Mode">
               {MODES.map((m) => (
                 <TabsTrigger key={m.value} value={m.value} className="px-4">
@@ -169,12 +173,12 @@ export default function Setup() {
               ))}
             </TabsList>
           </Tabs>
-          <h1 className="setup__title">{mode.title}</h1>
-          <p className="setup__intro">{mode.intro}</p>
+          <h1 className="text-page leading-[1.1] font-bold tracking-[-0.04em]">{mode.title}</h1>
+          <p className="mt-1.5 text-small text-muted-foreground">{mode.intro}</p>
         </header>
 
         {/* ----- Seats ----- */}
-        <section className="setup__seats" aria-label="Seats">
+        <section className="col-start-1" aria-label="Seats">
           <SectionTitle
             n={sections.seats}
             title="Seats"
@@ -188,7 +192,7 @@ export default function Setup() {
                   : "Seat 1 deals the first round; seat 2 starts."
             }
             action={
-              <span className="sim-presets">
+              <span className="flex gap-1.5">
                 {!play && (
                   <>
                     <Button
@@ -211,7 +215,7 @@ export default function Setup() {
               </span>
             }
           />
-          <div className="seats">
+          <div className="grid grid-cols-4 gap-4">
             {seats.map((s, i) =>
               s.kind === "you" ? (
                 <YouTile
@@ -238,7 +242,7 @@ export default function Setup() {
         </section>
 
         {/* ----- Bot library (+ recent runs when simulating) ----- */}
-        <section className="setup__bots" aria-label="Bots">
+        <section className="col-start-1 min-h-0" aria-label="Bots">
           <SectionTitle
             n={sections.bots}
             title="Bots"
@@ -263,7 +267,7 @@ export default function Setup() {
           ) : !bots ? (
             <Loading label="Loading bots" rows={2} height="h-24" />
           ) : (
-            <div className="library">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4">
               {families.map((f) => {
                 const ids = f.versions.map((v) => v.id);
                 const activeBot = config.players[active].bot;
@@ -294,7 +298,7 @@ export default function Setup() {
           )}
 
           {simulate && (
-            <div className="sim-recent">
+            <div className="mt-8">
               <SectionTitle
                 n={sections.recent}
                 title="Recent runs"
@@ -309,13 +313,16 @@ export default function Setup() {
               {!runs?.length ? (
                 <Notice>No simulations yet. Your runs will be listed here and under History.</Notice>
               ) : (
-                <ul className="sim-recent__list">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
                   {runs.slice(0, 4).map((r) => (
                     <li key={r.id}>
-                      <Link to={`/stats/${r.id}`} className="sim-recent__item">
-                        <strong>{r.config.name}</strong>
-                        <span>{lineupText(r)}</span>
-                        <span>
+                      <Link
+                        to={`/stats/${r.id}`}
+                        className="flex h-full flex-col gap-0.5 rounded-xl border bg-card/60 px-4 py-3 text-label transition-colors duration-(--motion-fast) hover:border-[var(--accent)] hover:bg-card"
+                      >
+                        <strong className="truncate text-small">{r.config.name}</strong>
+                        <span className="text-muted-foreground">{lineupText(r)}</span>
+                        <span className="text-muted-foreground">
                           {count(r.config.games)} games · {when(r.createdAt)}
                         </span>
                         <StatusBadge status={r.status} className="mt-1 self-start" />
@@ -329,8 +336,8 @@ export default function Setup() {
         </section>
 
         {/* ----- Settings for this mode ----- */}
-        <aside className="setup__settings" aria-label="Settings">
-          <div className="settings">
+        <aside className="col-start-2 row-span-full flex flex-col gap-4" aria-label="Settings">
+          <div className="flex flex-col gap-5 rounded-xl border bg-card px-6 pt-5 pb-6">
             <SectionTitle n={sections.settings} title={simulate ? "Run" : "Table"} className="mb-0" />
 
             {simulate ? (
@@ -412,7 +419,7 @@ export default function Setup() {
                 max={9}
                 onChange={(targetRoundWins) => update({ targetRoundWins })}
               >
-                <span className="hearts" aria-hidden="true">
+                <span className="flex gap-0.5 text-body text-[var(--accent)]" aria-hidden="true">
                   {Array.from({ length: config.targetRoundWins }, (_, i) => (
                     <Heart key={i} />
                   ))}
@@ -548,25 +555,26 @@ export default function Setup() {
             )}
           </div>
 
-          <div className="start">
-            <p className="start__summary">{summary(config, botById)}</p>
+          {/* the start card: what will happen, and the button that does it */}
+          <div className="flex flex-col gap-3.5 rounded-xl bg-primary px-6 py-5 text-primary-foreground shadow-[0_18px_36px_-24px_rgb(var(--shadow)/70%)]">
+            <p className="text-label leading-normal [&_span]:opacity-70">{summary(config, botById)}</p>
             {simulate && busy > 0 && (
-              <p className="start__summary">
+              <p className="text-label opacity-70">
                 <span>
                   {busy} run{busy > 1 ? "s" : ""} ahead in the queue.
                 </span>
               </p>
             )}
             {problem && (
-              <p className="start__problem" role="alert">
+              <p className="rounded-lg bg-primary-foreground/15 px-3 py-2 text-label font-semibold" role="alert">
                 {problem}
               </p>
             )}
-            <div className="start__actions">
+            <div className="flex gap-2.5">
               <Button
                 type="button"
                 variant="outline"
-                className="start__reset"
+                className="border-primary-foreground/35 bg-transparent text-primary-foreground hover:border-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground dark:bg-transparent"
                 onClick={() => {
                   setDraft({ ...DEFAULT_SETUP, mode: config.mode });
                   setActive(0);
@@ -575,7 +583,12 @@ export default function Setup() {
               >
                 <RotateCcw /> Reset
               </Button>
-              <Button type="submit" size="lg" className="start__btn" disabled={!bots || starting}>
+              <Button
+                type="submit"
+                size="lg"
+                className="flex-1 bg-primary-foreground font-bold text-link transition-[translate,box-shadow] duration-(--motion-fast) hover:-translate-y-px hover:bg-primary-foreground hover:shadow-[0_8px_18px_-10px_rgb(0_0_0/50%)]"
+                disabled={!bots || starting}
+              >
                 {starting ? (
                   "Starting…"
                 ) : (

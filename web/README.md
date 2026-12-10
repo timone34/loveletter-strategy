@@ -65,6 +65,8 @@ This writes `src/components/ui/button.tsx` and installs what it needs. Then:
 
 - Check `git diff src/index.css`: some components add CSS variables of their own. Map them onto our tokens
   instead of keeping shadcn's grey defaults.
+- The CLI imports `cn` from `@/lib/utils` (our copy, which knows the `text-label`-style sizes). If a
+  component says `from "cn"`, point it at `@/lib/utils`, or `text-label text-muted-foreground` loses its size.
 - Import it with the alias: `import { Button } from "@/components/ui/button";`
 - If the CLI asks to overwrite a file we already have (often `button.tsx`), say no: ours carries our
   tweaks (8px corners, borders instead of rings).

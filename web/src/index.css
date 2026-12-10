@@ -303,9 +303,10 @@
     cursor: pointer;
   }
 
-  /* Legacy: Tailwind's reset (preflight) strips some browser defaults that the
-     old per-page .css files rely on. "revert" brings back the browser's own
-     value. Delete this block once every page is on Tailwind (roadmap phase 4). */
+  /* Legacy: Tailwind's reset (preflight) makes headings regular weight. The
+     Play table's .css files (not on Tailwind yet) count on the browser's bold
+     headings, so "revert" brings that back. Delete once the table is
+     converted (roadmap phase 5). */
   h1,
   h2,
   h3,
@@ -313,10 +314,6 @@
   h5,
   h6 {
     font-weight: revert;
-  }
-  input[type="checkbox"],
-  input[type="radio"] {
-    margin: revert;
   }
 }
 

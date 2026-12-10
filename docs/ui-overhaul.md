@@ -291,13 +291,18 @@ Done (2026-12-10, branch `claude/ui-phase-3`):
 - Still to use (phase 4/5): `Table` + `AlertDialog` on History, `Sheet` for the cheat sheet, `Dialog` for
   the round summary.
 
-### Phase 4: Pages, simplest first `[ ]`
+### Phase 4: Pages, simplest first `[x]`
 One commit (or a few) per page; delete the page's `.css` file when done.
-- [ ] Header + footer + page shell (new nav, Q9)
-- [ ] ComingSoon, Home (Q12)
-- [ ] Setup: `Field`, `BotTiles`, the summary bar
-- [ ] History: `Table` with checkboxes, `AlertDialog` for deleting runs, status `Badge`s
-- [ ] Stats (`Results`, `Performance`, `parts.tsx`) as a dashboard (Q8): key-number tiles, a grid of
+- [x] Header + footer + page shell (new nav, Q9): `components/Page.tsx` wraps every page; the top bar has
+      History (a pulsing dot while a run is going), Bots ("soon", `/bots` shows `ComingSoon`), "New" as the
+      primary button and the theme menu. `Header.css` and `common.css` are deleted.
+- [x] ComingSoon, Home (Q12): Home keeps the card fan (now dealt in, `animate-deal`) and gets a "latest
+      run" strip (`components/MiniRates.tsx`, shared with History). `Home.css`, `ComingSoon.css` deleted.
+      The phone layout of the fan (cards as rows) was dropped: the app is desktop-first.
+- [x] Setup: `Field`, `BotTiles`, the summary bar, all Tailwind; `Setup.css` and `BotTiles.css` deleted.
+- [x] History: `Table` with checkboxes, `AlertDialog` for deleting runs (`components/Confirm.tsx`, also on
+      the Stats page), status `Badge`s, `components/PageHeader.tsx`.
+- [x] Stats (`Results`, `Performance`, `parts.tsx`) as a dashboard (Q8): key-number tiles, a grid of
       chart panels (`Card`), details in `Tabs`; `charts.css` → Tailwind classes on the SVG wrappers.
       **Chart maths and SVG stay untouched.** Mock the layout first and agree on it before moving code.
       - [x] Mock v1 (tiles, overview grid, horizontal tabs): too close to the old page, replaced.
@@ -318,6 +323,17 @@ One commit (or a few) per page; delete the page's `.css` file when done.
         (`--seq-*`), better/worse is slate/ochre (`--above-*`/`--below-*`, also Baron won/lost), bots'
         think time is `--think`. `--pos` is gone; `--neg` stays for the play table. Still old inside: the
         histograms.
+      - [x] Done (2026-12-10, branch `claude/ui-phase-4`): the dashboard is the Stats page at `/stats/<id>`
+        (old `/dashboard` links redirect). The classic `Results.tsx`, `Performance.tsx`, `parts.tsx`,
+        `Stats.css` and the charts only they used (RateBars, BaronBars, LossTable, CardChoices, CardTables)
+        are deleted; `Progress`, `NumbersTable` and `ByStep` moved into `dashboard/`. The run name is
+        edited in the sidebar. `charts.css` stays, trimmed to what's inside the charts (SVG parts, tooltip,
+        legends, heat tables): the chart files draw SVG by hand and name their parts, and the plan keeps
+        chart maths and SVG as they are.
+- [x] `cn` now knows our font sizes (`lib/utils.ts`): before, `text-label text-muted-foreground` lost the
+      size (it took `text-label` for a colour), in shadcn components too.
+- [x] The legacy preflight block in `index.css` is down to bold headings, for the Play table's CSS; it goes
+      in phase 5.
 - [ ] Play table last (phase 5)
 
 ### Phase 5: Play / Watch table `[ ]`

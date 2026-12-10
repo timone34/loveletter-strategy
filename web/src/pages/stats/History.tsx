@@ -137,8 +137,8 @@ export default function History() {
                       onCheckedChange={toggleAll}
                     />
                   </TableHead>
-                  <TableHead>Run</TableHead>
-                  <TableHead className="w-[22rem]">Game win rates</TableHead>
+                  <TableHead className="w-full">Run</TableHead>
+                  <TableHead className="min-w-[20rem]">Game win rates</TableHead>
                   <TableHead className="text-right">Games</TableHead>
                   <TableHead className="text-right">Rounds / game</TableHead>
                   <TableHead>Seed</TableHead>
