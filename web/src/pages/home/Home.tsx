@@ -72,7 +72,8 @@ function LatestRun({ run }: { run: RunRecord }) {
           {run.config.name}
         </Link>
         <p className="line-clamp-2 text-small text-muted-foreground">
-          {lineupText(run)} · {count(run.config.games)} games · {when(run.createdAt)}
+          {run.config.name !== lineupText(run) && `${lineupText(run)} · `}
+          {count(run.config.games)} games · {when(run.createdAt)}
         </p>
       </div>
       <MiniRates run={run} />

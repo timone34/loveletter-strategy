@@ -63,7 +63,7 @@ export function OverviewView({ run, stats, rows, group }: ViewProps) {
       </div>
 
       <Panel
-        className="xl:col-span-7"
+        className="min-[1500px]:col-span-7 xl:col-span-12"
         title="Win rate against a fair 25%"
         note="Each bar runs from a fair 1 in 4 to the rate; the whisker is the 95% interval. A whisker clear of the 25% line: the difference isn't luck. A tied showdown counts as a round won for everyone in the tie."
       >
@@ -84,7 +84,7 @@ export function OverviewView({ run, stats, rows, group }: ViewProps) {
       </Panel>
 
       <Panel
-        className="xl:col-span-5"
+        className="min-[1500px]:col-span-5 xl:col-span-12"
         title="Has it settled?"
         note="Game win rate after every stretch of games, with the 95% interval so far as a band. Flat lines with narrow bands: the run was long enough."
       >

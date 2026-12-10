@@ -125,7 +125,7 @@ def test_unknown_ids(client):
 
 def test_empty_name_is_made_from_the_lineup(client):
     record = client.post("/api/simulations", json={**CONFIG, "name": ""}).json()
-    assert record["config"]["name"] == "CardCounter vs 2× RandomChoice vs NoPrincess"
+    assert record["config"]["name"] == "Card Counter Bot vs 2× Random Bot vs No Princess Bot"
     assert record["config"]["nameAuto"]
     renamed = client.patch(f"/api/simulations/{record['id']}", json={"name": "Mine"}).json()
     assert renamed["config"]["name"] == "Mine" and not renamed["config"]["nameAuto"]

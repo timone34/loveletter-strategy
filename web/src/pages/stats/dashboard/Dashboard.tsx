@@ -256,7 +256,7 @@ function RunIdentity({ run, onRenamed }: { run: RunRecord; onRenamed: (run: RunR
         />
       </label>
       {problem && <p className="text-label text-error-foreground">{problem}</p>}
-      {!c.nameAuto && <p className="text-label text-muted-foreground">{lineupText(run)}</p>}
+      {c.name !== lineupText(run) && <p className="text-label text-muted-foreground">{lineupText(run)}</p>}
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-label">
         <dt className="text-muted-foreground">Played</dt>
         <dd>{when(run.createdAt)}</dd>
