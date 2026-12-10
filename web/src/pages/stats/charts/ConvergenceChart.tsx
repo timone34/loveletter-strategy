@@ -112,7 +112,7 @@ export function ConvergenceChart({
                 <g key={v}>
                   <line className="grid" x1={0} x2={w} y1={y(v)} y2={y(v)} />
                   {/* the reference gets its own (bold) label; a tick label too close to it is left out */}
-                  {(reference == null || Math.abs(y(v) - y(reference)) > 12) && (
+                  {(reference == null || Math.abs(y(v) - y(reference)) > 16) && (
                     <text className="axis" x={-8} y={y(v)} dy="0.32em" textAnchor="end">
                       {pct(v, 0)}
                     </text>

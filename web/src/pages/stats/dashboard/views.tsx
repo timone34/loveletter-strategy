@@ -35,7 +35,6 @@ const FAIR = 0.25;
 
 export function OverviewView({ run, stats, rows, group }: ViewProps) {
   const ranked = [...rows].sort((x, y) => (y.line.gameWinRate?.p ?? -1) - (x.line.gameWinRate?.p ?? -1));
-  const [first, second] = ranked;
   const margin = Math.max(
     0,
     ...rows.map((r) => (r.line.gameWinRate ? (r.line.gameWinRate.hi - r.line.gameWinRate.lo) / 2 : 0)),
@@ -43,7 +42,7 @@ export function OverviewView({ run, stats, rows, group }: ViewProps) {
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-      <Verdict first={first} second={second} group={group} className="xl:col-span-7" />
+      <Verdict ranked={ranked} group={group} className="xl:col-span-7" />
       <div className="grid grid-cols-2 gap-4 xl:col-span-5">
         <Tile
           label="Games"
@@ -115,47 +114,105 @@ export function OverviewView({ run, stats, rows, group }: ViewProps) {
   );
 }
 
-function Verdict({ first, second, group, className }: { first?: Row; second?: Row; group: Group; className?: string }) {
+// The headline. A line only counts as the leader when its 95% interval is
+// clear of every other line's; otherwise the top lines whose intervals overlap
+// the best one's are "too close to call", named together.
+function Verdict({ ranked, group, className }: { ranked: Row[]; group: Group; className?: string }) {
+  const first = ranked[0];
   const r = first?.line.gameWinRate;
   if (!first || !r) return <div className={className} />;
-  const s = second?.line.gameWinRate;
-  const vsFair = r.lo > FAIR ? "clearly above" : r.hi < FAIR ? "clearly below" : "within the noise of";
-  const apart = s ? r.lo > s.hi : false;
   const unit = group === "players" ? "games" : "games per seat";
+  // the lines that might really be the best: their interval reaches the leader's
+  const top = ranked.filter((x) => x.line.gameWinRate && x.line.gameWinRate.hi >= r.lo);
+  const rest = ranked.filter((x) => !top.includes(x) && x.line.gameWinRate);
+  const clear = top.length === 1;
+  const names = (xs: Row[]) =>
+    xs.length <= 2
+      ? xs.map((x) => x.label).join(" and ")
+      : `${xs
+          .slice(0, -1)
+          .map((x) => x.label)
+          .join(", ")} and ${xs[xs.length - 1].label}`;
+
+  // how the top group compares with a fair 1 in 4: all clear of it, or not
+  const above = top.every((x) => x.line.gameWinRate!.lo > FAIR);
+  const below = top.every((x) => x.line.gameWinRate!.hi < FAIR);
+  const vsFair = above ? "clearly above" : below ? "clearly below" : "within the noise of";
+  const second = ranked[1];
+  const s = second?.line.gameWinRate;
 
   return (
     <section
       className={`flex flex-col justify-between gap-5 rounded-xl border bg-card p-6 ${className ?? ""}`}
       aria-label="Verdict"
     >
-      <Caps>Leader</Caps>
-      <div className="flex flex-col gap-2">
-        <p className="flex items-center gap-3 text-page leading-none font-semibold tracking-tight [font-variant-numeric:proportional-nums]">
-          <span className="size-4 flex-none rounded-full" style={{ background: first.color }} />
-          {first.label}
-          <span className="text-muted-foreground">{pc(r.p)}</span>
-        </p>
-        <p className="text-small text-muted-foreground">
-          {first.sub ? `${first.sub} · ` : ""}wins {pc(r.p)} of {unit}, 95% interval {pc(r.lo)} – {pc(r.hi)}
-        </p>
-      </div>
+      <Caps>{clear ? "Leader" : "No clear leader"}</Caps>
+      {clear ? (
+        <div className="flex flex-col gap-2">
+          <p className="flex items-center gap-3 text-page leading-none font-semibold tracking-tight [font-variant-numeric:proportional-nums]">
+            <span className="size-4 flex-none rounded-full" style={{ background: first.color }} />
+            {first.label}
+            <span className="text-muted-foreground">{pc(r.p)}</span>
+          </p>
+          <p className="text-small text-muted-foreground">
+            {first.sub ? `${first.sub} · ` : ""}wins {pc(r.p)} of {unit}, 95% interval {pc(r.lo)} – {pc(r.hi)}
+          </p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <p className="text-section leading-tight font-semibold tracking-tight">
+            {top.length === ranked.length ? "Too close to call" : `${names(top)}: too close to call`}
+          </p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-small text-muted-foreground">
+            {top.map((x) => (
+              <li key={x.label} className="flex items-center gap-2">
+                <span className="size-2.5 flex-none rounded-full" style={{ background: x.color }} />
+                <span className="font-medium text-foreground">{x.label}</span>
+                <span className="tabular-nums">
+                  {pc(x.line.gameWinRate!.p)} ({pc(x.line.gameWinRate!.lo)} – {pc(x.line.gameWinRate!.hi)})
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Claim
           ok={vsFair !== "within the noise of"}
-          title={`${pts(r.p - FAIR)} on a fair 25%`}
-          text={`${vsFair[0].toUpperCase()}${vsFair.slice(1)} 25%: ${
-            vsFair === "within the noise of" ? "the interval includes it" : "the interval is clear of it"
-          }.`}
+          title={
+            clear
+              ? `${pts(r.p - FAIR)} on a fair 25%`
+              : top.length === 2
+                ? "Both against a fair 25%"
+                : `All ${top.length} against a fair 25%`
+          }
+          text={
+            clear
+              ? `${vsFair[0].toUpperCase()}${vsFair.slice(1)} 25%: ${
+                  vsFair === "within the noise of" ? "the interval includes it" : "the interval is clear of it"
+                }.`
+              : vsFair === "within the noise of"
+                ? "Not all clear of 25%: at least one interval includes it."
+                : `${top.length === 2 ? "Both" : "All"} ${vsFair} 25%: every interval is clear of it.`
+          }
         />
-        {second && s && (
+        {clear && second && s ? (
           <Claim
-            ok={apart}
+            ok
             title={`${pts(r.p - s.p)} on ${second.label}`}
-            text={
-              apart
-                ? "Clearly ahead: their intervals don't overlap."
-                : "Not clearly ahead: their intervals overlap. More games would tell."
-            }
+            text="Clearly ahead of everyone: the intervals don't overlap."
+          />
+        ) : rest.length > 0 ? (
+          <Claim
+            ok
+            title={`Clearly ahead of ${names(rest)}`}
+            text="Their intervals don't overlap. Between the top ones, more games would tell."
+          />
+        ) : (
+          <Claim
+            ok={false}
+            title="Every interval overlaps"
+            text="No line is clearly better than another. More games would tell."
           />
         )}
       </div>
@@ -422,7 +479,7 @@ export function PerformanceView({ run, stats, rows, group }: ViewProps) {
             <TimeStrip rows={rows} get={(r) => r.line.think?.turn} />
           </Panel>
           <Panel
-            className="xl:col-span-6 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap"
+            className="xl:col-span-6 [&_td]:whitespace-nowrap [&_thead_th]:whitespace-nowrap"
             title="By decision"
             note="Mean time per call: which card to play (every turn), which target (cards that have one), which card to name for a Guard. More highlighted = slower."
           >
@@ -464,7 +521,7 @@ export function PerformanceView({ run, stats, rows, group }: ViewProps) {
             )}
           </Panel>
           <Panel
-            className="xl:col-span-7 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap"
+            className="xl:col-span-7 [&_td]:whitespace-nowrap [&_thead_th]:whitespace-nowrap"
             title="By card played"
             note="Mean think time per turn, by the card that ended up played. More highlighted = slower."
           >

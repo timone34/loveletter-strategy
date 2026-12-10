@@ -19,8 +19,10 @@ import { pc, useDim, type Row } from "./shared";
 // palest steps are below 3:1 contrast, so every segment big enough carries
 // its figure, the tooltip has the counts, and "All numbers" has the table.
 //
-// "Share of losses" makes every bar 100% (compare the profiles); "Share of
-// rounds" makes each bar as long as the share of rounds that line lost.
+// "Share of losses" makes every bar 100% of the rounds lost (compare the
+// profiles); "Share of rounds" makes every bar 100% of the rounds played, with
+// the rounds won as a pale dashed segment at the end, so the causes show how
+// often they cost a round overall.
 
 const PARTS: { key: Cause; color: string; ink: string; group: string }[] = [
   { key: "showdown", color: "var(--cause-showdown)", ink: "var(--cause-showdown-ink)", group: "Nobody" },
@@ -98,6 +100,15 @@ export function LossBars({ rows }: { rows: Row[] }) {
                       </span>
                     );
                   })}
+                {mode === "rounds" && row.line.roundWins > 0 && (
+                  <span
+                    className="flex min-w-0 items-center justify-center overflow-hidden rounded-r-[4px] border border-dashed border-border text-tiny font-medium text-muted-foreground"
+                    style={{ width: `${(row.line.roundWins / row.line.rounds) * 100}%` }}
+                    title={`${count(row.line.roundWins)} rounds won`}
+                  >
+                    won {pc(row.line.roundWins / row.line.rounds, 0)}
+                  </span>
+                )}
               </span>
               <span className="flex flex-col items-end leading-tight" style={{ opacity: dim(i) }}>
                 <span className="text-small font-semibold tabular-nums">{pc(lost / row.line.rounds)}</span>

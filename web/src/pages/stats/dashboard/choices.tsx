@@ -8,10 +8,17 @@ import { pc, pts, wilson, type Row } from "./shared";
 
 // The card choices of one line, as a list of decisions: one row per pair of
 // different cards held, with
-//   - the split: how often each card of the pair was played,
+//   - the split: how often each card of the pair was played, the card played
+//     more often always on the left, so every bar faces the same way,
 //   - the round win rate after each choice (with its 95% interval),
-//   - a mark on the choice that won clearly more often (intervals apart).
-// Read it as "what did it do, and what came of it". It isn't a controlled test:
+//   - the win gap: won after the usual choice minus won after the other one.
+//     Right of the middle (slate) = the usual choice wins more often; left
+//     (ochre) = the bot mostly plays the worse card. Grey when the intervals
+//     overlap (not a clear gap) or one side is too rare to compare.
+// Read it as "what did it do, and what came of it". Sorted by the biggest win
+// gap by default: these bots split most pairs close to 50/50, so the gap is
+// where the story is; "Most one-sided" and "Most held" sort by the split and
+// by how often the pair came up. It isn't a controlled test:
 // a bot picks a card for a reason (a Guard when it knows the target's card), so
 // part of a gap is that reason, not the card. Pairs of the same card are left
 // out (no choice), and so are pairs held fewer than MIN_N times. Pairs where
@@ -52,6 +59,17 @@ function pairsOf(row: Row): Pair[] {
   return [...byPair.values()];
 }
 
+// the same pair with the card played more often as "a"
+function orient(p: Pair): Pair {
+  return p.nb > p.na ? { a: p.b, b: p.a, na: p.nb, wa: p.wb, nb: p.na, wb: p.wa } : p;
+}
+
+// won after the usual choice minus won after the other; null when one side is too rare
+function winGap(p: Pair): number | null {
+  if (p.na < MIN_N || p.nb < MIN_N) return null;
+  return p.wa / p.na - p.wb / p.nb;
+}
+
 // which choice won clearly more often: "a", "b", or null (too few, or intervals overlap)
 function clearer(p: Pair): "a" | "b" | null {
   if (p.na < MIN_N || p.nb < MIN_N) return null;
@@ -65,17 +83,22 @@ function clearer(p: Pair): "a" | "b" | null {
 export function PairChoices({ rows }: { rows: Row[] }) {
   const tip = useTooltip();
   const [picked, setPicked] = useState(0);
-  const [sort, setSort] = useState<"held" | "gap">("held");
+  const [sort, setSort] = useState<Sort>("gap");
   const row = rows[Math.min(picked, rows.length - 1)];
   if (!row) return null;
 
   const held = pairsOf(row).filter((p) => p.na + p.nb >= MIN_N);
   const share = (p: Pair) => p.na / (p.na + p.nb);
   const isAlways = (p: Pair) => share(p) >= ALWAYS || share(p) <= 1 - ALWAYS;
-  const pairs = held.filter((p) => !isAlways(p));
+  const pairs = held.filter((p) => !isAlways(p)).map(orient);
   const always = held.filter(isAlways).sort((x, y) => y.na + y.nb - (x.na + x.nb));
-  const gap = (p: Pair) => (p.na && p.nb ? Math.abs(p.wa / p.na - p.wb / p.nb) : 0);
-  pairs.sort((x, y) => (sort === "held" ? y.na + y.nb - (x.na + x.nb) : gap(y) - gap(x)));
+  const by: Record<Sort, (p: Pair) => number> = {
+    gap: (p) => Math.abs(winGap(p) ?? -1),
+    split: (p) => share(p),
+    held: (p) => p.na + p.nb,
+  };
+  pairs.sort((x, y) => by[sort](y) - by[sort](x));
+  const maxGap = Math.max(0.01, ...pairs.map((p) => Math.abs(winGap(p) ?? 0)));
   const clear = pairs.filter((p) => clearer(p));
   const followed = clear.filter((p) => {
     const c = clearer(p);
@@ -109,19 +132,21 @@ export function PairChoices({ rows }: { rows: Row[] }) {
             variant="outline"
             size="sm"
             value={sort}
-            onValueChange={(v) => v && setSort(v as "held" | "gap")}
+            onValueChange={(v) => v && setSort(v as Sort)}
           >
+            <ToggleGroupItem value="gap">Biggest win gap</ToggleGroupItem>
+            <ToggleGroupItem value="split">Most one-sided</ToggleGroupItem>
             <ToggleGroupItem value="held">Most held</ToggleGroupItem>
-            <ToggleGroupItem value="gap">Biggest gap</ToggleGroupItem>
           </ToggleGroup>
         </div>
       </div>
 
-      <div className="grid grid-cols-[12rem_minmax(0,1fr)_8.5rem_8.5rem_4.5rem] items-center gap-x-4 gap-y-1">
-        <span className="text-tiny text-muted-foreground">Holding</span>
+      <div className="grid grid-cols-[12rem_minmax(0,1fr)_6.5rem_6.5rem_minmax(9rem,14rem)_4.5rem] items-center gap-x-4 gap-y-1">
+        <span className="text-tiny text-muted-foreground">Holding (usual choice first)</span>
         <span className="text-tiny text-muted-foreground">Played</span>
-        <span className="text-right text-tiny text-muted-foreground">Won after left card</span>
-        <span className="text-right text-tiny text-muted-foreground">Won after right card</span>
+        <span className="text-right text-tiny text-muted-foreground">Won · usual</span>
+        <span className="text-right text-tiny text-muted-foreground">Won · other</span>
+        <span className="text-center text-tiny text-muted-foreground">Win gap (usual − other)</span>
         <span className="text-right text-tiny text-muted-foreground">Held</span>
 
         {pairs.map((p) => {
@@ -189,6 +214,7 @@ export function PairChoices({ rows }: { rows: Row[] }) {
               </span>
               <WonAfter rate={ra} n={p.na} best={c === "a"} />
               <WonAfter rate={rb} n={p.nb} best={c === "b"} />
+              <GapBar gap={winGap(p)} max={maxGap} clear={c != null} />
               <span className="text-right text-label text-muted-foreground tabular-nums">{count(n)}</span>
             </div>
           );
@@ -207,6 +233,31 @@ export function PairChoices({ rows }: { rows: Row[] }) {
       )}
       {tip.node}
     </div>
+  );
+}
+
+type Sort = "gap" | "split" | "held";
+
+// A bar from the middle: right = the usual choice won more often, left = less.
+function GapBar({ gap, max, clear }: { gap: number | null; max: number; clear: boolean }) {
+  if (gap == null) return <span className="text-center text-label text-muted-foreground">too rare</span>;
+  const w = (Math.abs(gap) / max) * 50;
+  const color = !clear ? "var(--seq-3)" : gap > 0 ? "var(--above-3)" : "var(--below-3)";
+  return (
+    <span className="relative flex h-5 items-center">
+      <span className="absolute inset-y-0 left-1/2 w-px bg-border" />
+      <span
+        className="absolute h-3.5 rounded-[3px]"
+        style={{ background: color, width: `${w}%`, left: gap > 0 ? "50%" : `${50 - w}%` }}
+      />
+      {/* the figure sits in the other half, so it never covers the bar */}
+      <span
+        className={`absolute text-tiny font-semibold whitespace-nowrap tabular-nums ${clear ? "" : "text-muted-foreground"}`}
+        style={gap > 0 ? { right: "calc(50% + 6px)" } : { left: "calc(50% + 6px)" }}
+      >
+        {pts(gap)}
+      </span>
+    </span>
   );
 }
 

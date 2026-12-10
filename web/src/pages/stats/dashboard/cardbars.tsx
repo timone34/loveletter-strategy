@@ -71,7 +71,7 @@ export function CardBars({
         <div className="relative text-tiny text-muted-foreground tabular-nums" style={{ height: HEIGHT }}>
           {/* tick labels too close to the reference's own label are left out */}
           {ticks
-            .filter((v) => reference == null || (Math.abs(v - reference) / top) * HEIGHT > 12)
+            .filter((v) => reference == null || (Math.abs(v - reference) / top) * HEIGHT > 16)
             .map((v) => (
               <span key={v} className="absolute right-0 translate-y-1/2" style={{ bottom: y(v) }}>
                 {pc(v, 0)}

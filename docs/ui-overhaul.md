@@ -286,7 +286,9 @@ One commit (or a few) per page; delete the page's `.css` file when done.
         got a form chosen for its question: verdict hero, win rate as difference from 25%, loss causes as
         stacked bars, Guard accuracy as a dumbbell against card counting, Priest follow-up as meters,
         Barons as one panel (outcomes, and the card kept beside it with its win rate), the card dealt as
-        bars per card, card choices as one row per pair, think time on a log strip. Loss causes have their
+        bars per card, card choices as one row per pair (usual choice first, sorted by the win gap after
+        each choice), think time on a log strip. The verdict names a leader only when its interval is clear
+        of every other line's; otherwise "too close to call" with the overlapping lines. Loss causes have their
         own colours (`--cause-*`: warm grey, slate, ochre) so no segment looks like a player. Owner liked the
         layout; first critical pass done. Every per-line chart and table follows the highlight
         (`charts/focus.ts`; the classic page provides none, so nothing fades there). Stats palette: the
