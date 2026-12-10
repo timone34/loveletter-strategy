@@ -27,7 +27,8 @@ export function Header() {
     <header className={cn("flex h-16 shrink-0 items-center gap-8 border-b", GUTTER)}>
       <NavLink to="/" className="flex items-baseline gap-2 font-semibold whitespace-nowrap text-link">
         Love Letter Strategy
-        <span className="text-label font-normal text-muted-foreground">v1.0</span>
+        {/* the site's version; keep it in step with "version" in web/package.json */}
+        <span className="text-label font-normal text-muted-foreground">v1.2.0</span>
       </NavLink>
 
       <nav className="flex items-center gap-1" aria-label="Pages">
