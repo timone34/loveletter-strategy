@@ -189,7 +189,8 @@ export default function History() {
                             </TooltipContent>
                           </Tooltip>
                         )}
-                        <span className="truncate">{lineupText(r)}</span>
+                        {/* the lineup, unless the name already is the lineup */}
+                        {r.config.name !== lineupText(r) && <span className="truncate">{lineupText(r)}</span>}
                       </div>
                     </TableCell>
                     <TableCell className="whitespace-normal">

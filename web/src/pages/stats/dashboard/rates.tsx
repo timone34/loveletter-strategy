@@ -31,13 +31,15 @@ function ticks(a: number, b: number, count = 4) {
   return out;
 }
 
+// On a narrow plot (two charts side by side on a small screen) only the end
+// ticks keep their label, so the labels don't run into each other.
 function Axis({ a, b, values, strong }: { a: number; b: number; values: number[]; strong?: number }) {
   return (
-    <div className="relative h-4 text-tiny text-muted-foreground">
-      {values.map((v) => (
+    <div className="@container relative h-4 text-tiny text-muted-foreground">
+      {values.map((v, i) => (
         <span
           key={v}
-          className={`absolute -translate-x-1/2 tabular-nums ${v === strong ? "font-semibold text-foreground" : ""}`}
+          className={`absolute -translate-x-1/2 tabular-nums ${v === strong ? "font-semibold text-foreground" : ""} ${i > 0 && i < values.length - 1 ? "@max-[9rem]:hidden" : ""}`}
           style={{ left: at(v, a, b) }}
         >
           {pc(v, 0)}

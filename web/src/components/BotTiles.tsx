@@ -219,13 +219,12 @@ export function LibraryTile({
         <span className="text-label leading-normal text-muted-foreground">{shown.description}</span>
       </button>
       <span className="mt-auto flex items-center justify-between gap-2">
-        <span className="flex flex-wrap gap-1">
-          {seatedAt.map((s) => (
-            <Badge key={s} variant="secondary" className="bg-accent text-link">
-              Seat {s}
-            </Badge>
-          ))}
-        </span>
+        {/* one chip for every seat this bot sits in: "Seat 2", "Seats 2, 3, 4" */}
+        {seatedAt.length > 0 && (
+          <Badge variant="secondary" className="bg-accent text-link">
+            {seatedAt.length === 1 ? "Seat" : "Seats"} {seatedAt.join(", ")}
+          </Badge>
+        )}
         {versions.length > 1 ? (
           <Select value={shown.id} onValueChange={onVersion}>
             <SelectTrigger size="sm" className="ml-auto min-w-20" aria-label={`${family.family} version`}>

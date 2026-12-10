@@ -1,6 +1,8 @@
 # UI overhaul roadmap
 
-Branch: `claude/ui-overhaul` (and smaller `claude/ui-*` branches off it per phase, if a phase gets big).
+**Status: done** (2026-12-10). Phases 1–4 merged in PRs up to #20, phases 5–7 in #23. Left of the
+hand-written CSS: `index.css` (the tokens, ~440 lines) and the stats charts' `charts.css` (~280), down
+from ~3,800 lines in 20 files. Next ideas are under "Later" at the end.
 
 Goal: one consistent look across Home, Setup, Play/Watch, History and Stats, built from a small set of
 shared components, with Tailwind CSS instead of ~3,800 lines of hand-written CSS in 20 files. Keep the
@@ -334,7 +336,7 @@ One commit (or a few) per page; delete the page's `.css` file when done.
       size (it took `text-label` for a colour), in shadcn components too.
 - [x] The legacy preflight block in `index.css` is down to bold headings, for the Play table's CSS; it goes
       in phase 5.
-- [ ] Play table last (phase 5)
+- [x] Play table last (phase 5)
 
 ### Phase 5: Play / Watch table `[x]`
 - [x] Own full-height layout without site chrome (Q10): a compact top bar (home link, table name, round,
@@ -402,7 +404,7 @@ One commit (or a few) per page; delete the page's `.css` file when done.
 - [x] Toasts (`components/RunToasts.tsx`): "Run finished" / "Run failed" with an "Open stats"
   button, from any page except that run's own; "Can't reach the game server" once it stops
   answering (and gone when it's back). It polls the new, cheap `GET /api/simulations/active`.
-  ~~Game ended~~: not a toast, the table's own panel already says it (and a toast over the felt
+  ~~Game ended~~: not a toast, the table itself already says it (and a toast over the felt
   would sit in the way of a recording).
 - [x] Presentation mode for recording (Q13): **P** in Watch and Replay. Hides the header, the
   action log and the cheat sheet, makes the felt 16:9 and as big as the window allows, bigger

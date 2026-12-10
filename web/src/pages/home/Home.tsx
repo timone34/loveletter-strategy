@@ -22,7 +22,7 @@ export default function Home() {
 
   return (
     <Page>
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center gap-12 px-[clamp(20px,5vw,64px)] pt-4 pb-12">
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center gap-12 overflow-x-clip px-[clamp(20px,5vw,64px)] pt-4 pb-12">
         <div className="grid items-center gap-[clamp(2rem,5vw,4rem)] min-[900px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div>
             <h1 className="max-w-[13ch] text-[clamp(2.5rem,5.4vw,var(--text-display))] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
@@ -71,8 +71,9 @@ function LatestRun({ run }: { run: RunRecord }) {
         <Link to={`/stats/${run.id}`} className="mt-1 block truncate text-title font-semibold hover:underline">
           {run.config.name}
         </Link>
-        <p className="truncate text-small text-muted-foreground">
-          {lineupText(run)} · {count(run.config.games)} games · {when(run.createdAt)}
+        <p className="line-clamp-2 text-small text-muted-foreground">
+          {run.config.name !== lineupText(run) && `${lineupText(run)} · `}
+          {count(run.config.games)} games · {when(run.createdAt)}
         </p>
       </div>
       <MiniRates run={run} />

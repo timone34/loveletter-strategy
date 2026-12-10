@@ -107,6 +107,9 @@ def lineup_key(bots: list[str], target_round_wins: int) -> str:
 
 
 def default_name(players: list[Seat]) -> str:
-    """'CardCounter vs 3× RandomChoice'"""
+    """'Card Counter Bot vs 3× Random Bot': the lineup in display names, like
+    everywhere else in the webapp (web/src/sims/format.ts, defaultName)."""
+    bots = available_bots()
     counts = Counter(p.bot for p in players)
-    return " vs ".join(f"{n}× {bot}" if n > 1 else bot for bot, n in counts.items())
+    names = {bot: bots[bot]().name if bot in bots else bot for bot in counts}
+    return " vs ".join(f"{n}× {names[bot]}" if n > 1 else names[bot] for bot, n in counts.items())

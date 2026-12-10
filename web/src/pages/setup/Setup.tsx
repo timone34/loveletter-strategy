@@ -13,7 +13,7 @@ import { Heart } from "../../components/Heart";
 import { SectionTitle } from "../../components/SectionTitle";
 import { BotTile, LibraryTile, YouTile, type SeatedBot } from "../../components/BotTiles";
 import { botFamilies, useBots, type BotInfo } from "../play/useBots";
-import { randomSeed, saveConfig, type Speed, type Visibility } from "../play/config";
+import { randomSeed, saveConfig, type Speed } from "../play/config";
 import { startRun, useLineupSpeeds, useRuns } from "../../sims/api";
 import { count, defaultName, duration, estimate, lineupText, when } from "../../sims/format";
 import { isActive, type LineupSpeed, type RunConfig } from "../../sims/types";
@@ -363,7 +363,10 @@ export default function Setup() {
                   className="h-10 text-small"
                   value={config.runName}
                   maxLength={60}
-                  placeholder={defaultName(config.players.map((p) => p.bot))}
+                  placeholder={defaultName(
+                    config.players.map((p) => p.bot),
+                    (id) => botById.get(id)?.name ?? id,
+                  )}
                   onChange={(e) => update({ runName: e.target.value })}
                 />
               </Field>
@@ -502,17 +505,8 @@ export default function Setup() {
                     Random seat each game
                   </Toggle>
                 </Field>
-                <Field label="Visibility" hint="Multiplayer isn't built yet. This is kept for when it is.">
-                  <Segmented<Visibility>
-                    label="Visibility"
-                    value={config.visibility}
-                    onChange={(visibility) => update({ visibility })}
-                    options={[
-                      { value: "private", label: "Private" },
-                      { value: "public", label: "Public" },
-                    ]}
-                  />
-                </Field>
+                {/* Visibility (private / public table) is hidden until multiplayer
+                    exists; config.visibility is still saved, so it can come back here. */}
               </>
             )}
 

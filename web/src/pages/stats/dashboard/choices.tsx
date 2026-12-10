@@ -13,9 +13,9 @@ import { pc, pts, wilson, type Row } from "./shared";
 //   - the round win rate after each choice (with its 95% interval),
 //   - the win gap: how much more often the round was won after the better
 //     choice. The bar points at that card (left = the lower card, right = the
-//     higher one). Slate when the bot mostly plays that better card, ochre when
-//     it mostly plays the worse one, grey when the intervals overlap (not a
-//     clear gap) or one side is too rare to compare.
+//     higher one). Solid when the 95% intervals are apart (a clear gap), faint
+//     when they overlap. One colour on purpose: whether the bot mostly plays
+//     the better card shows in the Played bar beside it, and in the count above.
 // Read it as "what did it do, and what came of it". Sorted by the biggest win
 // gap by default: these bots split most pairs close to 50/50, so the gap is
 // where the story is; "Most one-sided" and "Most held" sort by the split and
@@ -214,7 +214,7 @@ export function PairChoices({ rows }: { rows: Row[] }) {
               </span>
               <WonAfter rate={ra} n={p.na} best={c === "a"} />
               <WonAfter rate={rb} n={p.nb} best={c === "b"} />
-              <GapBar gap={winGap(p)} max={maxGap} clear={c != null} followed={c === "a" ? sa > 0.5 : sa < 0.5} />
+              <GapBar gap={winGap(p)} max={maxGap} clear={c != null} />
               <span className="text-right text-label text-muted-foreground tabular-nums">{count(n)}</span>
             </div>
           );
@@ -245,12 +245,12 @@ function interval(rate: ReturnType<typeof wilson>, n: number): string {
 }
 
 // A bar from the middle, pointing at the card that won more often: left = the
-// lower card (gap > 0), right = the higher one. `followed`: the bot mostly
-// plays that better card.
-function GapBar({ gap, max, clear, followed }: { gap: number | null; max: number; clear: boolean; followed: boolean }) {
+// lower card (gap > 0), right = the higher one. Solid for a clear gap, faint
+// when the intervals overlap.
+function GapBar({ gap, max, clear }: { gap: number | null; max: number; clear: boolean }) {
   if (gap == null) return <span className="text-center text-label text-muted-foreground">too rare</span>;
   const w = (Math.abs(gap) / max) * 50;
-  const color = !clear ? "var(--seq-3)" : followed ? "var(--above-3)" : "var(--below-3)";
+  const color = clear ? "var(--text-muted)" : "color-mix(in oklab, var(--text-muted) 35%, transparent)";
   const left = gap > 0;
   return (
     <span className="relative flex h-5 items-center">

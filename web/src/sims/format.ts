@@ -54,7 +54,7 @@ export function lineLabel(line: Line, run: RunRecord): string {
   return line.seats && line.seats > 1 ? `${name} ×${line.seats}` : name;
 }
 
-// "CardCounter vs 3× RandomChoice" style summary of a lineup, with display names.
+// "Card Counter Bot vs 3× Random Bot": a run's lineup in display names.
 export function lineupText(run: RunRecord): string {
   const counts = new Map<string, number>();
   for (const p of run.config.players) counts.set(p.bot, (counts.get(p.bot) ?? 0) + 1);
@@ -62,11 +62,11 @@ export function lineupText(run: RunRecord): string {
 }
 
 // The name the server gives a run left unnamed (runs/config.py, default_name):
-// "CardCounter vs 3× RandomChoice"
-export function defaultName(bots: string[]): string {
+// "Card Counter Bot vs 3× Random Bot". name: a bot id's display name.
+export function defaultName(bots: string[], name: (bot: string) => string = (bot) => bot): string {
   const counts = new Map<string, number>();
   for (const b of bots) counts.set(b, (counts.get(b) ?? 0) + 1);
-  return [...counts].map(([bot, n]) => (n > 1 ? `${n}× ${bot}` : bot)).join(" vs ");
+  return [...counts].map(([bot, n]) => (n > 1 ? `${n}× ${name(bot)}` : name(bot))).join(" vs ");
 }
 
 // The settings to start a new run from an old one's: a name or seed the
