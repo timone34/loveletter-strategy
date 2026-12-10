@@ -6,6 +6,11 @@ sightings, Prince redraws, King swaps, rejections, showdowns, ...) follows from
 those. Rather than re-implementing the rules, the parser *replays* each game
 through the real engine (game.Game) with a fixed deck and a scripted strategy,
 then checks the replay against the file line by line.
+
+A *draft* (parse_text(..., draft=True), replay(..., draft=True)) is a file that
+may stop anywhere: no [Score], [Result] or [Dealer] needed, and the replay simply
+ends where the moves run out (ReplayEnded). It's for typing up a scene to show
+on the webapp's table, e.g. one round in which a bot plays the Princess.
 """
 from __future__ import annotations
 
@@ -15,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from engine import Deck, Game, GameHistory, Observers, Strategy
+from engine import Deck, Game, GameHistory, Observer, Observers, Strategy
 
 from .writer import CARD_TO_LLN, generate_turn_body, generate_turn_line
 
@@ -41,7 +46,12 @@ _RESULT_RE = re.compile(r"^(W\d|T\d{2,})$")
 class LLNParseError(ValueError):
     def __init__(self, message: str, line: int | None = None) -> None:
         self.line = line
+        self.message = message  # without the line number, for editors that show it apart
         super().__init__(f"line {line}: {message}" if line is not None else message)
+
+
+class ReplayEnded(Exception):
+    """A draft ran out of moves (or rounds) before the game was over: the replay stops here."""
 
 
 # ---------------------------------------------------------------- stage A: text
@@ -85,7 +95,9 @@ class ParsedGame:
     rounds: list[ParsedRound] = field(default_factory=list)
 
 
-def parse_text(text: str) -> list[ParsedGame]:
+def parse_text(text: str, draft: bool = False) -> list[ParsedGame]:
+    """Stage A: the text into ParsedGames, without playing anything.
+    draft=True lets games leave out [Score], [Result] and [Dealer] (see the module docstring)."""
     games: list[ParsedGame] = []
     defaults = ParsedGame(0, 0)  # file header (LLN 1.5): shared lineup and target
     version: str | None = None
@@ -120,7 +132,7 @@ def parse_text(text: str) -> list[ParsedGame]:
                 raise LLNParseError(f"unknown tag [{tag}]{hint}", line_no)
 
             if tag == "Game":
-                if game: _finish_game(game, defaults, version)
+                if game: _finish_game(game, defaults, version, draft)
                 game = ParsedGame(line_no, _int(value, line_no))
                 games.append(game)
                 rnd = None
@@ -175,7 +187,7 @@ def parse_text(text: str) -> list[ParsedGame]:
     if not games:
         raise LLNParseError("no [Game: ...] blocks found")
     assert game is not None
-    _finish_game(game, defaults, version)
+    _finish_game(game, defaults, version, draft)
     return games
 
 
@@ -291,16 +303,18 @@ def _parse_body(body: str, cycle: int, seat: int | None, num_players: int, line:
     return turn
 
 
-def _finish_game(game: ParsedGame, defaults: ParsedGame, version: str) -> None:
+def _finish_game(game: ParsedGame, defaults: ParsedGame, version: str, draft: bool = False) -> None:
     if not game.rounds:
         _resolve_lineup(game, defaults, game.line)
+    if draft and game.target_round_wins is None:
+        game.target_round_wins = 3
     if version != "1.3" and game.target_round_wins is None:
         raise LLNParseError(f"game {game.number} has no [Target] tag", game.line)
     if len(game.players) < 2:
         raise LLNParseError(f"game {game.number} needs at least 2 [Seat] tags", game.line)
-    if game.scores is None:
+    if game.scores is None and not draft:
         raise LLNParseError(f"game {game.number} has no [Score] tag", game.line)
-    if len(game.scores) != len(game.players):
+    if game.scores is not None and len(game.scores) != len(game.players):
         raise LLNParseError(
             f"game {game.number}: [Score] has {len(game.scores)} entries for {len(game.players)} seats",
             game.line,
@@ -309,7 +323,7 @@ def _finish_game(game: ParsedGame, defaults: ParsedGame, version: str) -> None:
         raise LLNParseError(f"game {game.number} has no rounds", game.line)
     for rnd in game.rounds:
         for tag, value in (("Dealer", rnd.dealer), ("Deck", rnd.deck), ("Result", rnd.winners)):
-            if value is None:
+            if value is None and (not draft or tag == "Deck"):
                 raise LLNParseError(f"round {rnd.number} is missing its [{tag}] tag", rnd.line)
 
 
@@ -357,13 +371,20 @@ class ScriptedStrategy(Strategy):
 class ReplayGame(Game):
     """A Game whose decks and decisions come from a ParsedGame."""
 
-    def __init__(self, parsed: ParsedGame, target_round_wins: int = 3) -> None:
+    def __init__(
+        self,
+        parsed: ParsedGame,
+        target_round_wins: int = 3,
+        draft: bool = False,
+        observers: Observer | None = None,
+    ) -> None:
         self.parsed = parsed
+        self.draft = draft  # out of moves = ReplayEnded instead of an error
         players: dict[str, Strategy] = {
             name: ScriptedStrategy(strategy, self)
             for name, strategy in zip(parsed.players, parsed.strategies)
         }
-        super().__init__(players, target_round_wins, observers=Observers())
+        super().__init__(players, target_round_wins, observers=observers or Observers())
 
     @property
     def parsed_round(self) -> ParsedRound:
@@ -371,6 +392,8 @@ class ReplayGame(Game):
 
     def _new_deck(self) -> Deck:
         if self.round > len(self.parsed.rounds):
+            if self.draft:
+                raise ReplayEnded
             last = self.parsed.rounds[-1]
             raise LLNParseError(
                 f"game {self.parsed.number} is not decided after round {last.number}, "
@@ -379,7 +402,7 @@ class ReplayGame(Game):
         pr = self.parsed_round
         if pr.number != self.round:
             raise LLNParseError(f"expected [Round: {self.round}], got [Round: {pr.number}]", pr.line)
-        if pr.dealer != self.dealer:
+        if pr.dealer is not None and pr.dealer != self.dealer:  # None: a draft left it out
             raise LLNParseError(
                 f"round {pr.number}: dealer should be seat {self.dealer + 1} "
                 f"(the seat before the previous round's winner), file says seat {pr.dealer + 1}",
@@ -396,6 +419,8 @@ class ReplayGame(Game):
         pr = self.parsed_round
         index = len(rnd.history.turns)  # Round appends each turn after it is played
         if index >= len(pr.turns):
+            if self.draft and self.round == len(self.parsed.rounds):  # only the last round may stop early
+                raise ReplayEnded
             raise LLNParseError(
                 f"round {pr.number} is not over yet; expected a turn for seat {player.seat + 1}",
                 pr.turns[-1].line if pr.turns else pr.line,
@@ -415,11 +440,16 @@ class ReplayGame(Game):
     def verify(self) -> None:
         """Compare the replayed history with what the file claims."""
         gh, pg = self.history, self.parsed
-        if len(gh.rounds) < len(pg.rounds):
-            extra = pg.rounds[len(gh.rounds)]
+        rounds = list(gh.rounds)
+        cut = gh.winner is None  # a draft that ran out of moves
+        if cut and self.current_round is not None and len(rounds) < self.round <= len(pg.rounds):
+            rounds.append(self.current_round.history)  # the round it stopped in, so far
+        if len(rounds) < len(pg.rounds):
+            extra = pg.rounds[len(rounds)]
             raise LLNParseError(f"game {pg.number} was already decided before round {extra.number}", extra.line)
 
-        for rh, pr in zip(gh.rounds, pg.rounds):
+        for rh, pr in zip(rounds, pg.rounds):
+            unfinished = cut and rh is rounds[-1] and rh not in gh.rounds
             for i, th in enumerate(rh.turns):
                 expected = generate_turn_line(th)  # long form: names cycle and seat
                 if i >= len(pr.turns):
@@ -434,15 +464,19 @@ class ReplayGame(Game):
                     raise LLNParseError(
                         f"turn {pt.text} does not match the replay, which gives {expected!r}", pt.line
                     )
+            if unfinished:
+                continue
             if len(pr.turns) > len(rh.turns):
                 extra = pr.turns[len(rh.turns)]
                 raise LLNParseError(f"round {pr.number} was already over before {extra.text}", extra.line)
-            if rh.winners != pr.winners:
+            if pr.winners is not None and rh.winners != pr.winners:
                 raise LLNParseError(
                     f"round {pr.number}: [Result] says seat(s) {_seats(pr.winners)} won, "
                     f"the replay says {_seats(rh.winners)}", pr.line,
                 )
 
+        if pg.scores is None or cut:  # a draft without [Score], or one that stopped early
+            return
         scores = [gh.scores[seat] for seat in range(len(gh.players))]
         if scores != pg.scores:
             raise LLNParseError(
@@ -457,12 +491,16 @@ def _seats(seats: list[int] | None) -> str:
 
 # ------------------------------------------------------------------ public API
 
-def replay(parsed: ParsedGame, target_round_wins: int = 3) -> GameHistory:
-    """target_round_wins is only used when the file has no [Target] tag (LLN 1.3)."""
+def replay(parsed: ParsedGame, target_round_wins: int = 3, draft: bool = False) -> GameHistory:
+    """target_round_wins is only used when the file has no [Target] tag (LLN 1.3).
+    A draft's history holds the rounds that finished (the one it stopped in is left out)."""
     if parsed.target_round_wins is not None:
         target_round_wins = parsed.target_round_wins
-    game = ReplayGame(parsed, target_round_wins)
-    game.play()
+    game = ReplayGame(parsed, target_round_wins, draft=draft)
+    try:
+        game.play()
+    except ReplayEnded:
+        pass
     game.verify()
     return game.history
 

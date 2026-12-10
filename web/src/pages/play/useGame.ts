@@ -21,6 +21,7 @@ export type FeedEntry = {
   table: TableView;
   before: TableView | null;
   caption: string; // describe(event): one plain-English sentence
+  quiet?: boolean; // arrived in a replay's catch-up: in the log, but not animated
 };
 
 // Which events get a line in the action log. The others (game_start,
@@ -51,9 +52,13 @@ function reseen(feed: FeedEntry[], history: EventMessage[]): FeedEntry[] {
 export function useGame() {
   const [table, setTable] = useState<TableView | null>(null);
   const [prompt, setPrompt] = useState<Prompt | null>(null);
+  // the card you chose (index in your hand) while the server asks for its target
+  // or guess: it stays raised until it's played, or you go back
+  const [picked, setPicked] = useState<number | null>(null);
   const [feed, setFeed] = useState<FeedEntry[]>([]); // this game's events, oldest first
   const [flip, setFlip] = useState<FlipEvent | null>(null);
   const [winner, setWinner] = useState<number | null>(null);
+  const [ended, setEnded] = useState(false); // a replayed draft ran out of moves
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<GameStatus>({
     connected: false,
@@ -106,6 +111,22 @@ export function useGame() {
           setTable(msg.table);
           return;
         }
+        case "catch_up": {
+          // a replay that starts in a later round: the rounds before it, all at once
+          let before: TableView | null = null;
+          const entries = msg.history.map((h) => {
+            const entry = { ...toEntry(h, ++seq.current, before), quiet: true };
+            before = entry.table;
+            return entry;
+          });
+          putFeed(entries);
+          lastTable.current = before;
+          if (before) setTable(before);
+          setWinner(null);
+          setEnded(false);
+          setError(null);
+          return;
+        }
         case "prompt":
           lastTable.current = msg.table;
           setTable(msg.table);
@@ -113,7 +134,8 @@ export function useGame() {
           return;
       }
 
-      // everything else is a game event
+      // everything else is a game event (your picked card has been played by now)
+      setPicked(null);
       const entry = toEntry(msg, ++seq.current, lastTable.current);
       const event = entry.event;
       lastTable.current = entry.table;
@@ -121,9 +143,11 @@ export function useGame() {
       putFeed(event.type === "game_start" ? [entry] : [...feedRef.current, entry]);
       if (event.type === "game_start") {
         setWinner(null);
+        setEnded(false);
         setError(null);
       }
       if (event.type === "game_end") setWinner(event.winner);
+      if (event.type === "replay_end") setEnded(true);
     };
 
     return () => ws.close();
@@ -137,7 +161,9 @@ export function useGame() {
   const newGame = useCallback(
     (config: TableConfig) => {
       setPrompt(null);
+      setPicked(null);
       setWinner(null);
+      setEnded(false);
       setError(null);
       putFeed([]);
       send({ type: "new_game", config });
@@ -155,14 +181,16 @@ export function useGame() {
   // answer the current prompt with an index into prompt.options
   const choose = useCallback(
     (index: number) => {
+      if (prompt?.kind === "card") setPicked(index);
       setPrompt(null);
       send({ type: "choice", index });
     },
-    [send],
+    [send, prompt],
   );
 
   // "Back" on a target or guess prompt: the server asks for a card again
   const cancel = useCallback(() => {
+    setPicked(null);
     setPrompt(null);
     send({ type: "cancel" });
   }, [send]);
@@ -174,10 +202,12 @@ export function useGame() {
   return {
     table,
     prompt,
+    picked,
     feed,
     latest,
     flip,
     winner,
+    ended,
     error,
     status,
     caption: latest?.caption ?? "",

@@ -63,7 +63,8 @@ export type GameEvent =
   | TurnEvent
   | { type: "showdown"; contender_hands: BySeat<CardRef>; discard_totals: BySeat<number>; winners: number[] }
   | { type: "round_end"; number: number; winners: number[] }
-  | { type: "game_end"; winner: number; scores: BySeat<number> };
+  | { type: "game_end"; winner: number; scores: BySeat<number> }
+  | { type: "replay_end" }; // a replayed LLN draft ran out of moves before the game was over
 
 export type Prompt =
   | { kind: "card"; options: GameCardId[]; playable: boolean[]; forced: boolean }
@@ -74,5 +75,6 @@ export type ServerMessage =
   | (GameEvent & { table: TableView })
   | { type: "prompt"; prompt: Prompt; table: TableView }
   | { type: "table"; table: TableView; history?: (GameEvent & { table: TableView })[] } // history: every event so far, resent on reveal
+  | { type: "catch_up"; history: (GameEvent & { table: TableView })[] } // a replay from a later round: the rounds before it, at once
   | { type: "status"; running: boolean; paused: boolean; reveal: boolean }
   | { type: "error"; message: string };

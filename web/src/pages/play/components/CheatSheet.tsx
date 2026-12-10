@@ -1,12 +1,16 @@
+import { useState, type CSSProperties } from "react";
+import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Hint } from "@/components/Hint";
-import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { CARD_BY_ID, GAME_CARDS, type GameCardId } from "../../../components/cardData";
 import type { TableView } from "../types";
-import "./CheatSheet.css";
 
 type Props = {
   table: TableView | null;
   onClose: () => void;
+  className?: string;
 };
 
 // The eight cards with what they do, and per card how many copies you
@@ -17,7 +21,7 @@ type Props = {
 // Guard guess); the choice is remembered in this browser.
 const COUNT_KEY = "loveletter.cheatCount";
 
-export function CheatSheet({ table, onClose }: Props) {
+export function CheatSheet({ table, onClose, className }: Props) {
   const [counting, setCounting] = useState(() => {
     try {
       return localStorage.getItem(COUNT_KEY) === "1";
@@ -36,46 +40,56 @@ export function CheatSheet({ table, onClose }: Props) {
   const seen = table && counting ? seenCounts(table) : null;
 
   return (
-    <aside className="cheat" aria-label="Cheat sheet">
-      <header className="cheat__header">
-        <h2 className="cheat__title">Cards</h2>
+    <aside
+      className={cn(
+        "flex min-h-0 flex-col self-start overflow-y-auto rounded-xl border border-(--secondary) bg-(--surface)/82 px-4.5 py-4.5",
+        className,
+      )}
+      aria-label="Cheat sheet"
+    >
+      <header className="flex items-center justify-between">
+        <h2 className="text-body font-semibold tracking-[-0.03em]">Cards</h2>
         <Hint text="Close (C)">
-          <button type="button" className="cheat__close" onClick={onClose} aria-label="Close the cheat sheet (C)">
-            ×
-          </button>
+          <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close the cheat sheet (C)">
+            <X />
+          </Button>
         </Hint>
       </header>
 
-      <div className="cheat__legend">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-(--secondary) pt-1.5 pb-2 text-tiny tracking-[0.06em] text-muted-foreground uppercase">
         <Hint text="Count the copies you haven't seen: in the deck, burned, or in a hand you can't see">
-          <button
-            type="button"
-            className="cheat__toggle"
-            role="switch"
-            aria-checked={counting}
-            onClick={toggleCounting}
-          >
-            <span className="cheat__switch" aria-hidden="true" />
+          <label className="inline-flex cursor-pointer items-center gap-2 hover:text-foreground">
+            <Switch size="sm" checked={counting} onCheckedChange={toggleCounting} />
             Count unseen
-          </button>
+          </label>
         </Hint>
         <span>{counting ? "Unseen / total" : "In the deck"}</span>
       </div>
 
-      <ol className="cheat__list">
+      <ol className="flex flex-col">
         {[...GAME_CARDS].reverse().map((card) => {
           const unseen = card.copies - (seen?.[card.id as GameCardId] ?? 0);
           return (
-            <li key={card.id} className={`cheat__card ${seen && unseen === 0 ? "cheat__card--gone" : ""}`}>
-              <span className="cheat__value">{card.value}</span>
-              <div className="cheat__body">
-                <div className="cheat__head">
-                  <strong className="cheat__name">{card.name}</strong>
+            <li
+              key={card.id}
+              // every copy accounted for: nobody can be holding one
+              className={`flex gap-3 border-b border-(--secondary)/60 py-2.5 transition-opacity duration-(--motion-base) last:border-b-0 ${seen && unseen === 0 ? "opacity-40" : ""}`}
+            >
+              {/* the value, with the card's own colour (its ribbon) along the top */}
+              <span
+                className="grid size-7 flex-none place-items-center rounded-sm border-t-4 border-(--ribbon) bg-(--accent) text-small font-bold text-(--on-primary)"
+                style={{ "--ribbon": `var(--card-${card.value})` } as CSSProperties}
+              >
+                {card.value}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <strong className="text-label font-semibold">{card.name}</strong>
                   <Hint text={seen ? `${unseen} of ${card.copies} not seen yet` : undefined}>
-                    <span className="cheat__count">
+                    <span className="text-label text-muted-foreground tabular-nums">
                       {seen ? (
                         <>
-                          <b>{unseen}</b>/{card.copies}
+                          <b className="text-foreground">{unseen}</b>/{card.copies}
                         </>
                       ) : (
                         <>×{card.copies}</>
@@ -83,7 +97,7 @@ export function CheatSheet({ table, onClose }: Props) {
                     </span>
                   </Hint>
                 </div>
-                <p className="cheat__text">{card.text}</p>
+                <p className="mt-0.5 text-tiny leading-[1.45] text-muted-foreground">{card.text}</p>
               </div>
             </li>
           );

@@ -1,0 +1,40 @@
+# Runs on every pull request (and by hand from the Actions tab): the Python tests and
+# type check, then the website's formatting, lint, type check and build. A red cross on the PR
+# means one of these failed; the Actions tab shows which and why.
+name: Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Python tests and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python -m pyright
+
+  web:
+    name: Website
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run build # tsc -b (the type check), then vite build

@@ -1,9 +1,0 @@
-/* The toolbar above the table (TableControls.tsx): the buttons are shadcn's
-   (components/ui/); this only lays them out in a row. */
-
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-bottom: 0.1rem;
-}

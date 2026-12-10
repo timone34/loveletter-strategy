@@ -117,19 +117,11 @@ export function WinBars() {
   );
 }
 
-// ----- Felt: a patch of the Play table, same gradient as Play.css. Pass the gap and padding in className to change them. -----
+// ----- Felt: a patch of the Play table (the felt utility in index.css). Pass the gap and padding in className to change them. -----
 
 export function Felt({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div
-      className={`flex items-center justify-center rounded-2xl ${className || "gap-3 p-5"}`}
-      style={{
-        background:
-          "radial-gradient(ellipse at 50% 42%, rgb(var(--felt-glow) / 36%), transparent 58%), radial-gradient(ellipse at 50% 45%, var(--felt-1) 0%, var(--felt-2) 78%)",
-        boxShadow: "inset 0 0 0 2px rgb(0 0 0 / 18%), inset 0 0 40px rgb(0 0 0 / 30%)",
-      }}
-    >
-      {children}
-    </div>
+    // the felt utility (index.css): the same cloth as the Play table
+    <div className={`felt flex items-center justify-center ${className || "gap-3 p-5"}`}>{children}</div>
   );
 }

@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from time import perf_counter_ns
 from typing import TYPE_CHECKING, Any
@@ -191,7 +192,7 @@ class TimedStrategy(Strategy):
         return guess
 
 
-def timed_lineup(players: dict[str, Strategy]) -> dict[str, TimedStrategy]:
+def timed_lineup(players: Mapping[str, Strategy]) -> dict[str, TimedStrategy]:
     """The same lineup with every bot wrapped in a stopwatch."""
     return {name: TimedStrategy(bot) for name, bot in players.items()}
 

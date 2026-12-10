@@ -336,35 +336,83 @@ One commit (or a few) per page; delete the page's `.css` file when done.
       in phase 5.
 - [ ] Play table last (phase 5)
 
-### Phase 5: Play / Watch table `[ ]`
-- [ ] Own full-height layout without site chrome (Q10); fits 1920×1080 and 1600×900.
-- [ ] Toolbar → `ToggleGroup` + `Tooltip` + `Kbd`; cheat sheet → `Sheet`; round summary → `Dialog`;
-      action log → `ScrollArea`.
-- [ ] `Card.tsx` to Tailwind, keeping the container-query sizing; new card design (Q11).
-- [ ] Seats, deck pile, discard rows to Tailwind. `FlightLayer`/`plan.ts` keep working off `data-slot`;
-      check every animation after each change (Guard, Priest, Baron, Prince, King, eliminations,
-      history browsing back/forward).
-- [ ] Keyframes stay in CSS where that's clearer than utilities.
-- [ ] **Watch mode: the four bots in the four corners** (asked 2026-12-10). Now one bot sits in the
-      big "you" seat at the bottom and three sit across the top, so one bot's view looks favoured. When
-      `youSeat` is null, every seat gets the same size, one per corner, in seat order clockwise, with
-      the deck and the log in the middle. `plan.ts` flies between `data-slot`s, so the animations
-      follow wherever the seats are.
+### Phase 5: Play / Watch table `[x]`
+- [x] Own full-height layout without site chrome (Q10): a compact top bar (home link, table name, round,
+      chips, toolbar, theme menu) and three columns (cheat sheet, felt, log). Fits 1920×1080 and 1600×900
+      windows: the card sizes are CSS variables on the felt that shrink with the window height
+      (`clamp()` on `100svh`), checked at 2560×1440, 1920×953 and 1600×773 (browser bars taken off).
+      The seat panels and felt kept their look (the owner likes it), so no "lighter panels" redesign.
+- [x] Toolbar → `ToggleGroup` + `Tooltip` + `Kbd` (done in phase 3); action log → `ScrollArea`
+      (with a `viewportRef` added to `ui/scroll-area.tsx`, to follow new lines).
+- [x] Cheat sheet and round summary **not** moved to `Sheet` / `Dialog` after all: both are modal
+      overlays that would cover the table while the game runs (a round ends every ~20 s in Watch mode).
+      The cheat sheet stays a column beside the felt (now with a shadcn `Switch`), the round summary
+      stays in the box beside the deck. Both restyled with Tailwind.
+      Later (owner, 2026-12-10: the box was "ugly and not necessary"): **no box at all**
+      (`TableTalk.tsx`). The middle row of the felt says it in words left of the deck (prompts,
+      round result, game over) and puts only clickable things right of it: the Guard guess as small
+      cards, the showdown cards, the buttons. Targetable seats show their number key; the card you
+      picked stays raised.
+- [x] `Card.tsx` to Tailwind, keeping the container-query sizing (`@container`, sizes in `cqw`).
+      Q11 decided by the owner (2026-12-10): no icon, but **a ribbon across the top-right corner in the
+      card's own colour**, muted takes on the original game's card backgrounds (`--card-1..8` in
+      `index.css`, shown in `/styleguide`). Decoration only; checked with the dataviz validator: every
+      pair at least 16 apart to normal eyes, 8.4 with colour blindness. Not on Home's mode cards.
+      Moved after testing (owner, 2026-12-10): it was thin, sat inside the card's border, and the
+      top-right corner is what the next card covers in a hand or discard row. Now **a triangle in the
+      bottom-left corner**, to the card's very edge, with a darker line along its long side (so the
+      pale Princess still shows). Colours softened to fit Moss (owner: "a little dark"): nothing
+      darker than OKLCH lightness .55, saturation at most .12, lightness and saturation searched
+      per hue for the best separation (13.4 normal, 8.0 colour-blind).
+- [x] Seats, deck pile, discard rows, the box beside the deck and the animation layer to Tailwind; every
+      `.css` file of the table is gone. `FlightLayer`/`plan.ts` still work off `data-slot`; checked with
+      two full Watch games (one with hands revealed) and a Play game driven by the keyboard, with a
+      dev-only console warning for any flight whose slot isn't on the table: none. History browsing
+      back/forward checked too.
+- [x] Keyframes in `index.css` (`animate-blink`, `animate-beckon`, `animate-rise`), the felt and the
+      seats' glass as `@utility`. This also fixed Home's deal-in animation, which never ran: its tokens
+      sat in `:root`, where Tailwind doesn't look.
+- [x] **Watch mode: the four bots in the four corners** (asked 2026-12-10). One seat per corner, clockwise
+      from bottom left (seat 1), all the same size, the deck and the box in the middle row.
 - [x] Seat numbers on the table: "Seat 2 · CardCounterV2" under each name, as on the Setup tiles.
 - [x] Browser `title=""` hints replaced by `Hint` (timing in `components/hintTiming.ts`).
+- [x] Two words on one seat at once ("Baron? Yes!", then "Rejected") now stack instead of overlapping.
+- [x] The legacy bold-headings rule is gone from `index.css`; every heading sets its own weight.
 
-### Phase 6: Project tidy-up `[ ]`
-- [ ] `dev.py` at the root: starts uvicorn and Vite together, one Ctrl+C stops both.
-- [ ] Optional: FastAPI serves `web/dist` in production, so a built site runs as one process.
-- [ ] README "Running it" section and CLAUDE.md "Webapp" section updated (Tailwind/shadcn conventions:
-      where tokens live, how to add a component, "no new `.css` files unless it's keyframes").
-- [ ] Optional: a GitHub Action running `pytest` + `npm run build` + `npm run lint` on every PR.
+### Phase 6: Project tidy-up `[x]`
+- [x] `dev.py` at the root: starts uvicorn and Vite together (runs `npm install` the first time), one
+      Ctrl+C stops both, and if one server stops the other is stopped too. `--reload` for the game server.
+- [ ] ~~FastAPI serves `web/dist` in production~~: not wanted for now (owner, 2026-12-10).
+- [x] README "Play in the browser", `web/README.md` and CLAUDE.md "Webapp" updated (Tailwind/shadcn
+      conventions, the check on PRs, `dev.py`).
+- [x] A GitHub Action (`.github/workflows/check.yml`) on every PR: `pytest`, then in `web/`
+      `npm run format:check`, `lint` and `build` (the TypeScript type check). No Python type check yet.
+- [x] Found while setting that up: a run said "done" a moment before its record and the lineup speeds were
+      saved, so `test_simulations.py` failed about one run in three. `runs/history.py` now makes the
+      outcome public only after saving.
 
-### Phase 7: Polish `[ ]`
-- [ ] Accessibility pass: focus rings, contrast in both themes, keyboard paths on Setup and History.
-- [ ] `prefers-reduced-motion`.
-- [ ] Toasts: run finished, server unreachable, game ended.
-- [ ] Presentation mode for recording (Q13).
+### Phase 7: Polish `[x]`
+- [x] Accessibility pass: focus rings, contrast in both themes, keyboard paths on Setup and History.
+  Every Tab stop on Home, Setup, History, a Stats page and Replay shows focus (bot cards, tab
+  panels and the chart segments were missing it). Contrast measured for every text/background
+  token pair in both themes: all at least 4.5:1 (WCAG AA) after `--text-muted` went one step
+  darker in light (#6c6a5d → #636156; it was 4.07 on `--accent-soft`).
+- [x] `prefers-reduced-motion`: the motion tokens drop to 0 ms (already), the card flights skip
+  themselves (already), and now every other CSS animation and transition too (`index.css`).
+- [x] Toasts (`components/RunToasts.tsx`): "Run finished" / "Run failed" with an "Open stats"
+  button, from any page except that run's own; "Can't reach the game server" once it stops
+  answering (and gone when it's back). It polls the new, cheap `GET /api/simulations/active`.
+  ~~Game ended~~: not a toast, the table's own panel already says it (and a toast over the felt
+  would sit in the way of a recording).
+- [x] Presentation mode for recording (Q13): **P** in Watch and Replay. Hides the header, the
+  action log and the cheat sheet, makes the felt 16:9 and as big as the window allows, bigger
+  cards, and type at 125%. A hint says "P to leave" for 2.5 s; Esc leaves too.
+- [x] Added at the owner's request (2026-12-10): a **Replay** page (`/replay`,
+  `web/src/pages/replay/`). Paste or type LLN, checked as you type (errors point at their line),
+  then play it on the table move for move, from any round. LLN may be a *draft*: no [Score],
+  [Dealer] or [Result], and it may stop mid-round ("The recording ends here"), so a hand-written
+  scene ("a bot plays the Princess") needs only a deck and its moves. **Find a moment** searches a
+  saved run's LLN for a move (presets or a regular expression) and opens that round.
 
 ### Later, not part of this overhaul
 Bots page (the ladder), bots' reasoning while watching, accounts/online play. They'll be quick to build

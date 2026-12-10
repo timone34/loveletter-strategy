@@ -45,7 +45,7 @@ export default function Home() {
                 aria-label={{ play: "Play", simulate: "Simulate", stats: "Stats" }[id]}
                 onClick={() => navigate(`/${id}`)}
                 style={{ "--i": i, animationDelay: `${i * 110 + 150}ms` } as CSSProperties}
-                className="motion-safe:animate-deal relative -mx-[calc(var(--w)*0.06)] block aspect-[7/12] w-(--w) shrink-0 origin-[50%_120%] translate-y-(--y) rotate-(--r) rounded-[calc(var(--w)*0.05)] transition-[translate,rotate,scale,box-shadow] duration-(--motion-base) ease-(--motion-ease) [--r:calc((var(--i)-1)*7.5deg)] [--y:calc((var(--i)-1)*(var(--i)-1)*20px)] hover:z-2 hover:translate-y-[calc(var(--y)-18px)] hover:scale-105 hover:shadow-[0_30px_40px_-18px_rgb(var(--shadow)/0.5)] focus-visible:z-2 focus-visible:translate-y-[calc(var(--y)-18px)] focus-visible:scale-105 active:translate-y-[calc(var(--y)-10px)] active:scale-[0.985]"
+                className="relative -mx-[calc(var(--w)*0.06)] block aspect-[7/12] w-(--w) shrink-0 origin-[50%_120%] translate-y-(--y) rotate-(--r) rounded-[calc(var(--w)*0.05)] transition-[translate,rotate,scale,box-shadow] duration-(--motion-base) ease-(--motion-ease) [--r:calc((var(--i)-1)*7.5deg)] [--y:calc((var(--i)-1)*(var(--i)-1)*20px)] hover:z-2 hover:translate-y-[calc(var(--y)-18px)] hover:scale-105 hover:shadow-[0_30px_40px_-18px_rgb(var(--shadow)/0.5)] focus-visible:z-2 focus-visible:translate-y-[calc(var(--y)-18px)] focus-visible:scale-105 active:translate-y-[calc(var(--y)-10px)] active:scale-[0.985] motion-safe:animate-deal"
               >
                 <Card id={id} width="var(--w)" />
               </button>

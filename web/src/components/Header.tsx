@@ -36,6 +36,7 @@ export function Header() {
           <RunningDot />
         </NavItem>
         {/* a page still to come (docs/ui-overhaul.md, Q9): the bot ladder */}
+        <NavItem to="/replay">Replay</NavItem>
         <NavItem to="/bots">
           Bots
           <Badge variant="outline" className="h-4 px-1.5 text-[10px] tracking-wide text-muted-foreground uppercase">
@@ -90,7 +91,7 @@ function RunningDot() {
 // The theme menu: the button shows the current choice's icon; the menu
 // (shadcn DropdownMenu: keyboard, Escape and click-outside built in) picks
 // Light / Dark / System.
-function ThemeMenu() {
+export function ThemeMenu() {
   const { choice, setChoice } = useTheme();
   return (
     <DropdownMenu>

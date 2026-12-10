@@ -1,0 +1,5 @@
+{
+  "include": ["."],
+  "exclude": [".venv", "web", "**/node_modules", "**/__pycache__", "simulations", "games", ".playwright-mcp"],
+  "typeCheckingMode": "standard"
+}

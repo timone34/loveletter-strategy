@@ -177,3 +177,34 @@ def test_timing_and_lineup_speeds(client):
 def test_short_runs_leave_the_speeds_alone(client):
     finish(client, client.post("/api/simulations", json={**CONFIG, "games": 5}).json()["id"])
     assert client.get("/api/lineup-speeds").json() == {}
+
+
+def test_find_moments_in_a_run_and_open_their_game(client):
+    record = finish(client, client.post("/api/simulations", json=CONFIG).json()["id"])
+    found = client.get(f"/api/simulations/{record['id']}/find", params={"move": "Q#"}).json()
+    assert found["total"] == len(found["moments"]) > 0  # someone plays the Princess, in 60 games
+    games = parse_lln(client.get(f"/api/simulations/{record['id']}/lln").text, target_round_wins=2)
+    for m in found["moments"]:
+        rnd = games[m["game"] - 1].rounds[m["round"] - 1]
+        turn = next(t for t in rnd.turns if t.cycle == m["cycle"] and t.seat == m["seat"])
+        assert turn.played.name == "Princess" and games[m["game"] - 1].players[m["seat"]] == m["player"]
+
+    one = client.get(f"/api/simulations/{record['id']}/games/{found['moments'][0]['game']}")
+    assert one.status_code == 200 and one.text.count("[Game:") == 1
+    (alone,) = parse_lln(one.text)
+    assert alone.winner == games[found["moments"][0]["game"] - 1].winner
+
+    assert client.get(f"/api/simulations/{record['id']}/find", params={"move": "("}).status_code == 400
+    assert client.get(f"/api/simulations/{record['id']}/games/999").status_code == 404
+    plain = finish(client, client.post("/api/simulations", json={**CONFIG, "saveLln": False}).json()["id"])
+    assert client.get(f"/api/simulations/{plain['id']}/find", params={"move": "Q#"}).status_code == 404
+
+
+def test_active_lists_only_unfinished_runs_in_brief(client):
+    run_id = client.post("/api/simulations", json={**CONFIG, "games": 100_000}).json()["id"]
+    (brief,) = client.get("/api/simulations/active").json()
+    assert brief["id"] == run_id and brief["name"] == CONFIG["name"] and brief["total"] == 100_000
+    assert "stats" not in brief
+    client.delete(f"/api/simulations/{run_id}")
+    time.sleep(0.2)
+    assert client.get("/api/simulations/active").json() == []

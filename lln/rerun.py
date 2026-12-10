@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import random
 from collections import deque
+from collections.abc import Mapping
 
 from engine import Card, Deck, Game, GameHistory, Observer, Strategy
 
@@ -22,7 +23,7 @@ class FixedDeckGame(Game):
 
     def __init__(
         self,
-        players: dict[str, Strategy],
+        players: Mapping[str, Strategy],
         decks: list[list[Card]],
         target_round_wins: int = 3,
         observers: Observer | None = None,
@@ -41,7 +42,7 @@ class FixedDeckGame(Game):
 
 def rerun_decks(
     recorded: list[GameHistory],
-    players: dict[str, Strategy],
+    players: Mapping[str, Strategy],
     rotate_seats: bool = True,
     obs: Observer | None = None,
     seed: int | None = None,

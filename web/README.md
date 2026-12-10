@@ -1,8 +1,9 @@
 # Frontend (`web/`)
 
 React + TypeScript, built with Vite, styled with Tailwind CSS v4 and shadcn/ui components.
-The UI overhaul that brings this in is planned in [docs/ui-overhaul.md](../docs/ui-overhaul.md); until it's
-done, most pages still use their own `.css` files next to the page.
+The UI overhaul that brought this in is in [docs/ui-overhaul.md](../docs/ui-overhaul.md). Every page is on
+Tailwind now; the only `.css` files left are `src/index.css` (tokens, keyframes, the felt) and
+`src/pages/stats/charts/charts.css` (the inside of the hand-drawn SVG charts).
 
 ## Running
 
@@ -12,7 +13,12 @@ npm run dev        # http://localhost:5173, with the game server on port 8000 (s
 npm run build      # type-check + production build into dist/
 npm run lint       # ESLint
 npm run format -- src/some/File.tsx   # Prettier on the files you name
+npm run format:check                  # is everything in src/ formatted?
 ```
+
+Every pull request runs `format:check`, `lint` and `build` (plus the Python tests and `pyright`) on GitHub
+(`.github/workflows/check.yml`); run them before pushing to avoid a red cross. From the project root,
+`python dev.py` starts this dev server together with the game server.
 
 ## Where things are
 
@@ -52,8 +58,10 @@ Write the classes in the JSX instead of in a `.css` file:
   corners (`rounded-md`, `var(--radius-md)`), `var(--shadow-float)` and motion (`var(--motion-fast)`,
   `var(--motion-ease)`). Use those instead of numbers, so one change in `index.css` reaches every page.
 - To try something by eye, open `/styleguide`: it shows every token with its value, in light and dark.
-- Plain `.css` files still win over Tailwind classes on the same element (Tailwind lives in a CSS
-  `@layer`). When converting a component, move all of its styles over, then drop the old class.
+- No new `.css` files. Something that's clearer in CSS than in classes (keyframes, a many-layered
+  background) goes in `index.css`: an animation as `--animate-x` in its `@theme` block (gives the
+  `animate-x` class), a bundle of styles as an `@utility` (like `felt`, the Play table's cloth).
+- Plain `.css` files win over Tailwind classes on the same element (Tailwind lives in a CSS `@layer`).
 
 ## Adding a shadcn component
 

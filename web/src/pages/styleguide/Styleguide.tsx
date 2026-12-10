@@ -39,6 +39,10 @@ const FIXED: Token[] = [
   { name: "--series-2", use: "Player 2" },
   { name: "--series-3", use: "Player 3" },
   { name: "--series-4", use: "Player 4" },
+  ...["Guard", "Priest", "Baron", "Handmaid", "Prince", "King", "Countess", "Princess"].map((card, i) => ({
+    name: `--card-${i + 1}`,
+    use: `${card} ribbon`,
+  })),
   { name: "--warn-bg", use: "Warning" },
   { name: "--error-text", use: "Error" },
 ];
@@ -127,7 +131,7 @@ export default function Styleguide() {
             <Swatches tokens={CORE} deps={deps} />
           </Section>
 
-          <Section title="Fixed colours" note="Players keep their colours everywhere, whatever the palette.">
+          <Section title="Fixed colours" note="Players and cards keep their colours everywhere, whatever the palette.">
             <Swatches tokens={FIXED} deps={deps} />
           </Section>
 
@@ -329,15 +333,17 @@ export default function Styleguide() {
 
           <Section title="Cards and felt" note="The playing cards on the page and on the Play table.">
             <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
-              <div className="flex gap-4">
+              <div className="flex items-start gap-4">
                 {(["play", "simulate", "stats"] as CardId[]).map((c) => (
                   <PlayingCard key={c} id={c} width="150px" />
                 ))}
               </div>
-              <Felt className="min-h-64 gap-3 p-5">
-                {(["guard", "priest", "baron", "princess"] as CardId[]).map((c) => (
-                  <PlayingCard key={c} id={c} width="110px" />
-                ))}
+              <Felt className="min-h-64 flex-wrap gap-3 p-5">
+                {(["guard", "priest", "baron", "handmaid", "prince", "king", "countess", "princess"] as CardId[]).map(
+                  (c) => (
+                    <PlayingCard key={c} id={c} width="110px" />
+                  ),
+                )}
                 <PlayingCard faceDown width="110px" />
               </Felt>
             </div>

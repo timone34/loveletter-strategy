@@ -163,7 +163,7 @@ export function useBrowse(feed: FeedEntry[], speed: Speed, flip: FlipEvent | nul
     if (newest <= resumedAt) motion = null;
     else if (flip && flip.seq === newest)
       motion = { key: flip.seq, plan: planFlip(flip.before, flip.after), beat: BEAT[speed] };
-    else motion = latest ? { key: latest.seq, entry: latest, beat: BEAT[speed] } : null;
+    else motion = latest && !latest.quiet ? { key: latest.seq, entry: latest, beat: BEAT[speed] } : null;
   }
 
   return { shown, headed, live, motion, goTo, stepLog };

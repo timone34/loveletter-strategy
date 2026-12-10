@@ -3,9 +3,11 @@ import bz2
 import dataclasses
 import queue
 import random
+import re
 import threading
 import traceback
 from enum import Enum
+from functools import lru_cache
 from typing import Any
 
 from fastapi import Body, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -14,6 +16,8 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from bots import available_bots
 from engine import Card, Game, Guard, Observer, Strategy, TurnHistory, GUESSABLE_TYPES
 from engine.view import redact_turn
+from lln.parser import LLNParseError, ParsedGame, ReplayEnded, ReplayGame, parse_text, replay
+from lln.tools import check as check_lln, find_turns, game_text
 from lln.writer import generate_turn_line
 from runs import History, RunConfig
 
@@ -33,6 +37,7 @@ PACE = {
 }
 PACE_YOUR_TURN_START = 0.3
 SPEEDS = {"slow": 1.6, "normal": 1.0, "fast": 0.4}  # multiplier on PACE
+MAX_LLN_CHARS = 4_000_000  # an LLN text sent to the server (a 1000-game file is ~650 KB)
 
 
 # --- Table settings, sent by the setup page with "new_game" --- #
@@ -40,7 +45,10 @@ SPEEDS = {"slow": 1.6, "normal": 1.0, "fast": 0.4}  # multiplier on PACE
 @dataclasses.dataclass
 class TableConfig:
     """One game on the table. mode "play": you and three bots (opponents).
-    mode "watch": four bots (opponents holds all four) and nobody to ask."""
+    mode "watch": four bots (opponents holds all four) and nobody to ask.
+    mode "replay": a game from LLN text, move for move, from round start_round
+    (the earlier rounds are sent at once); the text may be a draft that stops
+    anywhere (lln/parser.py)."""
 
     mode: str = "play"
     name: str = "The Royal Court"
@@ -53,7 +61,9 @@ class TableConfig:
     speed: str = "normal"
     deck_seed: str | None = None  # same seed = same deals, round for round
     visibility: str = "private"  # for multiplayer later; no effect yet
-    reveal: bool = True  # watch only: start with every hand face up
+    reveal: bool = True  # watch and replay: start with every hand face up
+    replay: ParsedGame | None = dataclasses.field(default=None, repr=False)  # replay only
+    start_round: int = 1  # replay only
 
     @classmethod
     def from_json(cls, data: dict | None) -> "TableConfig":
@@ -66,8 +76,10 @@ class TableConfig:
             return value or default
 
         mode = data.get("mode", "play")
-        if mode not in ("play", "watch"):
+        if mode not in ("play", "watch", "replay"):
             raise ValueError(f"Unknown mode: {mode!r}")
+        if mode == "replay":
+            return cls.replay_from_json(data, text("name", "Replay", 40))
         watch = mode == "watch"
 
         bots = available_bots()
@@ -114,6 +126,44 @@ class TableConfig:
             deck_seed=str(data.get("deckSeed") or "").strip()[:40] or None,
             visibility=visibility,
             reveal=bool(data.get("reveal", True)),
+        )
+
+
+    @classmethod
+    def replay_from_json(cls, data: dict, name: str) -> "TableConfig":
+        lln = data.get("lln")
+        if not isinstance(lln, str) or not lln.strip():
+            raise ValueError("No LLN to replay.")
+        if len(lln) > MAX_LLN_CHARS:
+            raise ValueError("That LLN is too long to replay.")
+        try:
+            games = parse_text(lln, draft=True)
+        except LLNParseError as exc:
+            raise ValueError(str(exc)) from None
+        number = data.get("game", games[0].number)
+        parsed = next((g for g in games if g.number == number), None)
+        if parsed is None:
+            raise ValueError(f"There's no game {number} in that LLN.")
+        try:
+            replay(parsed, draft=True)  # every move legal and as written, before the table shows any
+        except LLNParseError as exc:
+            raise ValueError(str(exc)) from None
+        start = data.get("startRound", 1)
+        if not isinstance(start, int) or not 1 <= start <= len(parsed.rounds):
+            raise ValueError(f"Game {number} has rounds 1 to {len(parsed.rounds)}.")
+        speed = data.get("speed", "normal")
+        if speed not in SPEEDS:
+            raise ValueError(f"Unknown speed: {speed!r}")
+        return cls(
+            mode="replay",
+            name=name,
+            seat=None,
+            opponents=list(zip(parsed.players, parsed.strategies)),
+            target_round_wins=parsed.target_round_wins or 3,
+            speed=speed,
+            reveal=bool(data.get("reveal", True)),
+            replay=parsed,
+            start_round=start,
         )
 
 
@@ -309,16 +359,25 @@ class Session:
         self.aborted = threading.Event()
 
         self.observer = TableObserver(self)
-        players = lineup(config, self)
-        self.you: int | None = next(  # None when watching: nobody at the table is the browser
-            (seat for seat, s in enumerate(players.values()) if isinstance(s, Web_Strategy)), None
-        )
-        self.game = Game(
-            players,
-            target_round_wins=config.target_round_wins,
-            observers=self.observer,
-            deck_seed=config.deck_seed,
-        )
+        self.game: Game
+        if config.replay is not None:
+            self.you: int | None = None
+            self.game = ReplayGame(config.replay, config.target_round_wins, draft=True, observers=self.observer)
+            bots = available_bots()
+            for p in self.game.players:  # "Card Counter Bot" on the seat, as in other games
+                if p.strategy.id in bots:
+                    p.strategy.name = bots[p.strategy.id]().name
+        else:
+            players = lineup(config, self)
+            self.you = next(  # None when watching: nobody at the table is the browser
+                (seat for seat, s in enumerate(players.values()) if isinstance(s, Web_Strategy)), None
+            )
+            self.game = Game(
+                players,
+                target_round_wins=config.target_round_wins,
+                observers=self.observer,
+                deck_seed=config.deck_seed,
+            )
         self.thread = threading.Thread(target=self._run, daemon=True)
 
     def start(self) -> None:
@@ -350,6 +409,11 @@ class Session:
     def _run(self) -> None:
         try:
             self.game.play()
+        except ReplayEnded:  # a draft stops before the game is over
+            try:
+                self.emit({"type": "replay_end", "table": self.observer.table()})
+            except GameAborted:
+                pass
         except GameAborted:
             pass
         except Exception as exc:
@@ -479,7 +543,7 @@ class Connection:
 
     def start_game(self, config: TableConfig) -> None:
         self.stop_game()
-        if config.mode == "watch":
+        if config.mode in ("watch", "replay"):
             self.reveal = config.reveal  # spectators choose this on the setup page
         self.session = Session(self.loop, config)
         self.events = []
@@ -499,10 +563,21 @@ class Connection:
         self.running = False
 
     async def pump(self, session: Session) -> None:
-        """Move messages from the game to the browser, at a watchable speed."""
+        """Move messages from the game to the browser, at a watchable speed.
+        A replay that starts in a later round sends the rounds before it at once,
+        as one "catch_up" message with their events (the log's lines)."""
+        catch_up: list[dict] | None = [] if session.config.start_round > 1 else None
         try:
             while True:
                 msg = await session.outbox.get()
+                if catch_up is not None:
+                    if msg.get("table", {}).get("round", 0) < session.config.start_round and msg["type"] != "error":
+                        self.last_table = msg.get("table", self.last_table)
+                        self.events.append(msg)
+                        catch_up.append(msg)
+                        continue
+                    await self.send({"type": "catch_up", "history": catch_up})
+                    catch_up = None
                 await self.unpaused.wait()
 
                 self.last_table = msg.get("table", self.last_table)
@@ -512,7 +587,7 @@ class Connection:
                     self.events.append(msg)
                 await self.send(msg)
 
-                if msg["type"] in ("game_end", "error"):
+                if msg["type"] in ("game_end", "replay_end", "error"):
                     self.running = False
                     await self.send_status()
                     return
@@ -577,6 +652,17 @@ def list_simulations() -> list[dict]:
     return history.list()
 
 
+@app.get("/api/simulations/active")
+def active_simulations() -> list[dict]:
+    """The runs that are queued or running, in brief: cheap enough to poll from
+    every page (the full list reads every saved run). A run that's left this list
+    has finished: GET /api/simulations/{id} says how."""
+    return [
+        {"id": run.id, "status": run.status, "name": run.config.name, "done": run.tally.games, "total": run.config.games}
+        for run in list(history.active.values())
+    ]
+
+
 @app.post("/api/simulations", status_code=201)
 def start_simulation(config: dict = Body(...)) -> dict:
     """Queue a run. Returns it straight away; poll GET /api/simulations/{id} for progress."""
@@ -617,6 +703,58 @@ def delete_simulation(run_id: str) -> None:
     """Cancel a queued or running run, or delete a finished one."""
     if not history.delete(run_id):
         raise HTTPException(404, "No such simulation.")
+
+
+@app.post("/api/lln/check")
+def lln_check(body: dict = Body(...)) -> dict:
+    """The replay page's live check of what's typed: the first error (with its
+    line), whether it's a complete file, and each round's deal (lln/tools.py)."""
+    text = body.get("text")
+    if not isinstance(text, str):
+        raise HTTPException(400, "Send the LLN as text.")
+    if len(text) > MAX_LLN_CHARS:
+        raise HTTPException(400, "That LLN is too long to check.")
+    return check_lln(text)
+
+
+@lru_cache(maxsize=2)
+def _run_lln(run_id: str, size: int) -> tuple[str, list[ParsedGame]]:
+    """A run's LLN text and its games, parsed but not replayed (fast). Keyed on
+    the file size as well, in case a run id is ever reused."""
+    path = history.lln_path(run_id)
+    assert path is not None
+    with bz2.open(path, "rt", encoding="utf-8") as f:
+        text = f.read()
+    return text, parse_text(text)
+
+
+def run_lln(run_id: str) -> tuple[str, list[ParsedGame]]:
+    path = history.lln_path(run_id)
+    if path is None:
+        raise HTTPException(404, "This simulation didn't keep its games.")
+    return _run_lln(run_id, path.stat().st_size)
+
+
+@app.get("/api/simulations/{run_id}/find")
+def find_in_run(run_id: str, move: str, limit: int = 100) -> dict:
+    """Turns in a run's saved games whose LLN move matches the regular
+    expression `move` in full, e.g. "Q#" (someone plays the Princess)."""
+    _, games = run_lln(run_id)
+    try:
+        moments, total = find_turns(games, move, limit=max(1, min(limit, 500)))
+    except re.error as exc:
+        raise HTTPException(400, f"Not a valid pattern: {exc}")
+    return {"total": total, "moments": [m.to_json() for m in moments]}
+
+
+@app.get("/api/simulations/{run_id}/games/{number}")
+def run_game_lln(run_id: str, number: int) -> Response:
+    """One game of a run as an LLN file of its own, for the replay page."""
+    text, _ = run_lln(run_id)
+    game = game_text(text, number)
+    if game is None:
+        raise HTTPException(404, f"This simulation has no game {number}.")
+    return Response(game, media_type="text/plain; charset=utf-8")
 
 
 @app.get("/api/simulations/{run_id}/lln")

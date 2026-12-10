@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Mapping
 
 from .cards import Card
 from .deck import Deck
@@ -14,7 +15,7 @@ from .view import view_for
 class Game:
     def __init__(
         self,
-        players: dict[str, Strategy],
+        players: Mapping[str, Strategy],
         target_round_wins: int = 3,
         observers: Observer | None = None,
         deck_seed: int | str | None = None,

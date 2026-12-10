@@ -17,7 +17,7 @@
 :root {
   /* Core palette: "Moss", beige paper and a muted moss green (picked on /styleguide, Dec 2026) */
   --text: #262620;
-  --text-muted: #6c6a5d;
+  --text-muted: #636156; /* 4.5:1 or more on every light surface, --accent-soft included (WCAG AA) */
   --background: #f1eee5;
   --surface: #faf8f2; /* card faces, raised panels */
   --primary: #4f5e3e; /* moss green for text and lines */
@@ -29,7 +29,23 @@
   --on-primary: #faf8f2; /* text on --primary-fill and on the felt */
   --shadow: 38 38 32; /* RGB channels, used as rgb(var(--shadow) / 45%) */
 
-  /* The Play table's felt (Play.css): a little darker in dark mode, green in both. */
+  /* Each card's own colour, shown only as the triangle in its bottom-left corner (Card.tsx):
+     soft takes on the original game's card backgrounds, the same in both themes (the
+     cards are paper in both). Soft like the rest of Moss: nothing darker than OKLCH
+     lightness .55, saturation at most .12; the hues from the game, lightness and saturation
+     searched for the best separation. Decoration only, the card's number and name say which
+     it is; checked with the dataviz validator: every pair at least 13.4 apart (OKLab x100)
+     to normal eyes, 8.0 with colour blindness. */
+  --card-1: #c89154; /* Guard: ochre */
+  --card-2: #ab645c; /* Priest: terracotta red */
+  --card-3: #b29ad3; /* Baron: lilac */
+  --card-4: #a5cfec; /* Handmaid: light blue */
+  --card-5: #e7d38a; /* Prince: cream gold */
+  --card-6: #6daa97; /* King: sage teal */
+  --card-7: #5273a4; /* Countess: slate blue */
+  --card-8: #fcecf4; /* Princess: pearl blush */
+
+  /* The Play table's felt (the felt utility below): a little darker in dark mode, green in both. */
   --felt-1: #5e6e4a;    /* centre */
   --felt-2: #46543a;    /* edge */
   --felt-glow: 140 156 108; /* RGB channels of the light pool in the middle */
@@ -154,10 +170,10 @@
   --cause-own-2: #725a21;    --cause-own-2-ink: #fff;
   --cause-own-3: #fae2b0;    --cause-own-3-ink: #14130f;
 
-  /* the paper of the playing cards in dark mode (the .card rule below) */
+  /* the paper of the playing cards in dark mode (the .paper rule below) */
   --card-surface: #e6e2d5;
   --card-text: #262620;
-  --card-text-muted: #6c6a5d;
+  --card-text-muted: #636156;
   --card-secondary: #cfc8b6;
   --card-accent: #97a07e;
   --card-accent-soft: #dde1cc;
@@ -165,9 +181,10 @@
   color-scheme: dark;
 }
 
-/* Cards are paper in both themes: inside a card the light palette comes
-   back, with the face dimmed a little so it doesn't glare on the dark page. */
-[data-theme="dark"] .card {
+/* Cards are paper in both themes: inside a card (class "paper", Card.tsx) the
+   light palette comes back, with the face dimmed a little so it doesn't glare
+   on the dark page. */
+[data-theme="dark"] .paper {
   --surface: var(--card-surface);
   --text: var(--card-text);
   --text-muted: var(--card-text-muted);
@@ -268,7 +285,11 @@
   --motion-base: 250ms; /* panels, lifts, toggles */
   --motion-slow: 400ms; /* bars and progress filling up */
   --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1); /* quick start, soft landing */
+}
 
+/* Animations: each --animate-x makes an animate-x class (with its @keyframes).
+   In @theme, or Tailwind doesn't know them. */
+@theme {
   /* Home: the mode cards are dealt in one by one (animate-deal, delay per card) */
   --animate-deal: deal 0.7s var(--motion-ease) backwards;
   @keyframes deal {
@@ -277,14 +298,82 @@
       transform: translateY(60px);
     }
   }
+
+  /* Play table: a soft blink (whose turn it is, "live" in the log) */
+  --animate-blink: blink 1.4s ease-in-out infinite;
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  /* a seat you can target: its ring breathes */
+  --animate-beckon: beckon 1.6s ease-in-out infinite;
+  @keyframes beckon {
+    50% {
+      box-shadow:
+        inset 0 1px 0 rgb(250 250 246 / 10%),
+        0 0 0 4px rgb(250 250 246 / 12%);
+    }
+  }
+  /* the box beside the deck, when it changes */
+  --animate-rise: rise var(--motion-base) ease-out;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
 }
 
-/* Reduced motion (an OS setting): transitions that use the tokens become instant. */
+/* The Play table's felt: green cloth with a light pool in the middle, a dark
+   rim and an engraved line just inside the edge (the ::before). A utility, so
+   it's used as a class: <div className="felt ...">. */
+@utility felt {
+  position: relative;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgb(var(--felt-glow) / 36%), transparent 58%),
+    radial-gradient(ellipse at 50% 45%, var(--felt-1) 0%, var(--felt-2) 78%);
+  box-shadow:
+    inset 0 0 0 2px rgb(0 0 0 / 18%),
+    inset 0 0 60px rgb(0 0 0 / 30%),
+    0 24px 48px -28px rgb(var(--shadow) / 60%);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border-radius: var(--radius-xl);
+    border: 1.5px solid rgb(250 250 246 / 26%);
+    box-shadow:
+      0 1px 0 rgb(0 0 0 / 28%),
+      inset 0 1px 0 rgb(0 0 0 / 28%);
+    pointer-events: none;
+  }
+}
+
+/* Glass on the felt: the seats' background (their border and shadow are
+   classes, so the active and targetable seats can change them). */
+@utility glass {
+  background: linear-gradient(160deg, rgb(250 250 246 / 11%), rgb(250 250 246 / 3%));
+  backdrop-filter: blur(6px);
+}
+
+/* Reduced motion (an OS setting): transitions that use the tokens become instant,
+   and as a safety net every other CSS animation and transition too (shadcn's
+   dialogs, menus, ...). The card flights skip themselves (FlightLayer.tsx). */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 0ms;
     --motion-base: 0ms;
     --motion-slow: 0ms;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -301,19 +390,6 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
-  }
-
-  /* Legacy: Tailwind's reset (preflight) makes headings regular weight. The
-     Play table's .css files (not on Tailwind yet) count on the browser's bold
-     headings, so "revert" brings that back. Delete once the table is
-     converted (roadmap phase 5). */
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-weight: revert;
   }
 }
 

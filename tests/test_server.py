@@ -1,11 +1,16 @@
 """The /ws/play page: full games run through the WebSocket, and the human
 never receives information they couldn't legitimately have."""
 import random
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 import server
+from bots import RandomChoice
+from lln import parse_lln, to_lln
+from stats.sim import simulate
+from lln.writer import generate_turn_line
 
 
 @pytest.fixture(autouse=True)
@@ -299,3 +304,87 @@ def test_burn_taken_only_by_a_prince_on_an_empty_deck():
                 assert prev["deckCount"] == 0 and msg["redrawn"] == table["burn"]
             prev = table
     assert flips > 0  # the case does come up
+
+
+# --- replay: a game from LLN on the table --- #
+
+EXAMPLE = (Path(__file__).resolve().parent.parent / "games" / "example_game_v1.5.lln").read_text(encoding="utf-8")
+
+
+def replay_game(config: dict, end: str = "game_end") -> list[dict]:
+    msgs = []
+    with TestClient(server.app).websocket_connect("/ws/play") as ws:
+        ws.receive_json()  # status
+        ws.send_json({"type": "new_game", "config": {"mode": "replay", **config}})
+        while True:
+            msg = ws.receive_json()
+            if msg["type"] == "status":
+                continue
+            msgs.append(msg)
+            assert msg["type"] not in ("prompt", "error"), msg
+            if msg["type"] == end:
+                return msgs
+
+
+def test_replay_plays_the_file_move_for_move():
+    msgs = replay_game({"lln": EXAMPLE})
+    played = [m["lln"] for m in msgs if m["type"] in ("turn_end", "turn_skipped")]
+    (expected,) = parse_lln(EXAMPLE)
+    assert played == [generate_turn_line(t) for r in expected.rounds for t in r.turns]
+    assert msgs[-1]["winner"] == expected.winner
+    assert msgs[-1]["table"]["youSeat"] is None
+
+
+def test_replay_from_a_later_round_sends_the_earlier_ones_at_once():
+    random.seed(3)
+    players = {"Ann": RandomChoice(), "Ben": RandomChoice(), "Cat": RandomChoice(), "Dan": RandomChoice()}
+    (game,) = simulate(1, players, target_round_wins=2)
+    assert len(game.rounds) >= 3
+    msgs = replay_game({"lln": "\n".join(to_lln([game])), "startRound": 2})
+    assert msgs[0]["type"] == "catch_up"
+    earlier = msgs[0]["history"]
+    assert earlier[0]["type"] == "game_start" and earlier[-1]["type"] == "round_end"
+    assert {m["table"]["round"] for m in earlier} == {0, 1}
+    assert msgs[1]["type"] == "round_start" and msgs[1]["number"] == 2
+
+
+def test_a_draft_replay_stops_where_the_moves_do():
+    draft = """[Version: 1.5]
+[Seat 1: Alice, CardCounter]
+[Seat 2: Bob, RandomChoice]
+[Seat 3: Charlie, NoPrincess]
+[Seat 4: Diane, RandomChoice]
+[Game: 1]
+[Round: 1]
+[Deck: gQgpBHgggpBHPPKC]
+1. Q#
+"""
+    msgs = replay_game({"lln": draft}, end="replay_end")
+    assert [m["lln"] for m in msgs if m["type"] == "turn_end"] == ["1.2. Q#"]
+    assert msgs[-1]["table"]["players"][1]["rejected"]
+    assert msgs[-1]["table"]["players"][1]["strategy"] == "Random Bot"  # the bot's name, not its id
+
+
+@pytest.mark.parametrize(
+    "config, message",
+    [
+        ({"lln": ""}, "No LLN"),
+        ({"lln": "[Version: 1.5]\n[Game: 1]\n"}, "line"),
+        ({"lln": EXAMPLE, "game": 7}, "no game 7"),
+        ({"lln": EXAMPLE, "startRound": 99}, "rounds 1 to"),
+    ],
+)
+def test_bad_replays_are_rejected(config, message):
+    with TestClient(server.app).websocket_connect("/ws/play") as ws:
+        ws.receive_json()
+        ws.send_json({"type": "new_game", "config": {"mode": "replay", **config}})
+        msg = ws.receive_json()
+        assert msg["type"] == "error" and message in msg["message"]
+
+
+def test_lln_check_reports_the_line_of_the_first_problem():
+    client = TestClient(server.app)
+    ok = client.post("/api/lln/check", json={"text": EXAMPLE}).json()
+    assert ok["error"] is None and ok["complete"] and ok["games"][0]["rounds"][0]["burn"]
+    bad = client.post("/api/lln/check", json={"text": EXAMPLE.replace("[Round: 1]", "[Round: x]")}).json()
+    assert bad["error"]["line"] and "number" in bad["error"]["message"]
