@@ -5,8 +5,6 @@ name: Check
 
 on:
   pull_request:
-  push:
-    branches: ["claude/ui-phase-6"] # temporary: to see it run before the PR exists
   workflow_dispatch:
 
 jobs:
