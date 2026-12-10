@@ -1,5 +1,5 @@
-# Runs on every pull request (and by hand from the Actions tab): the Python tests,
-# then the website's formatting, lint, type check and build. A red cross on the PR
+# Runs on every pull request (and by hand from the Actions tab): the Python tests and
+# type check, then the website's formatting, lint, type check and build. A red cross on the PR
 # means one of these failed; the Actions tab shows which and why.
 name: Check
 
@@ -9,7 +9,7 @@ on:
 
 jobs:
   python:
-    name: Python tests
+    name: Python tests and types
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -19,6 +19,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
+      - run: python -m pyright
 
   web:
     name: Website

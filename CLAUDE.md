@@ -58,7 +58,7 @@ A chess-PGN-inspired notation for recording games, currently **LLN 1.5** (the wr
 
 ## Webapp
 
-`python dev.py` starts the game server and Vite together. Every PR runs `.github/workflows/check.yml`: `pytest`, then in `web/` `format:check`, `lint` and `build` (which type-checks); keep them green.
+`python dev.py` starts the game server and Vite together. Every PR runs `.github/workflows/check.yml`: `pytest` and `pyright` (config in `pyrightconfig.json`, standard mode, with `pandas-stubs`), then in `web/` `format:check`, `lint` and `build` (which type-checks); keep them green.
 
 The main workspace. Everything starts on one setup page (`/new`, `web/src/pages/setup/`): a lineup of four bots plus a mode switch. The bot library shows one card per bot family (`family`, `version`, `listed` on each bot, sent by `/api/bots`) with a version dropdown:
 

@@ -3,3 +3,6 @@ uvicorn[standard]
 pandas
 matplotlib
 pytest
+# type checking (pyright, config in pyrightconfig.json); pandas-stubs gives it pandas' real types
+pyright
+pandas-stubs

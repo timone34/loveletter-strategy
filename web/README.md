@@ -16,7 +16,7 @@ npm run format -- src/some/File.tsx   # Prettier on the files you name
 npm run format:check                  # is everything in src/ formatted?
 ```
 
-Every pull request runs `format:check`, `lint` and `build` (plus the Python tests) on GitHub
+Every pull request runs `format:check`, `lint` and `build` (plus the Python tests and `pyright`) on GitHub
 (`.github/workflows/check.yml`); run them before pushing to avoid a red cross. From the project root,
 `python dev.py` starts this dev server together with the game server.
 

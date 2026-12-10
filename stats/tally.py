@@ -327,7 +327,9 @@ def count_round(rh: RoundHistory, counts: list[Counts]) -> None:
         won = turn.seat in rh.winners
 
         # the choice: which of the two cards held was played
-        a, b = sorted((turn.held, turn.drawn), key=lambda c: c.value)  # type: ignore[union-attr]
+        held, drawn = turn.held, turn.drawn
+        assert held is not None and drawn is not None  # a played turn holds two cards
+        a, b = sorted((held, drawn), key=lambda c: c.value)
         key = f"{a.name}|{b.name}|{played.name}"
         me.choices[key] += 1
         me.choice_wins[key] += won

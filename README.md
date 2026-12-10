@@ -29,6 +29,17 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+### Tests and type check
+
+With the virtual environment active (pyright uses the `python` it finds first):
+
+```bash
+python -m pytest -q
+python -m pyright   # settings in pyrightconfig.json
+```
+
+Every pull request runs both on GitHub, plus the website's checks.
+
 ### Watch a single game in the terminal
 
 ```bash
@@ -104,7 +115,7 @@ Runs are saved in `simulations/` (one JSON file per run, plus a compressed `.lln
 | [server.py](server.py) | FastAPI server: the table WebSocket for Play and Watch (`/ws/play`), the bot list and the simulations API (`/api/...`) |
 | [web/](web/) | React + TypeScript + Vite front end |
 | [games/](games/) | Example games recorded in LLN |
-| [.github/workflows/check.yml](.github/workflows/check.yml) | The check on every pull request: `pytest`, then the website's formatting, lint, type check and build |
+| [.github/workflows/check.yml](.github/workflows/check.yml) | The check on every pull request: `pytest` and `pyright`, then the website's formatting, lint, type check and build |
 
 ## Bots
 

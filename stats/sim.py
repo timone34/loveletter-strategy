@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import random
 from collections import deque
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from typing import TYPE_CHECKING
 
 from engine.game import Game
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 def iter_games(
     n: int,
-    players: dict[str, Strategy],
+    players: Mapping[str, Strategy],
     rotate_seats: bool = True,
     obs: Observer | None = None,
     seed: int | str | None = None,
@@ -55,7 +55,7 @@ def iter_games(
 
 def simulate(
     n: int,
-    players: dict[str, Strategy],
+    players: Mapping[str, Strategy],
     rotate_seats: bool = True,
     obs: Observer | None = None,
     seed: int | str | None = None,
