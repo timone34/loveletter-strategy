@@ -69,18 +69,18 @@ export function Card({ id, faceDown, width, className, style, slot }: Props) {
   );
 }
 
-// The card's own colour (--card-1 ... --card-8 in index.css) as a band across
-// the top-right corner. Decoration only: it says nothing the number doesn't.
+// The card's own colour (--card-1 ... --card-8 in index.css) as a triangle in
+// the bottom-left corner. That corner stays in view when cards overlap (each card
+// covers the right side of the one before it, in hands and discard piles), and
+// it's empty paper on every card. Decoration only: it says nothing the number
+// doesn't. -1px: over the card's border, so it runs to the very edge. The
+// gradient is a darker line along the long side, so the pale Princess still shows.
 function Ribbon({ value }: { value: number }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 right-0 size-[42cqw] overflow-hidden rounded-tr-[calc(var(--card-w)*0.05-1px)]"
-    >
-      <span
-        className="absolute top-[12cqw] right-[12cqw] h-[10cqw] w-[80cqw] translate-x-1/2 -translate-y-1/2 rotate-45 bg-(--ribbon) shadow-[inset_0_0_0_0.5cqw_rgb(0_0_0/18%),0_0.5cqw_1.5cqw_rgb(0_0_0/25%)]"
-        style={{ "--ribbon": `var(--card-${value})` } as CSSProperties}
-      />
-    </span>
+      className="pointer-events-none absolute -bottom-px -left-px size-[34cqw] rounded-bl-[calc(var(--card-w)*0.05)] bg-(--ribbon) bg-[linear-gradient(to_top_right,transparent_calc(50%-1.2cqw),rgb(0_0_0/18%)_calc(50%-1.2cqw))] [clip-path:polygon(0_0,0_100%,100%_100%)]"
+      style={{ "--ribbon": `var(--card-${value})` } as CSSProperties}
+    />
   );
 }

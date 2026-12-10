@@ -338,10 +338,12 @@ export default function Styleguide() {
                   <PlayingCard key={c} id={c} width="150px" />
                 ))}
               </div>
-              <Felt className="min-h-64 gap-3 p-5">
-                {(["guard", "priest", "baron", "princess"] as CardId[]).map((c) => (
-                  <PlayingCard key={c} id={c} width="110px" />
-                ))}
+              <Felt className="min-h-64 flex-wrap gap-3 p-5">
+                {(["guard", "priest", "baron", "handmaid", "prince", "king", "countess", "princess"] as CardId[]).map(
+                  (c) => (
+                    <PlayingCard key={c} id={c} width="110px" />
+                  ),
+                )}
                 <PlayingCard faceDown width="110px" />
               </Felt>
             </div>

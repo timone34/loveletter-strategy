@@ -353,6 +353,10 @@ One commit (or a few) per page; delete the page's `.css` file when done.
       card's own colour**, muted takes on the original game's card backgrounds (`--card-1..8` in
       `index.css`, shown in `/styleguide`). Decoration only; checked with the dataviz validator: every
       pair at least 16 apart to normal eyes, 8.4 with colour blindness. Not on Home's mode cards.
+      Moved after testing (owner, 2026-12-10): it was thin, sat inside the card's border, and the
+      top-right corner is what the next card covers in a hand or discard row. Now **a triangle in the
+      bottom-left corner**, to the card's very edge, with a darker line along its long side (so the
+      pale Princess still shows).
 - [x] Seats, deck pile, discard rows, the box beside the deck and the animation layer to Tailwind; every
       `.css` file of the table is gone. `FlightLayer`/`plan.ts` still work off `data-slot`; checked with
       two full Watch games (one with hands revealed) and a Play game driven by the keyboard, with a

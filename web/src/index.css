@@ -29,7 +29,7 @@
   --on-primary: #faf8f2; /* text on --primary-fill and on the felt */
   --shadow: 38 38 32; /* RGB channels, used as rgb(var(--shadow) / 45%) */
 
-  /* Each card's own colour, shown only as the ribbon in its top-right corner (Card.tsx):
+  /* Each card's own colour, shown only as the triangle in its bottom-left corner (Card.tsx):
      muted takes on the original game's card backgrounds, the same in both themes (the
      cards are paper in both). Decoration only, the card's number and name say which it
      is; still checked with the dataviz validator: every pair at least 16 apart (OKLab x100)
