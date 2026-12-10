@@ -28,7 +28,7 @@ export function timePhases(run: RunRecord, stats: Stats, speeds: Record<string, 
   const phases: Phase[] = [
     ...(perf
       ? [
-          { label: "Bots thinking", sec: perf.think, color: "var(--blue-4)", note: "inside the bots' own methods" },
+          { label: "Bots thinking", sec: perf.think, color: "var(--think)", note: "inside the bots' own methods" },
           {
             label: "Engine",
             sec: Math.max(0, timing.playSec - perf.think - mPlaySec),

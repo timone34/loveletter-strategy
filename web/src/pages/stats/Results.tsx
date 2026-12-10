@@ -29,6 +29,7 @@ import { PerformanceSection } from "./Performance";
 import { Card, Kpi } from "./parts";
 import "./charts/charts.css";
 import "./Stats.css";
+import { useDim } from "./charts/focus";
 
 // One simulation's stats (/stats/<id>). While the run is going, useRun polls
 // and every chart redraws with the games so far.
@@ -331,7 +332,7 @@ export default function Results() {
 
               <Card
                 title="Start card"
-                note="Round win rate by the card dealt: how much the deal decides. Shaded against the player's own overall rate (blue = helps, red = hurts)."
+                note="Round win rate by the card dealt: how much the deal decides. Shaded against the player's own overall rate (slate = helps, ochre = hurts)."
               >
                 <StartCardTable rows={rows} />
               </Card>
@@ -395,6 +396,7 @@ export function Progress({ run }: { run: RunRecord }) {
 
 // Every number in one table: the "table view" behind the charts.
 export function NumbersTable({ rows, stats }: { rows: { label: string; color: string; line: Line }[]; stats: Stats }) {
+  const dim = useDim(); // the dashboard's highlight; nothing faded on this page
   return (
     <div className="numbers-wrap">
       <table className="numbers">
@@ -413,8 +415,8 @@ export function NumbersTable({ rows, stats }: { rows: { label: string; color: st
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ label, color, line }) => (
-            <tr key={label}>
+          {rows.map(({ label, color, line }, i) => (
+            <tr key={label} style={{ opacity: dim(i) }}>
               <th scope="row">
                 <span className="swatch" style={{ background: color }} />
                 {label}

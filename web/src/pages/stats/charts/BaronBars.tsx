@@ -5,10 +5,11 @@ import { TipRow } from "./TipRow";
 
 // What happened when each player played a Baron: one 100% bar per player,
 // split into won | tied | protected | lost. Won and lost are the two poles
-// (blue and red), the outcomes where nothing happened are greys in between.
+// (slate and ochre, never a player's colour), the outcomes where nothing
+// happened are greys in between.
 
 const PARTS = [
-  { key: "won", label: "Won", color: "var(--pos)", ink: "var(--pos-ink)", note: "target knocked out" },
+  { key: "won", label: "Won", color: "var(--above-3)", ink: "var(--above-3-ink)", note: "target knocked out" },
   { key: "tied", label: "Tied", color: "var(--grey-1)", ink: "var(--grey-1-ink)", note: "same card, nothing happens" },
   {
     key: "protected",
@@ -17,7 +18,13 @@ const PARTS = [
     ink: "var(--grey-2-ink)",
     note: "target had a Handmaid",
   },
-  { key: "lost", label: "Lost", color: "var(--neg)", ink: "var(--neg-ink)", note: "the Baron's player knocked out" },
+  {
+    key: "lost",
+    label: "Lost",
+    color: "var(--below-3)",
+    ink: "var(--below-3-ink)",
+    note: "the Baron's player knocked out",
+  },
 ] as const;
 
 export function BaronBars({ rows }: { rows: { label: string; color: string; line: Line }[] }) {

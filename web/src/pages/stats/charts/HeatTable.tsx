@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Line } from "../../../sims/types";
 import { useTooltip } from "./hooks";
+import { useDim } from "./focus";
 
 // A table with one row per player (or bot, or seat) and one column per card,
 // every cell shaded. What a cell shows is up to the caller: `cell` returns its
@@ -23,6 +24,7 @@ export function HeatTable({
 }) {
   const tip = useTooltip();
 
+  const dim = useDim();
   return (
     <div className="chart">
       <table className="heat">
@@ -38,8 +40,8 @@ export function HeatTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.label}>
+          {rows.map((row, i) => (
+            <tr key={row.label} style={{ opacity: dim(i) }}>
               <th scope="row">
                 <span className="heat__name">
                   <span className="swatch" style={{ background: row.color }} />

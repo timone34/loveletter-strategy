@@ -3,6 +3,7 @@ import { secs } from "../../../sims/format";
 import { useTooltip, useWidth } from "./hooks";
 import { niceStep } from "./scale";
 import { TipRow } from "./TipRow";
+import { useDim } from "./focus";
 
 // Durations along an x axis, one line per player (or bot, or seat): think time
 // by cycle, by round number, or over the run. Each line is 2px with its 95%
@@ -34,6 +35,7 @@ export function TimeLines({
 }) {
   const { ref: sizeRef, width } = useWidth<HTMLDivElement>();
   const tip = useTooltip();
+  const dim = useDim();
   const [hover, setHover] = useState<number | null>(null);
 
   const w = Math.max(0, width - M.left - M.right);
@@ -98,8 +100,8 @@ export function TimeLines({
   return (
     <div className="chart">
       <div className="legend">
-        {series.map((s) => (
-          <span key={s.label} className="legend__item">
+        {series.map((s, i) => (
+          <span key={s.label} className="legend__item" style={{ opacity: dim(i) }}>
             <span className="swatch" style={{ background: s.color }} />
             {s.label}
           </span>
@@ -126,12 +128,13 @@ export function TimeLines({
                   ),
               )}
 
-              {series.map((s) => (
-                <path key={`b${s.label}`} d={bands(s.points)} fill={s.color} opacity={0.12} />
+              {series.map((s, i) => (
+                <path key={`b${s.label}`} d={bands(s.points)} fill={s.color} opacity={0.12 * dim(i)} />
               ))}
-              {series.map((s) => (
+              {series.map((s, i) => (
                 <path
                   key={`l${s.label}`}
+                  opacity={dim(i)}
                   d={path(s.points)}
                   fill="none"
                   stroke={s.color}
@@ -141,7 +144,7 @@ export function TimeLines({
                 />
               ))}
               {/* a dot on every point, so a line of one point still shows */}
-              {series.map((s) =>
+              {series.map((s, si) =>
                 s.points.map(
                   (p, i) =>
                     p && (
@@ -151,6 +154,7 @@ export function TimeLines({
                         cy={y(p.y)}
                         r={hover === i ? 4 : 2.5}
                         fill={s.color}
+                        opacity={dim(si)}
                       />
                     ),
                 ),

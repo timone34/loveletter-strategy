@@ -5,10 +5,10 @@ import { CAUSE_LABELS } from "../../../sims/causes";
 import { CAUSES, type Cause, type Line } from "../../../sims/types";
 import { useTooltip } from "./hooks";
 import { TipRow } from "./TipRow";
-import { blue } from "./ramps";
+import { shade } from "./ramps";
 
 // How each player lost their rounds: a table with one row per player and one
-// column per cause, every cell shaded on one blue scale (darker = more). The
+// column per cause, every cell shaded on one ink scale (darker = more). The
 // shading is shared by the whole table, so cells compare across players too.
 
 type Mode = "lost" | "all" | "count";
@@ -26,7 +26,7 @@ export function LossTable({ rows }: { rows: { label: string; color: string; line
   };
   const show = (v: number) => (mode === "count" ? count(v) : pct(v));
   const max = Math.max(1e-9, ...rows.flatMap((r) => CAUSES.map((c) => value(r.line, c))));
-  const shade = (v: number) => blue(v, max);
+  const cell = (v: number) => shade(v, max);
 
   return (
     <div className="chart">
@@ -63,7 +63,7 @@ export function LossTable({ rows }: { rows: { label: string; color: string; line
               </th>
               {CAUSES.map((c) => {
                 const v = value(line, c);
-                const [bg, ink] = shade(v);
+                const [bg, ink] = cell(v);
                 const content = (
                   <>
                     <TipRow value={count(line.losses[c])} label={`rounds · ${label}`} />

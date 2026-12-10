@@ -1,5 +1,6 @@
 import { count, pct, secs } from "../../../sims/format";
 import type { Line } from "../../../sims/types";
+import { useDim } from "./focus";
 
 // Think time per turn, one row per player (or bot, or seat): the numbers
 // behind the Performance charts. Median and p95 are read from log buckets
@@ -9,6 +10,7 @@ import type { Line } from "../../../sims/types";
 
 export function PerfTable({ rows }: { rows: { label: string; color: string; line: Line }[] }) {
   const all = rows.reduce((s, r) => s + (r.line.think?.turn.total ?? 0), 0);
+  const dim = useDim();
   return (
     <div className="numbers-wrap">
       <table className="numbers">
@@ -25,11 +27,11 @@ export function PerfTable({ rows }: { rows: { label: string; color: string; line
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ label, color, line }) => {
+          {rows.map(({ label, color, line }, i) => {
             const t = line.think?.turn;
             const share = t && all ? t.total / all : null;
             return (
-              <tr key={label}>
+              <tr key={label} style={{ opacity: dim(i) }}>
                 <th scope="row">
                   <span className="swatch" style={{ background: color }} />
                   {label}

@@ -19,7 +19,7 @@ import { PairChoices } from "./choices";
 import { LossBars } from "./losses";
 import { Caps, Panel, Tile } from "./parts";
 import { DeltaTable, Dumbbell, MeterList } from "./rates";
-import { CARD_NAMES, ofN, pc, pts, useDim, type Row } from "./shared";
+import { CARD_NAMES, ofN, pc, pts, type Row } from "./shared";
 import { TimeStrip } from "./timestrip";
 
 // The dashboard's views, one per tab in the sidebar. Every view gets the same
@@ -34,7 +34,6 @@ const FAIR = 0.25;
 // ---------------------------------------------------------------- Overview
 
 export function OverviewView({ run, stats, rows, group }: ViewProps) {
-  const dim = useDim();
   const ranked = [...rows].sort((x, y) => (y.line.gameWinRate?.p ?? -1) - (x.line.gameWinRate?.p ?? -1));
   const [first, second] = ranked;
   const margin = Math.max(
@@ -93,7 +92,6 @@ export function OverviewView({ run, stats, rows, group }: ViewProps) {
         {stats.convergence && stats.convergence.length > 1 ? (
           <ConvergenceChart
             reference={FAIR}
-            dim={dim}
             games={stats.convergence.map((pt) => pt.games)}
             series={rows.map((r, i) => ({
               label: r.label,

@@ -1,4 +1,3 @@
-import { createContext, useContext } from "react";
 import { GAME_CARDS } from "@/components/cardData";
 import { count } from "@/sims/format";
 import type { Line } from "@/sims/types";
@@ -8,17 +7,9 @@ import type { Line } from "@/sims/types";
 // One line of the page (a player, bot or seat), with its colour and label.
 export type Row = { label: string; sub?: string; color: string; line: Line };
 
-// Which line (player, bot or seat) is highlighted across the dashboard: set by
-// hovering a row in the sidebar's standings, read by every chart, which then
-// fades the other lines. null = nothing highlighted.
-
-export const FocusContext = createContext<number | null>(null);
-
-// The opacity for line i: full when nothing or line i is highlighted.
-export function useDim() {
-  const focus = useContext(FocusContext);
-  return (i: number) => (focus == null || focus === i ? 1 : 0.22);
-}
+// The highlight (hover a row of the standings) lives with the charts, so the
+// older charts follow it too.
+export { FocusContext, useDim } from "../charts/focus";
 
 // A rate from counts, with its 95% Wilson interval: the same interval the
 // server uses for every rate (stats/tally.py), for rates the dashboard works

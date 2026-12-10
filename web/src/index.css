@@ -46,37 +46,44 @@
   --series-3: #199e70;
   --series-4: #9e3f6e;
 
-  /* Good/bad poles and two greys: Baron outcomes; *-ink is the text that reads on it */
-  --pos: #2a78d6;      --pos-ink: #fff;
+  /* Stats colours. The four player colours all sit at medium lightness, so every colour
+     below is either pale or dark: then none of them can be mistaken for a player (checked
+     with the dataviz palette validator against all four, in both themes). *-ink is the
+     text that reads on it.
+     --neg: "rejected" on the play table; two greys for "nothing happened". */
   --neg: #e34948;      --neg-ink: #fff;
   --grey-1: #b9b7ad;   --grey-1-ink: #2a2829;
   --grey-2: #dedcd3;   --grey-2-ink: #2a2829;
 
-  /* Heat tables (pages/stats/charts/ramps.ts): sequential blue, faint -> strong */
-  --blue-0: #eef4fc;   --blue-0-ink: #2a2829;
-  --blue-1: #cde2fb;   --blue-1-ink: #2a2829;
-  --blue-2: #9ec5f4;   --blue-2-ink: #2a2829;
-  --blue-3: #6da7ec;   --blue-3-ink: #2a2829;
-  --blue-4: #3987e5;   --blue-4-ink: #fff;
-  --blue-5: #256abf;   --blue-5-ink: #fff;
-  --blue-6: #184f95;   --blue-6-ink: #fff;
+  /* Heat tables (pages/stats/charts/ramps.ts): sequential, faint -> strong. No hue at all
+     (warm ink), so a cell never reads as a player; darker = more. */
+  --seq-0: #f4f1ec;    --seq-0-ink: #262620;
+  --seq-1: #e5e1d9;    --seq-1-ink: #262620;
+  --seq-2: #cfcac0;    --seq-2-ink: #262620;
+  --seq-3: #b3ada3;    --seq-3-ink: #262620;
+  --seq-4: #8e897e;    --seq-4-ink: #1f1e19;
+  --seq-5: #676359;    --seq-5-ink: #fff;
+  --seq-6: #443f36;    --seq-6-ink: #fff;
 
-  /* Heat tables: diverging, around a neutral middle */
+  /* Better / worse than a reference, around a neutral middle: slate above, ochre below.
+     Also Baron won (--above-3) / lost (--below-3). */
   --neutral: #efeee8;  --neutral-ink: #2a2829;
-  --above-1: #d7e6f9;  --above-1-ink: #2a2829;
-  --above-2: #86b6ef;  --above-2-ink: #2a2829;
-  --above-3: #2a78d6;  --above-3-ink: #fff;
-  --below-1: #f8dad9;  --below-1-ink: #2a2829;
-  --below-2: #ef9a99;  --below-2-ink: #2a2829;
-  --below-3: #d43c3b;  --below-3-ink: #fff;
-  /* how a round was lost: warm grey, slate, ochre, hues no player has (validated) */
-  --cause-showdown: #8c887a; --cause-showdown-ink: #1f1e19;
-  --cause-opp-1: #c4c4d8;    --cause-opp-1-ink: #262620;
-  --cause-opp-2: #8e8eb4;    --cause-opp-2-ink: #1f1e19;
-  --cause-opp-3: #56567f;    --cause-opp-3-ink: #fff;
-  --cause-own-1: #ecd49a;    --cause-own-1-ink: #262620;
-  --cause-own-2: #cfa043;    --cause-own-2-ink: #1f1e19;
-  --cause-own-3: #8f6a14;    --cause-own-3-ink: #fff;
+  --above-1: #e5e6fc;  --above-1-ink: #262620;
+  --above-2: #cacaee;  --above-2-ink: #262620;
+  --above-3: #a8a7df;  --above-3-ink: #262620;
+  --below-1: #f7e6c3;  --below-1-ink: #262620;
+  --below-2: #e3cb99;  --below-2-ink: #262620;
+  --below-3: #cfb070;  --below-3-ink: #262620;
+  /* the bots' share of the run's time (Performance) */
+  --think: #a8a7df;
+  /* how a round was lost: dark warm grey (showdown), slates (opponents' cards), ochres (own cards) */
+  --cause-showdown: #45423c; --cause-showdown-ink: #f1eee5;
+  --cause-opp-1: #e5e6fc;    --cause-opp-1-ink: #262620;
+  --cause-opp-2: #a8a7df;    --cause-opp-2-ink: #262620;
+  --cause-opp-3: #33324e;    --cause-opp-3-ink: #fff;
+  --cause-own-1: #f7e6c3;    --cause-own-1-ink: #262620;
+  --cause-own-2: #cfb070;    --cause-own-2-ink: #262620;
+  --cause-own-3: #594414;    --cause-own-3-ink: #fff;
 
   --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif; /* headings, labels, card letters */
   --font-body: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
@@ -118,34 +125,34 @@
   --series-3: #2fb886;
   --series-4: #cc6aa3;
 
-  --pos: #5598e8;      --pos-ink: #14161a;
   --neg: #ea6463;      --neg-ink: #14161a;
   --grey-1: #6e6d65;   --grey-1-ink: #f1f0ea;
   --grey-2: #45453e;   --grey-2-ink: #f1f0ea;
 
   /* on a dark background "more" means brighter: the ramp runs dark -> light */
-  --blue-0: #1e2733;   --blue-0-ink: #c9d6e6;
-  --blue-1: #1d3350;   --blue-1-ink: #dbe6f4;
-  --blue-2: #1f4675;   --blue-2-ink: #eef4fc;
-  --blue-3: #255c9f;   --blue-3-ink: #fff;
-  --blue-4: #3478cc;   --blue-4-ink: #fff;
-  --blue-5: #5f9de8;   --blue-5-ink: #10141a;
-  --blue-6: #9cc4f3;   --blue-6-ink: #10141a;
+  --seq-0: #292621;    --seq-0-ink: #e8e4d8;
+  --seq-1: #38352e;    --seq-1-ink: #e8e4d8;
+  --seq-2: #4e4a42;    --seq-2-ink: #e8e4d8;
+  --seq-3: #676359;    --seq-3-ink: #f4f1e8;
+  --seq-4: #888379;    --seq-4-ink: #14130f;
+  --seq-5: #aca79d;    --seq-5-ink: #14130f;
+  --seq-6: #d4d0c8;    --seq-6-ink: #14130f;
 
   --neutral: #2c2d27;  --neutral-ink: #e9e8e1;
-  --above-1: #1f3550;  --above-1-ink: #dbe6f4;
-  --above-2: #2a5c99;  --above-2-ink: #fff;
-  --above-3: #6aa6ec;  --above-3-ink: #10141a;
-  --below-1: #4a2524;  --below-1-ink: #f6dcdb;
-  --below-2: #933534;  --below-2-ink: #fff;
-  --below-3: #ec7a79;  --below-3-ink: #1a1010;
-  --cause-showdown: #7a7668; --cause-showdown-ink: #14130f;
-  --cause-opp-1: #36364f;    --cause-opp-1-ink: #e8e4d8;
-  --cause-opp-2: #62628d;    --cause-opp-2-ink: #fff;
-  --cause-opp-3: #a3a3cc;    --cause-opp-3-ink: #14130f;
-  --cause-own-1: #5c4616;    --cause-own-1-ink: #f3e7c8;
-  --cause-own-2: #9c7524;    --cause-own-2-ink: #14130f;
-  --cause-own-3: #dcb65c;    --cause-own-3-ink: #14130f;
+  --above-1: #2e2d44;  --above-1-ink: #e8e4d8;
+  --above-2: #424064;  --above-2-ink: #e8e4d8;
+  --above-3: #595789;  --above-3-ink: #f4f1e8;
+  --below-1: #3f3112;  --below-1-ink: #f3e7c8;
+  --below-2: #5c4717;  --below-2-ink: #f3e7c8;
+  --below-3: #785f28;  --below-3-ink: #fbf3df;
+  --think: #595789;
+  --cause-showdown: #77746e; --cause-showdown-ink: #14130f;
+  --cause-opp-1: #2c2b41;    --cause-opp-1-ink: #e8e4d8;
+  --cause-opp-2: #51507b;    --cause-opp-2-ink: #fff;
+  --cause-opp-3: #d0d0f5;    --cause-opp-3-ink: #14130f;
+  --cause-own-1: #3f3112;    --cause-own-1-ink: #f3e7c8;
+  --cause-own-2: #725a21;    --cause-own-2-ink: #fff;
+  --cause-own-3: #fae2b0;    --cause-own-3-ink: #14130f;
 
   /* the paper of the playing cards in dark mode (the .card rule below) */
   --card-surface: #e6e2d5;

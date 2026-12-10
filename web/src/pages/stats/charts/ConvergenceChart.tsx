@@ -4,6 +4,7 @@ import type { Rate } from "../../../sims/types";
 import { useTooltip, useWidth } from "./hooks";
 import { compact, niceStep, niceTicks } from "./scale";
 import { TipRow } from "./TipRow";
+import { useDim } from "./focus";
 
 // Win rate after every k games: shows whether the run was long enough for the
 // numbers to settle. Each series is a 2px line with its 95% interval as a
@@ -22,13 +23,12 @@ export function ConvergenceChart({
   games,
   series,
   reference,
-  dim,
 }: {
   games: number[];
   series: Series[];
   reference?: number;
-  dim?: (i: number) => number; // opacity of series i (the dashboard's highlight); default all 1
 }) {
+  const dim = useDim(); // the dashboard's highlight; nothing faded elsewhere
   const { ref: sizeRef, width } = useWidth<HTMLDivElement>();
   const tip = useTooltip();
   const [hover, setHover] = useState<number | null>(null);
@@ -135,12 +135,12 @@ export function ConvergenceChart({
 
               <g clipPath="url(#conv-clip)">
                 {series.map((s, i) => (
-                  <path key={`b${s.label}`} d={band(s.points)} fill={s.color} opacity={0.1 * (dim?.(i) ?? 1)} />
+                  <path key={`b${s.label}`} d={band(s.points)} fill={s.color} opacity={0.1 * dim(i)} />
                 ))}
                 {series.map((s, i) => (
                   <path
                     key={`l${s.label}`}
-                    opacity={dim?.(i) ?? 1}
+                    opacity={dim(i)}
                     d={path(s.points)}
                     fill="none"
                     stroke={s.color}
@@ -154,7 +154,7 @@ export function ConvergenceChart({
               {hover != null && <line className="crosshair" x1={x(games[hover])} x2={x(games[hover])} y1={0} y2={h} />}
 
               {ends.map((e) => (
-                <g key={e.s.label} opacity={dim?.(e.i) ?? 1}>
+                <g key={e.s.label} opacity={dim(e.i)}>
                   <title>{e.s.label}</title>
                   <circle cx={w} cy={e.y} r={4} fill={e.s.color} className="ring" />
                   <path className="leader" d={`M${w + 7},${e.y}L${w + 16},${e.labelY}`} />

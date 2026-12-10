@@ -288,9 +288,13 @@ One commit (or a few) per page; delete the page's `.css` file when done.
         Barons as one panel (outcomes, and the card kept beside it with its win rate), the card dealt as
         bars per card, card choices as one row per pair, think time on a log strip. Loss causes have their
         own colours (`--cause-*`: warm grey, slate, ochre) so no segment looks like a player. Owner liked the
-        layout; first critical pass done. Still old inside: histograms, time lines and heat tables (they
-        don't follow the highlight yet). Known: `--pos`/`--above-3` equal player 1's blue, so the classic
-        page's blue/red charts clash with the players; fix with the stats palette in this phase.
+        layout; first critical pass done. Every per-line chart and table follows the highlight
+        (`charts/focus.ts`; the classic page provides none, so nothing fades there). Stats palette: the
+        player colours are all mid-lightness, so every other chart colour is pale or dark and checked
+        against all four with the dataviz validator (both themes): heat tables shade in warm ink
+        (`--seq-*`), better/worse is slate/ochre (`--above-*`/`--below-*`, also Baron won/lost), bots'
+        think time is `--think`. `--pos` is gone; `--neg` stays for the play table. Still old inside: the
+        histograms.
 - [ ] Play table last (phase 5)
 
 ### Phase 5: Play / Watch table `[ ]`

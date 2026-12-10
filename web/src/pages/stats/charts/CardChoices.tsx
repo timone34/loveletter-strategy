@@ -5,7 +5,7 @@ import { count, pct } from "../../../sims/format";
 import type { Line } from "../../../sims/types";
 import { useTooltip } from "./hooks";
 import { TipRow } from "./TipRow";
-import { EMPTY, blue, diverging } from "./ramps";
+import { EMPTY, diverging, shade } from "./ramps";
 
 // Which card a player plays from each pair of cards held. One 8x8 grid for one
 // player at a time: the cell in row R, column C is about holding R and C.
@@ -13,7 +13,7 @@ import { EMPTY, blue, diverging } from "./ramps";
 //                    of the same pair add up to 100%.
 //   "Won the round"  how often the round was won after playing R from that
 //                    pair, shaded against the player's overall round win rate:
-//                    blue = better than usual, red = worse. Read along a column
+//                    slate = better than usual, ochre = worse. Read along a column
 //                    to see the best card to play with C in hand.
 // The diagonal is holding two of the same card (no real choice).
 
@@ -113,7 +113,7 @@ export function CardChoices({ rows }: { rows: Row[] }) {
                 if (mode === "played" && total > 0) {
                   const share = r === c ? 1 : mine.n / total;
                   text = r === c ? "=" : pct(share, 0);
-                  [bg, ink] = r === c ? ["var(--background)", "var(--text-muted)"] : blue(share, 1);
+                  [bg, ink] = r === c ? ["var(--background)", "var(--text-muted)"] : shade(share, 1);
                 } else if (mode === "won" && mine.n > 0) {
                   const rate = mine.wins / mine.n;
                   text = pct(rate, 0);

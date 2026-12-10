@@ -2,7 +2,7 @@ import { GAME_CARDS } from "../../../components/cardData";
 import { count, pct } from "../../../sims/format";
 import { HeatTable, type HeatRow } from "./HeatTable";
 import { TipRow } from "./TipRow";
-import { blue, diverging } from "./ramps";
+import { diverging, shade } from "./ramps";
 
 // Two per-card tables built on HeatTable.
 
@@ -10,7 +10,7 @@ const COLUMNS = GAME_CARDS.map((c) => ({ key: c.name, label: c.name, title: `${c
 const MIN_N = 20; // fewer rounds/Barons than this: shown, but not shaded (too noisy)
 
 // Round win rate by the card a player was dealt, shaded against that player's
-// own round win rate: blue = this deal helps them, red = it hurts.
+// own round win rate: slate = this deal helps them, ochre = it hurts.
 export function StartCardTable({ rows }: { rows: HeatRow[] }) {
   const diff = (row: HeatRow, card: string) => {
     const s = row.line.startCard[card];
@@ -58,7 +58,7 @@ export function BaronByCardTable({ rows }: { rows: HeatRow[] }) {
         const compared = o ? o.won + o.tied + o.lost : 0;
         if (!o || compared + o.protected === 0) return null;
         const rate = compared ? o.won / compared : 0;
-        const [bg, ink] = compared >= MIN_N ? blue(rate, 1) : ["var(--background)", "var(--text-muted)"];
+        const [bg, ink] = compared >= MIN_N ? shade(rate, 1) : ["var(--background)", "var(--text-muted)"];
         return {
           text: compared ? pct(rate, 0) : "–",
           bg,
@@ -68,9 +68,9 @@ export function BaronByCardTable({ rows }: { rows: HeatRow[] }) {
               <div className="tip__title">
                 {row.label}: Baron played, kept a {card}
               </div>
-              <TipRow color="var(--pos)" value={count(o.won)} label="won" />
+              <TipRow color="var(--above-3)" value={count(o.won)} label="won" />
               <TipRow color="var(--grey-1)" value={count(o.tied)} label="tied" />
-              <TipRow color="var(--neg)" value={count(o.lost)} label="lost" />
+              <TipRow color="var(--below-3)" value={count(o.lost)} label="lost" />
               <TipRow color="var(--grey-2)" value={count(o.protected)} label="target protected" />
             </>
           ),
