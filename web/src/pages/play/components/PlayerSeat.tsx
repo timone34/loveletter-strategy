@@ -18,6 +18,7 @@ type Props = {
   zoom?: "down" | "up"; // which way face-up cards grow on hover (up for seats along the bottom)
   onPickCard?: (index: number) => void; // set while you're choosing a card
   pickable?: boolean[];
+  picked?: number | null; // the card you chose, while you pick its target or guess
   onTarget?: () => void; // set while you're choosing a target and this seat is one
   dealer?: boolean; // this player dealt the round: shows the dealer button
 };
@@ -44,6 +45,7 @@ export function PlayerSeat({
   zoom = variant === "you" ? "up" : "down",
   onPickCard,
   pickable,
+  picked,
   onTarget,
   dealer,
 }: Props) {
@@ -169,6 +171,7 @@ export function PlayerSeat({
             slot={`s${player.seat}-h`}
             onPick={onPickCard}
             pickable={pickable}
+            picked={picked}
             zoom={zoom}
           />
         )}

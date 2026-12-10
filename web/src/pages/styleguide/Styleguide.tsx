@@ -333,7 +333,7 @@ export default function Styleguide() {
 
           <Section title="Cards and felt" note="The playing cards on the page and on the Play table.">
             <div className="grid gap-6 lg:grid-cols-[auto_1fr]">
-              <div className="flex gap-4">
+              <div className="flex items-start gap-4">
                 {(["play", "simulate", "stats"] as CardId[]).map((c) => (
                   <PlayingCard key={c} id={c} width="150px" />
                 ))}

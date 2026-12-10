@@ -340,6 +340,7 @@ export default function Play() {
                   dealer={you.seat === table?.dealer}
                   onPickCard={cardPrompt ? game.choose : undefined}
                   pickable={cardPrompt?.playable}
+                  picked={game.picked}
                   onTarget={onTarget(you.seat)}
                 />
               )}

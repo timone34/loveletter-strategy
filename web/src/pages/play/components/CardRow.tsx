@@ -11,6 +11,7 @@ type Props = {
   className?: string;
   onPick?: (index: number) => void; // makes the cards clickable
   pickable?: boolean[]; // per card; missing = pickable
+  picked?: number | null; // the card you chose: stays raised while you pick its target or guess
   slot?: string; // card i gets data-slot `${slot}${i}`, e.g. "s2-h" -> "s2-h0" (see motion/plan.ts)
 };
 
@@ -18,6 +19,10 @@ const ZOOM = {
   down: "origin-top cursor-zoom-in hover:relative hover:z-5 hover:scale-180 hover:shadow-[0_26px_40px_-18px_rgb(0_0_0/60%)]",
   up: "origin-bottom cursor-zoom-in hover:relative hover:z-5 hover:-translate-y-2 hover:scale-130 hover:shadow-[0_26px_40px_-18px_rgb(0_0_0/60%)]",
 };
+
+// the card you chose, held up while you pick its target or guess
+const PICKED =
+  "relative z-5 -translate-y-4 scale-106 shadow-[0_28px_40px_-18px_rgb(var(--shadow)/0.5),0_0_34px_-2px_rgb(250_250_246/60%)]";
 
 // a card you can play: a soft glow behind it, lifting on hover or focus
 const PICK =
@@ -36,6 +41,7 @@ export function CardRow({
   className = "",
   onPick,
   pickable,
+  picked,
   slot,
 }: Props) {
   const style = { "--card-w": width, "--overlap": overlap } as CSSProperties;
@@ -55,7 +61,7 @@ export function CardRow({
             faceDown={id === null}
             width={width}
             slot={slot && `${slot}${i}`}
-            className={id !== null && zoom && !onPick ? ZOOM[zoom] : undefined}
+            className={i === picked ? PICKED : id !== null && zoom && !onPick ? ZOOM[zoom] : undefined}
           />
         );
         if (fit)

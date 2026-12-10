@@ -334,8 +334,8 @@ function CardChip({ letter }: { letter: string | null }) {
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-foreground">
       <span
         className="grid size-4 place-items-center rounded-sm font-mono text-tiny font-bold ring-1 ring-black/15"
-        // dark letters on the light ribbons, white on Priest red, King teal and Countess blue
-        style={{ background: `var(--card-${card.value})`, color: [2, 6, 7].includes(card.value) ? "#fff" : "#1d1f17" }}
+        // dark letters on the light colours, white on Priest red and Countess blue
+        style={{ background: `var(--card-${card.value})`, color: [2, 7].includes(card.value) ? "#fff" : "#1d1f17" }}
       >
         {card.letter}
       </span>

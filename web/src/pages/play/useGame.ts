@@ -52,6 +52,9 @@ function reseen(feed: FeedEntry[], history: EventMessage[]): FeedEntry[] {
 export function useGame() {
   const [table, setTable] = useState<TableView | null>(null);
   const [prompt, setPrompt] = useState<Prompt | null>(null);
+  // the card you chose (index in your hand) while the server asks for its target
+  // or guess: it stays raised until it's played, or you go back
+  const [picked, setPicked] = useState<number | null>(null);
   const [feed, setFeed] = useState<FeedEntry[]>([]); // this game's events, oldest first
   const [flip, setFlip] = useState<FlipEvent | null>(null);
   const [winner, setWinner] = useState<number | null>(null);
@@ -131,7 +134,8 @@ export function useGame() {
           return;
       }
 
-      // everything else is a game event
+      // everything else is a game event (your picked card has been played by now)
+      setPicked(null);
       const entry = toEntry(msg, ++seq.current, lastTable.current);
       const event = entry.event;
       lastTable.current = entry.table;
@@ -157,6 +161,7 @@ export function useGame() {
   const newGame = useCallback(
     (config: TableConfig) => {
       setPrompt(null);
+      setPicked(null);
       setWinner(null);
       setEnded(false);
       setError(null);
@@ -176,14 +181,16 @@ export function useGame() {
   // answer the current prompt with an index into prompt.options
   const choose = useCallback(
     (index: number) => {
+      if (prompt?.kind === "card") setPicked(index);
       setPrompt(null);
       send({ type: "choice", index });
     },
-    [send],
+    [send, prompt],
   );
 
   // "Back" on a target or guess prompt: the server asks for a card again
   const cancel = useCallback(() => {
+    setPicked(null);
     setPrompt(null);
     send({ type: "cancel" });
   }, [send]);
@@ -195,6 +202,7 @@ export function useGame() {
   return {
     table,
     prompt,
+    picked,
     feed,
     latest,
     flip,

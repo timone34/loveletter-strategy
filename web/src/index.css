@@ -30,18 +30,20 @@
   --shadow: 38 38 32; /* RGB channels, used as rgb(var(--shadow) / 45%) */
 
   /* Each card's own colour, shown only as the triangle in its bottom-left corner (Card.tsx):
-     muted takes on the original game's card backgrounds, the same in both themes (the
-     cards are paper in both). Decoration only, the card's number and name say which it
-     is; still checked with the dataviz validator: every pair at least 16 apart (OKLab x100)
-     to normal eyes, 8.4 with colour blindness. */
-  --card-1: #c27a28; /* Guard: ochre */
-  --card-2: #a23c33; /* Priest: red */
-  --card-3: #9f72b8; /* Baron: purple */
-  --card-4: #7fb0d6; /* Handmaid: light blue */
-  --card-5: #e3c873; /* Prince: cream gold */
-  --card-6: #4f8a7c; /* King: teal */
-  --card-7: #2a5a9e; /* Countess: blue */
-  --card-8: #f1eef4; /* Princess: pearl */
+     soft takes on the original game's card backgrounds, the same in both themes (the
+     cards are paper in both). Soft like the rest of Moss: nothing darker than OKLCH
+     lightness .55, saturation at most .12; the hues from the game, lightness and saturation
+     searched for the best separation. Decoration only, the card's number and name say which
+     it is; checked with the dataviz validator: every pair at least 13.4 apart (OKLab x100)
+     to normal eyes, 8.0 with colour blindness. */
+  --card-1: #c89154; /* Guard: ochre */
+  --card-2: #ab645c; /* Priest: terracotta red */
+  --card-3: #b29ad3; /* Baron: lilac */
+  --card-4: #a5cfec; /* Handmaid: light blue */
+  --card-5: #e7d38a; /* Prince: cream gold */
+  --card-6: #6daa97; /* King: sage teal */
+  --card-7: #5273a4; /* Countess: slate blue */
+  --card-8: #fcecf4; /* Princess: pearl blush */
 
   /* The Play table's felt (the felt utility below): a little darker in dark mode, green in both. */
   --felt-1: #5e6e4a;    /* centre */
