@@ -39,6 +39,10 @@ const FIXED: Token[] = [
   { name: "--series-2", use: "Player 2" },
   { name: "--series-3", use: "Player 3" },
   { name: "--series-4", use: "Player 4" },
+  ...["Guard", "Priest", "Baron", "Handmaid", "Prince", "King", "Countess", "Princess"].map((card, i) => ({
+    name: `--card-${i + 1}`,
+    use: `${card} ribbon`,
+  })),
   { name: "--warn-bg", use: "Warning" },
   { name: "--error-text", use: "Error" },
 ];
@@ -127,7 +131,7 @@ export default function Styleguide() {
             <Swatches tokens={CORE} deps={deps} />
           </Section>
 
-          <Section title="Fixed colours" note="Players keep their colours everywhere, whatever the palette.">
+          <Section title="Fixed colours" note="Players and cards keep their colours everywhere, whatever the palette.">
             <Swatches tokens={FIXED} deps={deps} />
           </Section>
 

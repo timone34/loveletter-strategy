@@ -90,7 +90,7 @@ function RunningDot() {
 // The theme menu: the button shows the current choice's icon; the menu
 // (shadcn DropdownMenu: keyboard, Escape and click-outside built in) picks
 // Light / Dark / System.
-function ThemeMenu() {
+export function ThemeMenu() {
   const { choice, setChoice } = useTheme();
   return (
     <DropdownMenu>

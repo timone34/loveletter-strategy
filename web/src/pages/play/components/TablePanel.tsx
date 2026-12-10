@@ -4,7 +4,6 @@ import { Card } from "../../../components/Card";
 import { CARD_BY_ID } from "../../../components/cardData";
 import type { FeedEntry, GameStatus } from "../useGame";
 import type { Prompt, TableView } from "../types";
-import "./TablePanel.css";
 
 type Props = {
   table: TableView | null;
@@ -30,12 +29,15 @@ export function TablePanel(props: Props) {
   if (!status.connected) {
     return (
       <Panel title="Can't reach the game server">
-        <p className="panel__text">
-          Start it from the project root with <code className="panel__code">uvicorn server:app --port 8000</code>, then
-          try again.
+        <p className={TEXT}>
+          Start it from the project root with{" "}
+          <code className="rounded-sm bg-black/25 px-1.5 py-0.5 font-mono text-label whitespace-nowrap">
+            uvicorn server:app --port 8000
+          </code>
+          , then try again.
         </p>
-        <div className="panel__options">
-          <button type="button" className="panel__option" onClick={props.onReconnect}>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" className={OPTION} onClick={props.onReconnect}>
             Try again
           </button>
         </div>
@@ -46,12 +48,12 @@ export function TablePanel(props: Props) {
   if (error) {
     return (
       <Panel title="Something went wrong">
-        <p className="panel__text">{error}</p>
-        <div className="panel__options">
-          <button type="button" className="panel__option" onClick={props.onNewGame}>
+        <p className={TEXT}>{error}</p>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" className={OPTION} onClick={props.onNewGame}>
             New game
           </button>
-          <button type="button" className="panel__option" onClick={props.onSettings}>
+          <button type="button" className={OPTION} onClick={props.onSettings}>
             Table settings
           </button>
         </div>
@@ -66,8 +68,8 @@ export function TablePanel(props: Props) {
     const name = winner === table.youSeat ? "You win" : `${table.players[winner].name} wins`;
     return (
       <Panel title={`${name} the game!`}>
-        <div className="panel__options">
-          <button type="button" className="panel__option" onClick={props.onNewGame}>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" className={OPTION} onClick={props.onNewGame}>
             {props.watching ? "Watch another" : "Play again"}
           </button>
         </div>
@@ -78,16 +80,16 @@ export function TablePanel(props: Props) {
   if (!status.running) {
     return (
       <Panel title="Ready when you are">
-        <p className="panel__text">
+        <p className={TEXT}>
           {props.watching
             ? `${listNames(props.opponents)} are ready to play.`
             : `${listNames(props.opponents)} are waiting for a fourth.`}
         </p>
-        <div className="panel__options">
-          <button type="button" className="panel__option" onClick={props.onNewGame}>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" className={OPTION} onClick={props.onNewGame}>
             New game
           </button>
-          <button type="button" className="panel__option" onClick={props.onSettings}>
+          <button type="button" className={OPTION} onClick={props.onSettings}>
             Table settings
           </button>
         </div>
@@ -101,8 +103,8 @@ export function TablePanel(props: Props) {
   if (status.paused) {
     return (
       <Panel title="Paused">
-        <div className="panel__options">
-          <button type="button" className="panel__option" onClick={props.onResume}>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" className={OPTION} onClick={props.onResume}>
             Resume
           </button>
         </div>
@@ -119,7 +121,7 @@ function PromptPanel({ prompt, table, onChoose, onCancel }: PromptProps) {
   // "Back": choose another card instead (Esc or Backspace)
   const back = prompt.kind !== "card" && prompt.cancellable && (
     <Hint text="Pick another card (Esc)">
-      <button type="button" className="panel__back" onClick={onCancel}>
+      <button type="button" className={BACK} onClick={onCancel}>
         ← Back
       </button>
     </Hint>
@@ -129,7 +131,7 @@ function PromptPanel({ prompt, table, onChoose, onCancel }: PromptProps) {
     case "card":
       return (
         <Panel title="Your move">
-          <p className="panel__text">
+          <p className={TEXT}>
             {prompt.forced
               ? "You hold the Countess with a King or Prince, so the Countess must be played."
               : "Click a card in your hand to play it, or press 1 or 2."}
@@ -140,13 +142,13 @@ function PromptPanel({ prompt, table, onChoose, onCancel }: PromptProps) {
     case "target":
       return (
         <Panel title={`Who gets your ${CARD_BY_ID[prompt.card].name}?`}>
-          <p className="panel__text">Click a player, or press their number.</p>
-          <div className="panel__options">
+          <p className={TEXT}>Click a player, or press their number.</p>
+          <div className="flex flex-wrap gap-1.5">
             {prompt.options.map((seat, i) => {
               const p = table.players[seat];
               return (
-                <button key={seat} type="button" className="panel__option" onClick={() => onChoose(i)}>
-                  <kbd className="panel__key">{i + 1}</kbd>
+                <button key={seat} type="button" className={OPTION} onClick={() => onChoose(i)}>
+                  <kbd className={KEY}>{i + 1}</kbd>
                   {seat === table.youSeat ? "Yourself" : p.name}
                   {p.protected && <small>protected</small>}
                 </button>
@@ -161,11 +163,11 @@ function PromptPanel({ prompt, table, onChoose, onCancel }: PromptProps) {
       const target = table.players[prompt.target].name;
       return (
         <Panel title={`What is ${target} holding?`}>
-          <div className="panel__options">
+          <div className="flex flex-wrap gap-1.5">
             {prompt.options.map((id, i) => (
-              <button key={id} type="button" className="panel__option" onClick={() => onChoose(i)}>
+              <button key={id} type="button" className={OPTION} onClick={() => onChoose(i)}>
                 {/* the key is the card's value: 2 = Priest ... 8 = Princess */}
-                <kbd className="panel__key">{CARD_BY_ID[id].value}</kbd>
+                <kbd className={KEY}>{CARD_BY_ID[id].value}</kbd>
                 {CARD_BY_ID[id].name}
               </button>
             ))}
@@ -201,7 +203,7 @@ function RoundSummary({ round, winners, showdown, table }: Summary) {
   if (!showdown || showdown.type !== "showdown") {
     return (
       <Panel title={title}>
-        <p className="panel__text">Last one standing.</p>
+        <p className={TEXT}>Last one standing.</p>
       </Panel>
     );
   }
@@ -209,16 +211,23 @@ function RoundSummary({ round, winners, showdown, table }: Summary) {
   const tied = Object.keys(showdown.discard_totals).length > 0;
   return (
     <Panel title={title}>
-      <p className="panel__text">
+      <p className={TEXT}>
         {tied ? "A tie at the showdown, so the discards decided." : "The highest card at the showdown."}
       </p>
-      <div className="panel__hands">
+      <div className="flex flex-wrap gap-3.5">
         {Object.entries(showdown.contender_hands).map(([seat, card]) => {
           const s = Number(seat);
           const won = winners.includes(s);
           return (
-            <figure key={seat} className={won ? "panel__hand panel__hand--won" : "panel__hand"}>
-              <Card id={card} width="56px" />
+            <figure
+              key={seat}
+              className={`m-0 flex flex-col items-center gap-1.5 text-tiny ${won ? "font-bold text-(--on-primary)" : "text-[rgb(250_250_246/70%)]"}`}
+            >
+              <Card
+                id={card}
+                width="56px"
+                className={won ? "shadow-[0_0_0_2px_var(--on-primary),0_12px_24px_-12px_rgb(0_0_0/55%)]" : undefined}
+              />
               <figcaption>
                 {name(s)}
                 {tied && showdown.discard_totals[seat] !== undefined && (
@@ -238,11 +247,27 @@ function listNames(names: string[]): string {
   return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
+// A dark glass box on the felt; it rises in whenever its title changes.
 function Panel({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="panel" role="region" aria-label={title}>
-      <h2 className="panel__title">{title}</h2>
+    <div
+      key={title}
+      className="flex max-w-[340px] animate-rise flex-col gap-3 justify-self-start rounded-xl border border-[rgb(250_250_246/22%)] bg-[rgb(var(--shadow)/26%)] px-4.5 pt-4 pb-4.5 text-(--on-primary) shadow-[0_14px_30px_-20px_rgb(0_0_0/55%)] backdrop-blur-md motion-reduce:animate-none"
+      role="region"
+      aria-label={title}
+    >
+      <h2 className="text-body leading-tight font-semibold tracking-[-0.02em]">{title}</h2>
       {children}
     </div>
   );
 }
+
+// light text and controls on the felt (the same in both themes)
+const TEXT = "text-label leading-normal text-[rgb(250_250_246/78%)]";
+const OPTION =
+  "inline-flex items-baseline gap-1.5 rounded-full border border-[rgb(250_250_246/35%)] bg-[rgb(250_250_246/10%)] px-3.5 py-1.5 text-label font-semibold text-(--on-primary) outline-none transition-colors duration-(--motion-fast) hover:bg-(--surface) hover:text-(--primary) focus-visible:bg-(--surface) focus-visible:text-(--primary) [&_small]:text-tiny [&_small]:font-medium [&_small]:opacity-70";
+const BACK =
+  "self-start py-0.5 text-label text-[rgb(250_250_246/70%)] outline-none hover:text-(--on-primary) hover:underline focus-visible:text-(--on-primary) focus-visible:underline";
+// the number key that picks this option (handled in Play.tsx)
+const KEY =
+  "inline-grid min-w-[1.1rem] place-items-center rounded-[4px] border border-current px-0.5 text-tiny leading-[1.1rem] opacity-60";

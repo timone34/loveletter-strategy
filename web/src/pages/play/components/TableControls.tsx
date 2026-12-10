@@ -19,7 +19,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Speed } from "../config";
 import type { GameStatus } from "../useGame";
-import "./TableControls.css";
 
 type Props = {
   status: GameStatus;
@@ -49,7 +48,7 @@ export function TableControls(props: Props) {
   const { status } = props;
 
   return (
-    <div className="controls" role="toolbar" aria-label="Table controls">
+    <div className="flex flex-none items-center gap-1.5" role="toolbar" aria-label="Table controls">
       <Button type="button" className="rounded-full" onClick={props.onNewGame} disabled={!status.connected}>
         <RotateCcw aria-hidden="true" /> New game
       </Button>

@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from "motion/react";
 import { Card } from "../../../components/Card";
 import type { FeedEntry } from "../useGame";
 import { planMotion, type Badge, type Flight, type MotionPlan } from "./plan";
-import "./FlightLayer.css";
 
 // One event to animate: the newest one while live, or one step through the
 // log while browsing.
@@ -17,7 +16,7 @@ export type MotionStep = {
 type Rects = Map<string, DOMRect>; // data-slot / data-seat -> where it is on screen
 
 type Ghost = Flight & { id: number; start: DOMRect; end: DOMRect };
-type Pop = Badge & { id: number; rect: DOMRect };
+type Pop = Badge & { id: number; rect: DOMRect; row: number };
 
 type Props = {
   step: MotionStep | null; // null: nothing to animate
@@ -66,11 +65,15 @@ export function FlightLayer({ step, root, dim = false }: Props) {
         const start = (f.from === "deck" ? now : old).get(f.from);
         const end = (f.kind === "peek" ? old : now).get(f.to);
         if (start && end) ghosts.push({ ...f, id: ++ids.current, start, end });
+        // while developing: a flight whose slot isn't on the table is skipped silently, so say so
+        else if (import.meta.env.DEV) console.warn(`flight skipped: no slot ${start ? f.to : f.from}`, f);
       }
       const pops: Pop[] = [];
       for (const b of plan.badges) {
         const rect = now.get(`seat${b.seat}`);
-        if (rect) pops.push({ ...b, id: ++ids.current, rect });
+        // a seat's second word ("Rejected" after "Baron? Yes!") goes under the first, not on top of it
+        const row = pops.filter((p) => p.seat === b.seat).length;
+        if (rect) pops.push({ ...b, id: ++ids.current, rect, row });
       }
       next = { seq: step.key, ghosts, pops };
     } else if (!plan && (active.ghosts.length || active.pops.length)) {
@@ -101,7 +104,12 @@ export function FlightLayer({ step, root, dim = false }: Props) {
     <>
       {css && <style>{css}</style>}
       {current && (
-        <div className={dim ? "flights flights--past" : "flights"} aria-hidden="true">
+        // fixed to the viewport: the ghosts' start and end are measured with getBoundingClientRect().
+        // While browsing the log it takes the felt's dimmed look (--past-filter, Play.tsx).
+        <div
+          className={`pointer-events-none fixed inset-0 z-50 ${dim ? "[filter:var(--past-filter)]" : ""}`}
+          aria-hidden="true"
+        >
           {current.ghosts.map((g) => (
             <GhostCard key={g.id} ghost={g} beat={beat} onDone={() => land(g.id)} />
           ))}
@@ -127,6 +135,9 @@ function measure(root: HTMLElement | null): Rects {
   return rects;
 }
 
+// each face of a ghost: hidden when turned away, so a 180° turn shows the other
+const FACE = "backface-hidden shadow-[0_24px_40px_-18px_rgb(0_0_0/55%)]";
+
 // One card in flight: positioned at its start, moved with x/y and scaled to
 // the destination's size. Two faces back to back (CSS backface-visibility),
 // so turning it 180° shows the other one.
@@ -149,7 +160,7 @@ function GhostCard({ ghost, beat, onDone }: { ghost: Ghost; beat: number; onDone
   const width = `${start.width}px`;
   return (
     <motion.div
-      className="flight"
+      className="fixed origin-top-left perspective-[900px]"
       style={{ left: start.left, top: start.top, width: start.width }}
       initial={{ x: 0, y: 0, scale: 1 }}
       animate={target}
@@ -157,23 +168,18 @@ function GhostCard({ ghost, beat, onDone }: { ghost: Ghost; beat: number; onDone
       onAnimationComplete={onDone}
     >
       <motion.div
-        className="flight__turn"
+        className="relative transform-3d"
         initial={{ rotateY: 0 }}
         animate={{ rotateY: flips ? turn : 0 }}
         transition={{ ...timing, times }}
       >
-        <Card
-          id={ghost.fromCard ?? undefined}
-          faceDown={ghost.fromCard === null}
-          width={width}
-          className="flight__face"
-        />
+        <Card id={ghost.fromCard ?? undefined} faceDown={ghost.fromCard === null} width={width} className={FACE} />
         {flips && (
           <Card
             id={ghost.toCard ?? undefined}
             faceDown={ghost.toCard === null}
             width={width}
-            className="flight__face flight__face--back"
+            className={`${FACE} absolute inset-0 rotate-y-180`}
           />
         )}
       </motion.div>
@@ -181,13 +187,20 @@ function GhostCard({ ghost, beat, onDone }: { ghost: Ghost; beat: number; onDone
   );
 }
 
+// a word over a seat: good news, bad news, or just what happened
+const TONE: Record<Pop["tone"], string> = {
+  good: "bg-(--surface) text-(--primary)",
+  bad: "bg-(--neg) text-(--neg-ink)",
+  neutral: "bg-[rgb(30_32_22/82%)] text-(--on-primary)",
+};
+
 // A word popping up over a seat: "Rejected", "Priest? No", "Wins the round".
 function BadgePop({ pop, beat, onDone }: { pop: Pop; beat: number; onDone: () => void }) {
   const { rect } = pop;
   return (
     <motion.div
-      className={`flight-badge flight-badge--${pop.tone}`}
-      style={{ left: rect.left + rect.width / 2, top: rect.top + rect.height / 2 }}
+      className={`fixed rounded-full px-3.5 py-1.5 text-small font-bold tracking-[-0.01em] whitespace-nowrap shadow-[0_12px_28px_-12px_rgb(0_0_0/60%)] ${TONE[pop.tone]}`}
+      style={{ left: rect.left + rect.width / 2, top: rect.top + rect.height / 2 + pop.row * 44 }}
       initial={{ opacity: 0, scale: 0.6, x: "-50%", y: "-50%" }}
       animate={{ opacity: [0, 1, 1, 0], scale: [0.6, 1.08, 1, 0.96] }}
       transition={{ delay: pop.delay * beat, duration: Math.max(1.4, 3 * beat), times: [0, 0.15, 0.8, 1] }}

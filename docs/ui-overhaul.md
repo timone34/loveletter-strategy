@@ -336,22 +336,37 @@ One commit (or a few) per page; delete the page's `.css` file when done.
       in phase 5.
 - [ ] Play table last (phase 5)
 
-### Phase 5: Play / Watch table `[ ]`
-- [ ] Own full-height layout without site chrome (Q10); fits 1920×1080 and 1600×900.
-- [ ] Toolbar → `ToggleGroup` + `Tooltip` + `Kbd`; cheat sheet → `Sheet`; round summary → `Dialog`;
-      action log → `ScrollArea`.
-- [ ] `Card.tsx` to Tailwind, keeping the container-query sizing; new card design (Q11).
-- [ ] Seats, deck pile, discard rows to Tailwind. `FlightLayer`/`plan.ts` keep working off `data-slot`;
-      check every animation after each change (Guard, Priest, Baron, Prince, King, eliminations,
-      history browsing back/forward).
-- [ ] Keyframes stay in CSS where that's clearer than utilities.
-- [ ] **Watch mode: the four bots in the four corners** (asked 2026-12-10). Now one bot sits in the
-      big "you" seat at the bottom and three sit across the top, so one bot's view looks favoured. When
-      `youSeat` is null, every seat gets the same size, one per corner, in seat order clockwise, with
-      the deck and the log in the middle. `plan.ts` flies between `data-slot`s, so the animations
-      follow wherever the seats are.
+### Phase 5: Play / Watch table `[x]`
+- [x] Own full-height layout without site chrome (Q10): a compact top bar (home link, table name, round,
+      chips, toolbar, theme menu) and three columns (cheat sheet, felt, log). Fits 1920×1080 and 1600×900
+      windows: the card sizes are CSS variables on the felt that shrink with the window height
+      (`clamp()` on `100svh`), checked at 2560×1440, 1920×953 and 1600×773 (browser bars taken off).
+      The seat panels and felt kept their look (the owner likes it), so no "lighter panels" redesign.
+- [x] Toolbar → `ToggleGroup` + `Tooltip` + `Kbd` (done in phase 3); action log → `ScrollArea`
+      (with a `viewportRef` added to `ui/scroll-area.tsx`, to follow new lines).
+- [x] Cheat sheet and round summary **not** moved to `Sheet` / `Dialog` after all: both are modal
+      overlays that would cover the table while the game runs (a round ends every ~20 s in Watch mode).
+      The cheat sheet stays a column beside the felt (now with a shadcn `Switch`), the round summary
+      stays in the box beside the deck. Both restyled with Tailwind.
+- [x] `Card.tsx` to Tailwind, keeping the container-query sizing (`@container`, sizes in `cqw`).
+      Q11 decided by the owner (2026-12-10): no icon, but **a ribbon across the top-right corner in the
+      card's own colour**, muted takes on the original game's card backgrounds (`--card-1..8` in
+      `index.css`, shown in `/styleguide`). Decoration only; checked with the dataviz validator: every
+      pair at least 16 apart to normal eyes, 8.4 with colour blindness. Not on Home's mode cards.
+- [x] Seats, deck pile, discard rows, the box beside the deck and the animation layer to Tailwind; every
+      `.css` file of the table is gone. `FlightLayer`/`plan.ts` still work off `data-slot`; checked with
+      two full Watch games (one with hands revealed) and a Play game driven by the keyboard, with a
+      dev-only console warning for any flight whose slot isn't on the table: none. History browsing
+      back/forward checked too.
+- [x] Keyframes in `index.css` (`animate-blink`, `animate-beckon`, `animate-rise`), the felt and the
+      seats' glass as `@utility`. This also fixed Home's deal-in animation, which never ran: its tokens
+      sat in `:root`, where Tailwind doesn't look.
+- [x] **Watch mode: the four bots in the four corners** (asked 2026-12-10). One seat per corner, clockwise
+      from bottom left (seat 1), all the same size, the deck and the box in the middle row.
 - [x] Seat numbers on the table: "Seat 2 · CardCounterV2" under each name, as on the Setup tiles.
 - [x] Browser `title=""` hints replaced by `Hint` (timing in `components/hintTiming.ts`).
+- [x] Two words on one seat at once ("Baron? Yes!", then "Rejected") now stack instead of overlapping.
+- [x] The legacy bold-headings rule is gone from `index.css`; every heading sets its own weight.
 
 ### Phase 6: Project tidy-up `[ ]`
 - [ ] `dev.py` at the root: starts uvicorn and Vite together, one Ctrl+C stops both.
