@@ -94,12 +94,23 @@ history, career stats, synced settings and (later) online play. This also keeps 
 CI free of Docker: with no Supabase settings in the environment, accounts are simply switched off
 (phase 1).
 
-### 0.5 What about simulations? **They stay files on disk, not tied to accounts (recommended for now)**
+### 0.5 What about simulations? **Always local; only their settings are shared (owner's decision)**
 
-Simulations are the owner's research tool (`simulations/`, `runs/history.py`). They're big, CPU-heavy and
-have nothing to do with a player's account. Once the site is hosted (phase 9), Simulate shouldn't be
-open to every visitor: restrict it to accounts with `role = 'researcher'` in `profiles`, set by hand in the
-Supabase dashboard (no hidden admin switches in the app).
+Simulations are a research tool: CPU-heavy, and their results (`simulations/`, with `.lln.bz2` files)
+would fill a free server quickly. So:
+
+- Simulations only ever run on your own machine (`python dev.py`), and their results stay in your
+  `simulations/` folder, as today. They're not tied to an account.
+- The hosted site (phase 9) has **no Simulate, History or Stats pages**. The server is started in
+  `hosted` mode (an environment variable) that leaves out the `/api/simulations*` endpoints, and the
+  frontend hides those pages and the Simulate mode on the setup page.
+- **Sharing a simulation = sharing its settings**: "Share settings" on a run's Stats page gives a small
+  file / text blob (`RunConfig` as JSON: lineup, games, seed, rounds to win, rotation) plus the app
+  version and bot versions it ran with. "Import settings" on the setup page fills in the form from it.
+  With the same seed and the same bot code, the other person gets exactly the same games. If their
+  versions differ, the import says so (the numbers may then differ).
+- Maybe later: also share a whole result (the run's `.json` + `.lln.bz2`) as a file to import into
+  someone's local history, without re-running it.
 
 ### 0.6 Usernames
 
@@ -122,6 +133,41 @@ Supabase dashboard (no hidden admin switches in the app).
       numbers: the middle number goes up for a big step like this one, the last number for fixes and
       smaller features in between (`1.2.1`, ...). Work merges into `main` phase by phase; the version in
       `web/package.json` and the header only becomes `1.3.0` when all three are live (see "Release").
+
+### 0.8 Hosting, and what it costs: **€0 to start (recommended)**
+
+Everything must be free to begin with. Three parts need a home:
+
+| Part | Where | Free? |
+|---|---|---|
+| Frontend (the built `web/dist`, static files) | **Cloudflare**, as a Worker with static assets at **`loveletter.timonevers.com`**, exactly like `timonevers.com` (`personal-site/wrangler.jsonc`). | Yes |
+| Supabase (accounts + database) | **Supabase Cloud**, free plan. Yes, it must be hosted too: your local Supabase is only for development. | Yes: 500 MB database, 2 active free projects (Courtside + Love Letter), paused after a week with too little activity. |
+| FastAPI (the game server) | See below. | Depends |
+
+A 500 MB database holds a few hundred thousand games (~650 bytes of LLN each, plus a little per row),
+far more than people will ever play by hand.
+
+**The game server is the hard part.** It has to run all the time and keep WebSockets open, and as of
+December 2026 no free host does that reliably:
+
+| Option | Good | Bad |
+|---|---|---|
+| **Render, free web service** | Always reachable, no machine of yours involved, deploys from GitHub. | Falls asleep after 15 minutes without traffic and takes about a minute to wake; open WebSockets (= running games) die when it sleeps. |
+| **Your own PC + Cloudflare Tunnel** (`api.loveletter.timonevers.com`) | Free, no sleeping, no cold starts; no ports opened on your router (`cloudflared` only connects *out*); your domain is already on Cloudflare. | The site's game server is only up while your PC is on and the server is running. |
+| Oracle Cloud "Always Free" VM | Always on. | Free allowance was halved in 2026, new VMs often fail on capacity, and you'd be a Linux admin. Not recommended. |
+| Koyeb, Fly.io, Railway | | No lasting free plan for new users anymore (trial credit at most). |
+| Paid later (Render ~$7/month, a small VPS) | Always on. | Not free; only worth it once people really play. |
+
+**Recommended:** start on **Render's free plan**: the site works for anyone at any time, with a
+one-minute wake-up on the first visit (the frontend shows "Waking up the game server..." meanwhile).
+Single-player games against bots are short and keep the connection busy, so sleeping mostly happens
+between games. Test during phase 9 whether a long online game survives; if it doesn't, switch to the
+tunnel on your PC or a paid plan. The server is kept host-independent (start command + environment
+variables, maybe a `Dockerfile`), so switching hosts is an afternoon, not a rewrite.
+
+Both the frontend (Cloudflare) and the API (Render) are on different addresses, so FastAPI allows
+`https://loveletter.timonevers.com` through CORS, and the frontend gets the API address from
+`VITE_API_URL`.
 
 ---
 
@@ -161,7 +207,6 @@ clicking in Studio; it wouldn't be in git.
   | `id` | `uuid` PK | = `auth.users.id`, `on delete cascade` |
   | `username` | `citext` unique, nullable | null until chosen (Google sign-ups) |
   | `avatar_color` | `text` | one of the palette's colours, picked at random; the circle shows the initial |
-  | `role` | `text` | `'player'` (default) or `'researcher'` (0.5) |
   | `username_changed_at` | `timestamptz` | for the 30-day rule |
   | `created_at` | `timestamptz` | |
 
@@ -173,7 +218,7 @@ clicking in Studio; it wouldn't be in git.
 - [ ] Username rules (0.6) enforced **in the database** (check constraint + reserved list), not only in
       the form, plus an RPC `username_available(name)` for the live check while typing.
 - [ ] RLS:
-  - `profiles`: anyone may read; a user may update only their own row, and not `role` or `id`.
+  - `profiles`: anyone may read; a user may update only their own row, and not its `id`.
   - `user_settings`: only the owner may read and update.
 - [ ] Tests for the rules: `supabase test db` (pgTAP) or a pytest file that connects as two different
       users and checks that one can't read or change the other's private rows.
@@ -241,27 +286,42 @@ New pages under `web/src/pages/auth/`. All in the existing look (shadcn `Card`, 
 
 ## 6. Game history
 
-- [ ] Tables (migration):
-  - `games`: `id uuid`, `mode`, `started_at`, `finished_at`, `target_round_wins`, `deck_seed`,
-    `lln text` (one game is ~650 bytes in LLN 1.5), `lln_version`, `app_version`, `status`
-    (`finished` / `abandoned`).
-  - `game_seats`: `game_id`, `seat` 0–3, **either** `user_id` **or** `bot_id` (+ `bot_version`),
-    `display_name` as shown at the time, `rounds_won`, `won`. One row per seat, so a game with four
-    humans (online) or one human and three bots (today) are the same shape.
-- [ ] RLS: you can read a game if you have a seat in it. **No insert/update policies for users at all**:
-      only the server writes (0.2).
+The idea: **one big table of LLN files**, in the hosted Supabase (not on your PC: other people's games
+must be saved while your PC is off). The LLN is the game; the other columns are only there to find and
+filter games quickly without parsing every file.
+
+- [ ] One table, `games` (migration):
+
+  | column | type | notes |
+  |---|---|---|
+  | `id` | `uuid` PK | also the id of the running game on the server (phase 8) |
+  | `lln` | `text` | the whole game in LLN (~650 bytes in 1.5); the source of truth |
+  | `lln_version`, `app_version` | `text` | so old files keep parsing as LLN changes |
+  | `seat_users` | `uuid[4]` | the account at each seat, `null` for a bot |
+  | `seat_bots` | `text[4]` | the bot id + version at each seat, `null` for a human |
+  | `seat_names` | `text[4]` | the names as shown at the time |
+  | `rounds_won` | `int[4]` | |
+  | `winner_seat` | `int` | `null` if abandoned |
+  | `status` | `text` | `finished` / `abandoned` |
+  | `started_at`, `finished_at` | `timestamptz` | |
+
+  Four-element arrays fit a four-player game (LLN is four-player only too): one human and three bots
+  today, four humans online, the same shape.
+- [ ] RLS: you can read a game if your id is in `seat_users`. **No insert/update policies for users at
+      all**: only the server writes (0.2).
 - [ ] What's saved: Play games with a signed-in human at the table. Watch and Replay games are never
       saved (0.7).
-- [ ] `accounts/records.py`: an `Observer` (like `TableObserver`) that, at game end, writes the game and
-      its seats in one transaction, with the LLN from the existing writer (`lln/`). Abandoned games
+- [ ] `accounts/records.py`: an `Observer` (like `TableObserver`) that, at game end, writes one row
+      with the LLN from the existing writer (`lln/`). Abandoned games
       (you left mid-game) are saved as `abandoned`, so quitting a losing game doesn't hide it.
 - [ ] `/account/games`: your games, newest first: date, result, opponents (bot names with version),
       rounds. Filters: won/lost, opponent bot. Each game opens in **Replay** (it already plays LLN), so
       no new viewer is needed.
 - [ ] Career stats on your profile: games, win rate, win rate per opponent bot, average rounds won;
       computed with a SQL view, so no stats are stored twice.
-- [ ] For the video: a script (`accounts/export.py` or a notebook) that loads all human games into
-      pandas with `pd.read_sql`, to compare how people do against each bot version.
+- [ ] For the video: a script (`accounts/export.py`) that downloads all human games to a local
+      `.lln.bz2` (or straight into pandas with `pd.read_sql`), so the existing LLN tools and stats can
+      compare how people do against each bot version.
 
 ## 7. Account settings
 
@@ -274,8 +334,8 @@ New pages under `web/src/pages/auth/`. All in the existing look (shadcn `Card`, 
       out they stay in `localStorage` as today. On first sign-in the local ones are copied up.
 - [ ] **Your data**: download everything (profile + games as JSON/LLN), and **delete account**: a
       server endpoint (needs the secret key) deletes the auth user; `profiles` goes with it, and in
-      `game_seats` the `user_id` becomes null and the name "Deleted player", so other people's histories
-      stay complete.
+      `games` your id becomes null and your name "Deleted player", so other people's histories stay
+      complete.
 
 ## 8. Groundwork for online play
 
@@ -298,14 +358,29 @@ None of this adds a feature you can see; it's what makes online play a matter of
 
 ## 9. Deployment (needed before anyone else can use it)
 
-- [ ] Cloud Supabase project `loveletter`; `npx supabase link` + `db push`; Google OAuth client for the
-      real domain; site URL and redirect URLs set.
-- [ ] Email through a real SMTP provider (e.g. Resend); Supabase's built-in mailer is only for testing
-      and sends very few emails per hour.
-- [ ] Host for FastAPI: something that runs a long-lived process with WebSockets (Fly.io, Railway,
-      Render). **One instance**: running games live in memory, so a second instance would split them.
-      The frontend can be served by FastAPI itself (`web/dist`) or a static host.
-- [ ] Simulate restricted to `researcher` accounts (0.5).
+All free (0.8).
+
+- [ ] **Supabase Cloud** project `loveletter` (free plan); `npx supabase link` + `db push`; site URL
+      `https://loveletter.timonevers.com` and its redirect URLs; Google OAuth client for that domain.
+- [ ] Email through a real SMTP provider with a free plan (e.g. Resend), sending from an address on
+      `timonevers.com`; Supabase's built-in mailer is only for testing and sends very few emails per hour.
+      Needed because confirmation is required (0.7).
+- [ ] **Frontend on Cloudflare**: a `web/wrangler.jsonc` like the personal site's, serving `web/dist`
+      with the custom domain `loveletter.timonevers.com`. Unknown addresses fall back to `index.html`
+      (the app's own router handles `/stats/...` etc.). Environment for the build: `VITE_API_URL`,
+      `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- [ ] **Game server on Render** (free web service, from the GitHub repo; start command
+      `uvicorn server:app --host 0.0.0.0 --port $PORT`), environment `MODE=hosted`, the Supabase
+      variables, `ALLOWED_ORIGINS=https://loveletter.timonevers.com`. Later maybe
+      `api.loveletter.timonevers.com` pointing at it. **One instance**: running games live in memory.
+- [ ] Frontend handles a sleeping server: "Waking up the game server..." while the first request is
+      slow, instead of the current "server unreachable" toast.
+- [ ] Hosted mode: no Simulate/History/Stats (0.5); the server refuses `/api/simulations*`.
+- [ ] "Share settings" on a run's Stats page and "Import settings" on the setup page, with the app and
+      bot versions in the file and a warning when they differ (0.5). Local only; can be built any time.
+- [ ] Test whether a long online game survives on Render's free plan; if not, decide between the
+      Cloudflare Tunnel on your PC and a paid plan (0.8).
+- [ ] Keep an eye on the free Supabase project: it pauses after a week of too little activity.
 - [ ] A short privacy page (what's stored: username, email, games) and the delete/export from phase 7;
       required under the GDPR as soon as real people sign up.
 - [ ] Rate limits: Supabase's own for sign-in; ours for `/api/auth/sign-in` and new WebSocket games.
@@ -318,7 +393,7 @@ minimum for v1.3.0 is probably the first two points; the rest can come in later 
 - Lobbies and invite links (long random tokens, expiring), "play with friends", fill empty seats with bots.
 - Spectating a live game (public info only: `redact` with no seat, as Watch already does). Possibly
   saved to your history as "spectator", apart from your own games and outside your stats (0.7).
-- Matchmaking and ratings (Elo/Glicko per player, from `game_seats`).
+- Matchmaking and ratings (Elo/Glicko per player, from the `games` table).
 - Friends, presence (Supabase Realtime), public profiles with career stats.
 - The bots' ladder page with human results next to bot results.
 
@@ -334,6 +409,7 @@ minimum for v1.3.0 is probably the first two points; the rest can come in later 
 
 | File | What it does |
 |---|---|
+| `web/wrangler.jsonc` | Cloudflare settings for the hosted frontend at `loveletter.timonevers.com`. |
 | `supabase/config.*`, `supabase/migrations/*.sql` | Local Supabase settings; the database schema, one SQL file per change. |
 | `.env.example`, `web/.env.example` | Which settings the server and the web app need (the real `.env` files stay out of git). |
 | `accounts/auth.py`, `db.py`, `records.py` | Server side: checks tokens, talks to Postgres, saves finished games. |
