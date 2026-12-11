@@ -94,23 +94,39 @@ history, career stats, synced settings and (later) online play. This also keeps 
 CI free of Docker: with no Supabase settings in the environment, accounts are simply switched off
 (phase 1).
 
-### 0.5 What about simulations? **Always local; only their settings are shared (owner's decision)**
+### 0.5 What about simulations? **On every visitor's own computer, in their browser (owner's decision + recommended way)**
 
-Simulations are a research tool: CPU-heavy, and their results (`simulations/`, with `.lln.bz2` files)
-would fill a free server quickly. So:
+Simulations are CPU-heavy, and their results (with `.lln.bz2` files) would fill a free server quickly.
+So a simulation always runs on the computer of whoever starts it, for **every** visitor, not only the
+owner, and its results stay there. The game server never runs or stores simulations on the hosted site.
 
-- Simulations only ever run on your own machine (`python dev.py`), and their results stay in your
-  `simulations/` folder, as today. They're not tied to an account.
-- The hosted site (phase 9) has **no Simulate, History or Stats pages**. The server is started in
-  `hosted` mode (an environment variable) that leaves out the `/api/simulations*` endpoints, and the
-  frontend hides those pages and the Simulate mode on the setup page.
-- **Sharing a simulation = sharing its settings**: "Share settings" on a run's Stats page gives a small
-  file / text blob (`RunConfig` as JSON: lineup, games, seed, rounds to win, rotation) plus the app
-  version and bot versions it ran with. "Import settings" on the setup page fills in the form from it.
-  With the same seed and the same bot code, the other person gets exactly the same games. If their
-  versions differ, the import says so (the numbers may then differ).
-- Maybe later: also share a whole result (the run's `.json` + `.lln.bz2`) as a file to import into
-  someone's local history, without re-running it.
+How a visitor's own computer can run Python bots without installing anything: **Pyodide**, Python
+compiled to WebAssembly, running in the browser. The simulation core is already plain Python with only
+the standard library (`engine/`, `bots/`, `stats/sim.py`, `stats/tally.py`, `stats/timing.py`,
+`runs/config.py`, `lln/`; only `stats/dataset.py`, `metrics.py` and `plots.py` use pandas/matplotlib), so
+the very same files run in the browser, and results are identical to the server's for the same seed.
+
+- A **Web Worker** (a background thread of the page, so the page doesn't freeze) loads Pyodide (~10 MB,
+  cached by the browser after the first visit) and the repo's Python files, then plays the run and
+  sends progress and the tally back, like the server's run queue does now.
+- Expect it to be a few times slower than native Python: roughly 1000 games in seconds, 100,000 in
+  minutes. The owner's big experiments keep running natively (`experiment.py`, `python dev.py`).
+- **History in the browser**: finished runs are saved in the browser's own database (IndexedDB), so the
+  History and Stats pages work the same, only reading from there instead of `/api/simulations`.
+  Clearing site data clears them; "Export run" / "Import run" (the run's `.json` + `.lln.bz2`) moves a
+  run to another browser or another person.
+- **Sharing a simulation's settings**: "Share settings" on a run's Stats page gives a small file / text
+  blob (`RunConfig` as JSON: lineup, games, seed, rounds to win, rotation) plus the app version and bot
+  versions it ran with. "Import settings" on the setup page fills in the form from it. With the same
+  seed and the same bot code, the other person gets exactly the same games. If their versions differ,
+  the import says so (the numbers may then differ).
+- **Running locally** (`python dev.py`) keeps today's server-side runs and the `simulations/` folder. The
+  frontend's `sims/api.ts` gets two back-ends behind the same functions (server / browser), so the
+  pages don't care which one runs.
+- Simulations aren't tied to an account. Maybe later: an opt-in "save to my account" for small results.
+
+This is a sizeable piece of its own (phase 11). Until it's built, the hosted site hides Simulate,
+History and Stats (the server runs in `hosted` mode without `/api/simulations*`).
 
 ### 0.6 Usernames
 
@@ -375,9 +391,8 @@ All free (0.8).
       `api.loveletter.timonevers.com` pointing at it. **One instance**: running games live in memory.
 - [ ] Frontend handles a sleeping server: "Waking up the game server..." while the first request is
       slow, instead of the current "server unreachable" toast.
-- [ ] Hosted mode: no Simulate/History/Stats (0.5); the server refuses `/api/simulations*`.
-- [ ] "Share settings" on a run's Stats page and "Import settings" on the setup page, with the app and
-      bot versions in the file and a warning when they differ (0.5). Local only; can be built any time.
+- [ ] Hosted mode: the server refuses `/api/simulations*`; the frontend hides Simulate, History and Stats
+      until browser simulations (phase 11) are there.
 - [ ] Test whether a long online game survives on Render's free plan; if not, decide between the
       Cloudflare Tunnel on your PC and a paid plan (0.8).
 - [ ] Keep an eye on the free Supabase project: it pauses after a week of too little activity.
@@ -397,9 +412,22 @@ minimum for v1.3.0 is probably the first two points; the rest can come in later 
 - Friends, presence (Supabase Realtime), public profiles with career stats.
 - The bots' ladder page with human results next to bot results.
 
+## 11. Simulations in the browser (0.5; its own plan, may come after v1.3.0)
+
+- [ ] Make the simulation core importable without pandas/matplotlib (`stats/__init__.py` imports
+      `dataset`, `metrics`, `plots` eagerly; import those lazily or from their own modules).
+- [ ] `web/src/sims/worker.ts`: a Web Worker that loads Pyodide and the Python files (bundled at build
+      time), runs a `RunConfig` and posts progress + the tally.
+- [ ] Check that a seeded run gives **exactly** the same stats in the browser as on the server (pytest
+      can't run the browser; a script that compares both outputs for a few seeds).
+- [ ] Browser history in IndexedDB; History and Stats pages read from it on the hosted site.
+- [ ] "Share settings" / "Import settings" (also useful locally, can be built any time) and
+      "Export run" / "Import run".
+- [ ] Setup page's time estimate measured in the browser (it's slower than native).
+
 ## Release: v1.3.0
 
-- [ ] Phases 1–10 merged into `main` (each phase is its own `claude/` branch and PR, tested by the owner).
+- [ ] Phases 1–10 merged into `main` (phase 11 too, if it's ready; otherwise it follows in 1.3.x) (each phase is its own `claude/` branch and PR, tested by the owner).
 - [ ] Deployed (phase 9) and online play works between two real accounts on the live site.
 - [ ] Version `1.3.0` in `web/package.json` and the header (`Header.tsx`), a short changelog in the PR.
 
