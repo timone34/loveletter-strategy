@@ -76,7 +76,7 @@ The main workspace. Everything starts on one setup page (`/new`, `web/src/pages/
 
 Style: modern, slightly "vibe-coded" but in the owner's own coding style. Geist (Geist Mono only for LLN/code), palette "Moss" in `web/src/index.css`: earthy (whites/blacks, beiges, greens; light green is the favourite colour, but not too bright). `/styleguide` (not in the menu) shows every token and component in both themes. Light/dark/system theme in `web/src/theme.ts` (tokens swap on `data-theme="dark"`). The UI is Tailwind v4 + shadcn/ui (`docs/ui-overhaul.md` has the phases and decisions; keep its checkboxes up to date). Conventions (details in `web/README.md`): classes in the JSX, colours and sizes only through the tokens in `index.css` (`bg-(--surface)`, `text-label`, ...), no new `.css` files (keyframes go in its `@theme` block, bundles of styles as an `@utility` like `felt`), shadcn components added with the CLI into `components/ui/` and then mapped onto our tokens, `Hint` instead of `title=""`. The stats charts keep their own SVG (`charts.css`).
 
-Ideas on the table: a Bots page (the ladder: each bot's results across runs, compare two runs), showing bots' reasoning while watching, accounts with online play and career stats. Not a focus yet: a Stockfish-like engine (best moves, LLN lines, hit-chance percentages).
+Ideas on the table: a Bots page (the ladder: each bot's results across runs, compare two runs), showing bots' reasoning while watching. Accounts (Supabase, game history, groundwork for online play) are planned in `docs/accounts.md`; keep its checkboxes up to date. Not a focus yet: a Stockfish-like engine (best moves, LLN lines, hit-chance percentages).
 
 ## Next steps under consideration
 

@@ -1,0 +1,323 @@
+# Accounts roadmap
+
+**Status: planned** (2026-12-11). Nothing built yet.
+
+Goal: optional accounts on the site. Sign up with **username + email + password**, or with a **Google
+account + a username** you choose afterwards. Once signed in, an account circle in the top right opens a
+menu with your profile, game history, settings and sign out. Every game you play is saved to your account.
+
+Online play is **not** part of this roadmap, but every choice here is made so it can be added without
+redoing accounts: users have public profiles, the server knows who is at each seat, and only the server
+writes game results.
+
+Status markers: `[ ]` todo, `[~]` in progress, `[x]` done.
+
+---
+
+## 0. Decisions
+
+### 0.1 Supabase? **Yes (recommended)**
+
+Supabase gives us three things we need in one place:
+
+- **Auth**: email + password, Google sign-in, email confirmation, password reset, sessions and token
+  refresh. We never store or hash a password ourselves.
+- **Postgres**: a real SQL database. Game history and career stats are tables and `GROUP BY`s, and
+  pandas reads Postgres directly (`pd.read_sql`), so human-vs-bot results can go straight into the
+  stats/video pipeline.
+- **Row Level Security (RLS)**: rules inside the database that say who may read or write which rows
+  ("you see the games you played in"). The browser can then read its own data safely without an API
+  endpoint per query.
+
+Why not something else:
+
+| Option | Why not |
+|---|---|
+| Our own auth in FastAPI (SQLite/Postgres + passlib + authlib) | Password storage, reset emails, OAuth, rate limiting and session handling are all security work we'd own. Delegate it. |
+| Firebase | Document database: career stats and "win rate per opponent bot" become awkward. |
+| Clerk/Auth0 + a separate database (Neon, ...) | Two vendors, two dashboards, and wiring the user ids between them. |
+
+**Courtside not being finished doesn't matter.** Each app gets its **own** Supabase project; they share
+nothing but your Supabase account. What carries over is the know-how: the CLI, migrations, the
+`VITE_SUPABASE_*` variables and `supabaseClient.ts` look the same. Notes:
+
+- Development runs **locally** with the Supabase CLI (Docker), exactly like Courtside. No cloud project
+  is needed until deployment (phase 9).
+- Courtside's local stack uses ports 54321–54327. Give Love Letter its own ports in
+  `supabase/config.*` (e.g. 55321–55327) so both can run at once.
+- The free plan allows two active cloud projects (Courtside + Love Letter) and pauses a project after a
+  week without traffic. Check the current limits when deploying.
+
+### 0.2 Where does the game server fit? **FastAPI stays the game server; Supabase does accounts and storage (recommended)**
+
+This is the big difference from Courtside, which is a static site talking to Supabase directly. Love
+Letter already has a server that runs every game and redacts what each seat may see (`server.py`,
+`engine/view.py`). That's exactly what online play needs: the server is the referee, no browser is
+trusted with hidden cards. So:
+
+```
+Browser ──(sign in, read own profile/history)──────────▶ Supabase (Auth + Postgres + RLS)
+   │                                                        ▲
+   └──(WebSocket /ws/play + /api/*, with the access token)─▶ FastAPI ──(writes games, checks tokens)
+```
+
+- The browser signs in with `supabase-js` and gets an **access token** (a JWT, a signed note saying "this
+  is user `<uuid>`, valid until ..."). It sends that token to FastAPI.
+- FastAPI **verifies the token** (signature checked against Supabase's public keys) and from then on
+  knows which user is at the table.
+- **Only FastAPI writes games and results**, with a server-side key the browser never sees. A browser
+  can't insert a fake win: that matters the moment there are ratings or leaderboards.
+- The browser **reads** its own profile and history straight from Supabase, limited by RLS.
+
+Game traffic stays on our own WebSocket. Supabase Realtime may be useful later for lobbies, presence and
+friend notifications, not for the game itself.
+
+### 0.3 Signing in with a username? **Sign up with username + email + password; sign in with email *or* username (recommended)**
+
+Supabase Auth signs in with an email, not a username. Two ways to offer "username + password":
+
+1. **Email only at sign-in.** Simplest. The username is for display.
+2. **"Email or username" field (recommended).** If it contains no `@`, the browser calls
+   `POST /api/auth/sign-in` on FastAPI, which looks up the email for that username, signs in with
+   Supabase on the user's behalf and returns the session, which the browser installs with
+   `supabase.auth.setSession`. The email is never sent to the browser, so nobody can find out someone's
+   email from their username. The endpoint is rate-limited.
+
+Start with 1 in phase 3 and add 2 as a small follow-up; the UI field can say "Email" first and become
+"Email or username" then.
+
+### 0.4 Is an account required? **No (recommended)**
+
+Everything works signed out, as it does today: Play, Watch, Replay, Simulate. Signing in adds saved game
+history, career stats, synced settings and (later) online play. This also keeps the research workflow and
+CI free of Docker: with no Supabase settings in the environment, accounts are simply switched off
+(phase 1).
+
+### 0.5 What about simulations? **They stay files on disk, not tied to accounts (recommended for now)**
+
+Simulations are the owner's research tool (`simulations/`, `runs/history.py`). They're big, CPU-heavy and
+have nothing to do with a player's account. Once the site is hosted (phase 9), Simulate shouldn't be
+open to every visitor: restrict it to accounts with `role = 'researcher'` in `profiles`, set by hand in the
+Supabase dashboard (no hidden admin switches in the app).
+
+### 0.6 Usernames
+
+- 3–20 characters, `a-z`, `0-9` and `_`, starting with a letter. Stored as typed (`TimonE`), unique
+  **case-insensitively** (`timone` is taken too). Postgres `citext` or a unique index on `lower(username)`.
+- A short reserved list: `admin`, `support`, `system`, `guest`, `you`, the bot family names, ...
+- Changeable in settings, at most once per 30 days (old games keep showing who played, through the user
+  id, so they show the *new* name; that's fine).
+- Public: other players will see it. The email is private and never shown to anyone else.
+
+### 0.7 Open questions for the owner
+
+- [ ] Email confirmation before the first sign-in? (Recommended: on once hosted, off locally.)
+- [ ] Should Watch games (bots only) be saved to history too, or only games you sat at? (Recommended:
+      only your own Play games; Watch is reproducible from its seed anyway.)
+- [ ] Version number: accounts as v1.3.0?
+
+---
+
+## 1. Supabase set-up
+
+- [ ] `npx supabase init` in the repo root: creates `supabase/` (config + `migrations/`). Set the project
+      id `loveletter` and the ports from 0.1. Add `supabase/.temp/` etc. to `.gitignore` (the CLI writes
+      its own `supabase/.gitignore`).
+- [ ] `npx supabase start` / `stop`. Studio (the database UI) at `http://127.0.0.1:55323`, the fake mail
+      inbox (confirmation and reset emails land here, nothing is really sent) at `:55324`.
+- [ ] Environment variables, never committed (`.env*` in `.gitignore`, only the `.example` files are):
+  - `web/.env.example` → `web/.env.local`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. The
+    publishable key is meant to be public; RLS limits what it can do.
+  - `.env.example` → `.env` (repo root, read by `server.py`): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
+    `DATABASE_URL`. **Server only.** The secret key bypasses RLS.
+- [ ] **Accounts switch**: if `VITE_SUPABASE_URL` is missing the frontend hides everything account-related
+      (no "Sign in" button) instead of crashing like Courtside's client does; if `SUPABASE_URL` is missing
+      the server treats everyone as a guest. `pytest`, `pyright` and the web build in CI need no Supabase.
+- [ ] `python dev.py` also checks whether the local Supabase is running and says how to start it (it
+      doesn't start Docker itself).
+- [ ] Python dependencies: `pyjwt[crypto]` (token checks), `psycopg[binary]` (server writes to Postgres),
+      `python-dotenv`. Web: `@supabase/supabase-js`.
+- [ ] Short "Accounts" section in `README.md`: start Supabase, copy the env files, where the inbox is.
+
+## 2. Database: profiles
+
+Schema changes are SQL files in `supabase/migrations/` (made with `npx supabase migration new <name>`,
+applied with `npx supabase db reset` locally, `db push` to the cloud). Never change the database by
+clicking in Studio; it wouldn't be in git.
+
+- [ ] `profiles`: one row per user, public.
+
+  | column | type | notes |
+  |---|---|---|
+  | `id` | `uuid` PK | = `auth.users.id`, `on delete cascade` |
+  | `username` | `citext` unique, nullable | null until chosen (Google sign-ups) |
+  | `avatar_color` | `text` | one of the palette's colours, picked at random; the circle shows the initial |
+  | `role` | `text` | `'player'` (default) or `'researcher'` (0.5) |
+  | `username_changed_at` | `timestamptz` | for the 30-day rule |
+  | `created_at` | `timestamptz` | |
+
+- [ ] `user_settings`: private, one row per user. `preferences jsonb` (theme, table speed, cheat sheet
+      on/off, unseen counts, ...). Separate from `profiles` because profiles are readable by everyone and
+      settings only by their owner.
+- [ ] A trigger on `auth.users` insert creates both rows. For email sign-ups it copies the username from
+      the sign-up metadata (`options.data.username`); for Google it leaves it null.
+- [ ] Username rules (0.6) enforced **in the database** (check constraint + reserved list), not only in
+      the form, plus an RPC `username_available(name)` for the live check while typing.
+- [ ] RLS:
+  - `profiles`: anyone may read; a user may update only their own row, and not `role` or `id`.
+  - `user_settings`: only the owner may read and update.
+- [ ] Tests for the rules: `supabase test db` (pgTAP) or a pytest file that connects as two different
+      users and checks that one can't read or change the other's private rows.
+
+## 3. Sign up and sign in
+
+New pages under `web/src/pages/auth/`. All in the existing look (shadcn `Card`, `Field`, `Button`).
+
+- [ ] `web/src/lib/supabase.ts`: creates the one Supabase client (or `null` when accounts are off).
+- [ ] `web/src/auth/AuthProvider.tsx` + `useAuth()`: a React context that holds the session and the
+      profile, listens to `onAuthStateChange` (sign in/out in another tab, token refresh) and exposes
+      `user`, `profile`, `signOut()`. Wrapped around the app in `App.tsx`. Every component that needs
+      the user calls `useAuth()`.
+- [ ] `/signup`: username (live "available" check), email, password (min. 8 characters, strength hint),
+      or "Continue with Google".
+- [ ] `/signin`: email (later: email or username, 0.3), password, "Continue with Google", "Forgot
+      password?".
+- [ ] `/auth/callback`: where Google and email links land; finishes the sign-in, then goes to
+      `/welcome` if the profile has no username yet, else back to where you came from.
+- [ ] `/welcome`: "Choose a username" for Google sign-ups. Until one is chosen the account menu nags
+      gently and online features (later) are blocked; local play still works.
+- [ ] `/reset-password`: request a link, then set a new password.
+- [ ] Google: an OAuth client in Google Cloud Console, redirect URI
+      `http://127.0.0.1:55321/auth/v1/callback` locally (the cloud project's URL later), client id and
+      secret in `supabase/config.*` through `env(...)`. A Google account with the same verified email as
+      an existing account is linked to it automatically by Supabase.
+- [ ] Errors never reveal whether an email has an account ("If that address has an account, we've sent
+      a link").
+- [ ] Routes in `App.tsx`; pages that need an account (`/account/*`) send you to `/signin` and back.
+
+## 4. The account menu
+
+- [ ] `web/src/components/AccountMenu.tsx`, in `Header.tsx` at the far right, after "New":
+  - **Signed out**: a "Sign in" button.
+  - **Signed in**: a circle with your initial in your `avatar_color`. Opens a shadcn `DropdownMenu`:
+    - your username and email (small, muted)
+    - Profile → `/u/<username>`
+    - Game history → `/account/games`
+    - Settings → `/account/settings`
+    - Theme (the current theme menu moves in here as a submenu; one control fewer in the header)
+    - Sign out
+- [ ] The Play table's own top bar gets the small circle too (no menu items that leave a running game
+      without a confirm).
+- [ ] The setup page's "You" seat uses your username instead of "You" when signed in.
+- [ ] Add the menu and auth forms to `/styleguide` in both themes.
+
+## 5. The server knows who you are
+
+- [ ] `accounts/` package (repo root, next to `runs/` and `stats/`; **not** in `engine/`, which never
+      learns about users):
+  - `accounts/auth.py`: `verify(token) -> User | None`. Checks the JWT's signature with Supabase's public
+    keys (JWKS, fetched once and cached), expiry and audience. Returns the user id and username.
+  - `accounts/db.py`: the Postgres connection (`DATABASE_URL`).
+- [ ] HTTP: a FastAPI dependency `current_user` reads `Authorization: Bearer <token>`; endpoints that
+      need it use `Depends(current_user)`.
+- [ ] WebSocket `/ws/play`: the token goes in the **first message** (`{"type": "hello", "token": ...}`),
+      not in the URL (URLs end up in logs). `Connection.user` is set from it; no token means guest.
+      Re-sent when the browser refreshes the token, so a long game doesn't outlive its token.
+- [ ] `TableConfig.you` (the name on your seat) comes from the verified username, not from the browser,
+      when signed in.
+- [ ] pytest: tokens signed with a test key are accepted, expired/forged/wrong-audience ones refused,
+      no token means guest.
+
+## 6. Game history
+
+- [ ] Tables (migration):
+  - `games`: `id uuid`, `mode`, `started_at`, `finished_at`, `target_round_wins`, `deck_seed`,
+    `lln text` (one game is ~650 bytes in LLN 1.5), `lln_version`, `app_version`, `status`
+    (`finished` / `abandoned`).
+  - `game_seats`: `game_id`, `seat` 0–3, **either** `user_id` **or** `bot_id` (+ `bot_version`),
+    `display_name` as shown at the time, `rounds_won`, `won`. One row per seat, so a game with four
+    humans (online) or one human and three bots (today) are the same shape.
+- [ ] RLS: you can read a game if you have a seat in it. **No insert/update policies for users at all**:
+      only the server writes (0.2).
+- [ ] `accounts/records.py`: an `Observer` (like `TableObserver`) that, at game end, writes the game and
+      its seats in one transaction, with the LLN from the existing writer (`lln/`). Abandoned games
+      (you left mid-game) are saved as `abandoned`, so quitting a losing game doesn't hide it.
+- [ ] `/account/games`: your games, newest first: date, result, opponents (bot names with version),
+      rounds. Filters: won/lost, opponent bot. Each game opens in **Replay** (it already plays LLN), so
+      no new viewer is needed.
+- [ ] Career stats on your profile: games, win rate, win rate per opponent bot, average rounds won;
+      computed with a SQL view, so no stats are stored twice.
+- [ ] For the video: a script (`accounts/export.py` or a notebook) that loads all human games into
+      pandas with `pd.read_sql`, to compare how people do against each bot version.
+
+## 7. Account settings
+
+`/account/settings`, a page with sections (shadcn `Tabs` or one long page with headings):
+
+- [ ] **Profile**: username (30-day rule), avatar colour.
+- [ ] **Sign-in**: change email (confirmed on the new address), change password, linked Google account
+      (link/unlink; can't unlink the last way to sign in). Linking needs `enable_manual_linking` on.
+- [ ] **Preferences**: theme, table speed, cheat sheet, unseen counts. Saved in `user_settings`; signed
+      out they stay in `localStorage` as today. On first sign-in the local ones are copied up.
+- [ ] **Your data**: download everything (profile + games as JSON/LLN), and **delete account**: a
+      server endpoint (needs the secret key) deletes the auth user; `profiles` goes with it, and in
+      `game_seats` the `user_id` becomes null and the name "Deleted player", so other people's histories
+      stay complete.
+
+## 8. Groundwork for online play
+
+None of this adds a feature you can see; it's what makes online play a matter of adding lobbies later.
+
+- [ ] **Seats instead of "you"**: `TableConfig` describes four seats, each a bot (`bot_id`) or a human
+      (`user_id`), instead of `you` + `seat` + `opponents`. Today's Play is then "one human seat".
+- [ ] **Split `Session` from `Connection`**: today one browser tab owns one game. A `Session` should own
+      its seats, and a `Connection` *attaches* to a seat by user id. One `Web_Strategy` per human seat,
+      each asking its own connection. Redaction already works per seat (`redact(msg)` with `youSeat`).
+- [ ] **Reconnect**: a dropped connection with the same user id re-attaches to its seat and gets the
+      table (the browse history already replays a game from its events).
+- [ ] **Turn timer** hook in `Web_Strategy` (off for single player): a human who doesn't answer in time
+      gets a default move, so one player can't stall three others.
+- [ ] Sessions keyed by a game id (`uuid`, the same as `games.id`), held in a server-wide registry
+      instead of on the connection.
+- [ ] `visibility` (already in `TableConfig`, "for multiplayer later") gets its meaning: private /
+      invite / public.
+- [ ] Security review (`/security-review`) of everything that touches auth and the WebSocket.
+
+## 9. Deployment (needed before anyone else can use it)
+
+- [ ] Cloud Supabase project `loveletter`; `npx supabase link` + `db push`; Google OAuth client for the
+      real domain; site URL and redirect URLs set.
+- [ ] Email through a real SMTP provider (e.g. Resend); Supabase's built-in mailer is only for testing
+      and sends very few emails per hour.
+- [ ] Host for FastAPI: something that runs a long-lived process with WebSockets (Fly.io, Railway,
+      Render). **One instance**: running games live in memory, so a second instance would split them.
+      The frontend can be served by FastAPI itself (`web/dist`) or a static host.
+- [ ] Simulate restricted to `researcher` accounts (0.5).
+- [ ] A short privacy page (what's stored: username, email, games) and the delete/export from phase 7;
+      required under the GDPR as soon as real people sign up.
+- [ ] Rate limits: Supabase's own for sign-in; ours for `/api/auth/sign-in` and new WebSocket games.
+
+## Later: online play itself
+
+Not planned in detail yet; listed so the phases above stay compatible.
+
+- Lobbies and invite links (long random tokens, expiring), "play with friends", fill empty seats with bots.
+- Matchmaking and ratings (Elo/Glicko per player, from `game_seats`).
+- Spectating a live game (public info only: `redact` with no seat, as Watch already does).
+- Friends, presence (Supabase Realtime), public profiles with career stats.
+- The bots' ladder page with human results next to bot results.
+
+---
+
+## Files this adds (overview)
+
+| File | What it does |
+|---|---|
+| `supabase/config.*`, `supabase/migrations/*.sql` | Local Supabase settings; the database schema, one SQL file per change. |
+| `.env.example`, `web/.env.example` | Which settings the server and the web app need (the real `.env` files stay out of git). |
+| `accounts/auth.py`, `db.py`, `records.py` | Server side: checks tokens, talks to Postgres, saves finished games. |
+| `web/src/lib/supabase.ts` | The one Supabase client in the browser. |
+| `web/src/auth/AuthProvider.tsx` | Who is signed in, for the whole app (`useAuth()`). |
+| `web/src/components/AccountMenu.tsx` | The circle and its menu in the header. |
+| `web/src/pages/auth/*` | Sign up, sign in, callback, choose username, reset password. |
+| `web/src/pages/account/*` | Game history, settings; `/u/<username>` profile. |
