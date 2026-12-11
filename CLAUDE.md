@@ -43,7 +43,7 @@ Random → NoPrincessDumb (never plays the Princess voluntarily) → NoPrincess 
 
 In progress: the owner rewrites the turn flow so a bot plans card, target and guess together from what it knows (acting on Priest knowledge was +5 points of win rate in a removed prototype, PriestKnowledgeV2: commit bcd5c72). `bots/knowledge.py` (`Knowledge`: learn, exclude, forget, swap, out) is available for that but not used by a bot yet; `tests/test_knowledge.py` checks in real games that it never rules out a card someone really holds.
 
-Planned: an evaluation-function bot that scores game states and looks ahead, chess-bot style.
+Planned: the steps from here to an evaluation-function bot that looks ahead, chess-bot style, are in `docs/bots-roadmap.md`; keep its checkboxes up to date.
 
 Record each bot's results under a fixed experiment setup (same opponents, same number of games). Negative results are as valuable as positive ones: good material for the video.
 
