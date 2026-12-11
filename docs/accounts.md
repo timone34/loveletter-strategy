@@ -15,9 +15,16 @@ Status markers: `[ ]` todo, `[~]` in progress, `[x]` done.
 
 ### How to work on this (for agents)
 
-- Read `CLAUDE.md` first; its git rules apply. **One phase = one `claude/accounts-<phase>` branch from an
-  up-to-date `main` and one PR.** Phases go in order (each builds on the one before), except the
-  "Share settings" part of phase 11, which can be built any time.
+- Read `CLAUDE.md` first; its git rules apply. **No accounts work goes into `main`** (owner's decision,
+  2026-12-11). Everything lives on the branch **`claude/accounts/main`**, which holds this roadmap:
+  - One phase = one branch `claude/accounts/<phase>` (e.g. `claude/accounts/1-supabase`), made from an
+    up-to-date `claude/accounts/main`, with a PR **into `claude/accounts/main`**, never into `main`.
+  - Phases go in order (each builds on the one before), except the "Share settings" part of phase 11,
+    which can be built any time.
+  - Keep `claude/accounts/main` up to date by merging `main` into it now and then (never the other way).
+  - When the whole feature is finished: `main` is still clean, without any accounts code, and
+    `claude/accounts/main` is a working site with accounts. Merging it into `main` (the v1.3.0 release)
+    only happens when the owner asks for it.
 - Tick the boxes here in the same branch as the work. A decision that changes the plan goes into
   section 0 with its date, so the next agent doesn't re-ask it.
 - CI (`.github/workflows/check.yml`) must stay green **without** Supabase or Docker: with no Supabase
@@ -174,7 +181,7 @@ their own CPU does the work. Not planned unless it's needed.
       your stats (phase 10).
 - [x] **v1.3.0 = accounts + deployment + online play**, released together. A new rhythm for version
       numbers: the middle number goes up for a big step like this one, the last number for fixes and
-      smaller features in between (`1.2.1`, ...). Work merges into `main` phase by phase; the version in
+      smaller features in between (`1.2.1`, ...). Work merges into `claude/accounts/main` phase by phase; the version in
       `web/package.json` and the header only becomes `1.3.0` when all three are live (see "Release").
 
 ### 0.8 Hosting, and what it costs: **€0 to start (recommended)**
@@ -466,10 +473,11 @@ minimum for v1.3.0 is probably the first two points; the rest can come in later 
 
 ## Release: v1.3.0
 
-- [ ] Phases 1–10 merged into `main`, each as its own `claude/` branch and PR, tested by the owner.
+- [ ] Phases 1–10 merged into `claude/accounts/main`, each as its own branch and PR, tested by the owner.
       Phase 11 too if it's ready; otherwise it follows in a 1.3.x version.
 - [ ] Deployed (phase 9) and online play works between two real accounts on the live site.
-- [ ] Version `1.3.0` in `web/package.json` and the header (`Header.tsx`), a short changelog in the PR.
+- [ ] Version `1.3.0` in `web/package.json` and the header (`Header.tsx`), a short changelog.
+- [ ] Only when the owner asks: the PR from `claude/accounts/main` into `main`.
 
 ---
 
