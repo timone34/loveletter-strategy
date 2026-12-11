@@ -6,28 +6,13 @@ from collections import Counter
 from typing import TYPE_CHECKING
 
 from bots import NoPrincess
+from bots.odds import hand_odds as joint_hand_odds, opponent_seats, unseen
 from engine.cards import *
-from engine.deck import Deck
 from engine.strategy import Strategy
 
 if TYPE_CHECKING:
     from engine.player import Player
     from engine.view import PlayerView
-
-
-FULL = Counter(type(c) for c in Deck().cards)
-
-def unseen(view: PlayerView) -> Counter[type[Card]]:
-    counts = FULL.copy()
-    for card in view.hand:
-        counts[type(card)] -= 1
-    for player in view.players:
-        for card in player.discards:
-            counts[type(card)] -= 1
-    return counts
-
-def opponent_seats(view: PlayerView) -> list[int]:
-    return [p.seat for p in view.players if p.seat != view.seat and not p.rejected]
 
 
 class CardCounter(NoPrincess):
@@ -140,46 +125,4 @@ class FastCardCounterV2(CardCounter):
         return {seat: set(CARD_TYPES) for seat in opponent_seats(view)}
 
     def hand_odds(self, view: PlayerView) -> dict[int, dict[type[Card], float]]:
-        possible = self.possible_cards(view)
-
-        # someone's hand narrowed down (by a subclass that knows more): the loop
-        if any(len(types) != len(CARD_TYPES) for types in possible.values()):
-            return self.narrowed_hand_odds(view, possible)
-
-        # nobody narrowed down: everyone holds a random one of the unseen cards
-        unseen_cards = unseen(view)
-        number_unseen_cards = sum(unseen_cards.values())
-        odds = {
-            card_type: unseen_cards[card_type] / number_unseen_cards
-            for card_type in CARD_TYPES if unseen_cards[card_type] > 0
-        }
-        return {seat: dict(odds) for seat in possible}
-
-    def narrowed_hand_odds(self, view: PlayerView, possible: dict[int, set[type[Card]]]) -> dict[int, dict[type[Card], float]]:
-        """CardCounterV2.hand_odds: every combination of cards the opponents could
-        hold, weighted by how many ways the unseen cards allow it."""
-        seats = list(possible)
-        unseen_cards = unseen(view)
-
-        totals: dict[int, Counter[type[Card]]] = {s: Counter() for s in seats}
-        total_weight = 0
-
-        for combination in itertools.product(*(sorted(possible[s], key=lambda t: t.value) for s in seats)):
-            remaining = unseen_cards.copy()
-            weight = 1
-            for card_type in combination:
-                weight *= max(remaining[card_type], 0)
-                remaining[card_type] -= 1
-            if weight == 0:
-                continue
-            total_weight += weight
-            for seat, card_type in zip(seats, combination):
-                totals[seat][card_type] += weight
-
-        if total_weight == 0:
-            return {seat: {} for seat in seats}
-        # in CARD_TYPES order, like hand_odds (the order decides ties in guard_guess)
-        return {
-            seat: {card_type: totals[seat][card_type] / total_weight for card_type in CARD_TYPES if totals[seat][card_type] > 0}
-            for seat in seats
-        }
+        return joint_hand_odds(view, self.possible_cards(view))  # the fast way and the loop: bots/odds.py

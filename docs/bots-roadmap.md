@@ -24,11 +24,24 @@ to play a Guard, so about 1/3 of its chances. Keep it anyway: it's a good before
 
 ## A. Knowledge: use every fact on the table this round
 
-### 1. CardCounterV3: plan card, target and guess together `[~]`
+### 1. CardCounterV3: plan card, target and guess together `[x]`
 
 Look at everything known before choosing which card to play, instead of picking the card first and the
 target and guess after. Every later bot builds on this "consider every legal move, then pick one" loop.
-A first attempt is archived on `archived/knowledge-bot`.
+
+Built as `decide(view) -> Action` (`PlanningStrategy` in `engine/strategy.py`, `legal_actions` in
+`engine/actions.py`). `bots/bot_card_counter_v3.py`: what I know (`Knowledge` + `bots/odds.py`) →
+every legal move → drop the bad ones (`sensible`) → `pick`. V3 makes FastCardCounterV2's choices, so
+the result is meant to be a tie: it checks the new structure, it doesn't add strength.
+
+Result (vs FastCardCounterV2 + 2× Random, seats rotating, game win rate): 10,000 games: V3 43.1%,
+FastCardCounterV2 in the same seat 41.8%; 20,000 more on a new seed: 41.7% vs 42.5%. Together 42.2%
+vs 42.3%: equal, as intended. `tests/test_planning.py` checks every turn that V3's options are exactly
+V2's.
+
+Side finding: two identical FastCardCounterV2s at that table differed by 0.6 and 1.6 points, and it's
+always the one in the "Test" seat (the seat before the other card counter) that's ahead. Seat order
+matters, so the ladder experiment should vary who sits next to whom, not only rotate.
 
 ---
 
