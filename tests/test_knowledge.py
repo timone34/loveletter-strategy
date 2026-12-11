@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 
 from bots import FastCardCounterV2, RandomChoice
-from bots.bot_knowledge import PriestKnowledge
+from bots.bot_priest_knowledge import PriestKnowledge
 from bots.knowledge import Knowledge
 from engine import TurnHistory
 from engine.cards import ALL_TYPES, Baron, Card, Countess, Guard, Handmaid, King, Priest, Prince, Princess

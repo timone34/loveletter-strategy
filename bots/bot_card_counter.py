@@ -5,7 +5,7 @@ import random
 from collections import Counter
 from typing import TYPE_CHECKING
 
-from bots import NoPrincess
+from bots.bot_no_princess import NoPrincess
 from bots.odds import hand_odds as joint_hand_odds, opponent_seats, unseen
 from engine.cards import *
 from engine.strategy import Strategy

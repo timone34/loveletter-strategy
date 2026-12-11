@@ -1,7 +1,7 @@
 import random
 
 from engine.cards import *
-from bots import RandomChoice
+from bots.bot_random import RandomChoice
 
 class NoPrincessDumb(RandomChoice):
     def __init__(self) -> None:

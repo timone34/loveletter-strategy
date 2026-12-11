@@ -5,7 +5,7 @@ import pytest
 
 from bots import CardCounterV2, FastCardCounterV2, RandomChoice
 from engine.cards import Baron
-from bots.bot_knowledge import PriestKnowledge
+from bots.bot_priest_knowledge import PriestKnowledge
 from stats import iter_games
 
 
