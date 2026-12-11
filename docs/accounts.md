@@ -1,14 +1,15 @@
 # Accounts roadmap
 
-**Status: planned** (2026-12-11). Nothing built yet.
+**Status: planned** (2026-12-11). Nothing built yet. Ships as **v1.3.0** together with deployment and
+online play (0.7).
 
 Goal: optional accounts on the site. Sign up with **username + email + password**, or with a **Google
 account + a username** you choose afterwards. Once signed in, an account circle in the top right opens a
 menu with your profile, game history, settings and sign out. Every game you play is saved to your account.
 
-Online play is **not** part of this roadmap, but every choice here is made so it can be added without
-redoing accounts: users have public profiles, the server knows who is at each seat, and only the server
-writes game results.
+Online play itself is only sketched here (phase 10) and gets its own detailed plan later, but every
+choice here is made so it can be added without redoing accounts: users have public profiles, the server
+knows who is at each seat, and only the server writes game results.
 
 Status markers: `[ ]` todo, `[~]` in progress, `[x]` done.
 
@@ -109,12 +110,18 @@ Supabase dashboard (no hidden admin switches in the app).
   id, so they show the *new* name; that's fine).
 - Public: other players will see it. The email is private and never shown to anyone else.
 
-### 0.7 Open questions for the owner
+### 0.7 Owner's decisions (2026-12-11)
 
-- [ ] Email confirmation before the first sign-in? (Recommended: on once hosted, off locally.)
-- [ ] Should Watch games (bots only) be saved to history too, or only games you sat at? (Recommended:
-      only your own Play games; Watch is reproducible from its seed anyway.)
-- [ ] Version number: accounts as v1.3.0?
+- [x] **Email confirmation is required** before the first sign-in with email + password, locally too
+      (the confirmation mail lands in the local fake inbox), so the flow we test is the flow that ships.
+      Google sign-ups are already verified by Google.
+- [x] **Watch games are not saved to history.** Only games you sat at count. Maybe later: games you
+      watched as a *spectator* of other people (online), shown apart from your own games and never in
+      your stats (phase 10).
+- [x] **v1.3.0 = accounts + deployment + online play**, released together. A new rhythm for version
+      numbers: the middle number goes up for a big step like this one, the last number for fixes and
+      smaller features in between (`1.2.1`, ...). Work merges into `main` phase by phase; the version in
+      `web/package.json` and the header only becomes `1.3.0` when all three are live (see "Release").
 
 ---
 
@@ -125,6 +132,8 @@ Supabase dashboard (no hidden admin switches in the app).
       its own `supabase/.gitignore`).
 - [ ] `npx supabase start` / `stop`. Studio (the database UI) at `http://127.0.0.1:55323`, the fake mail
       inbox (confirmation and reset emails land here, nothing is really sent) at `:55324`.
+- [ ] Auth settings in `supabase/config.*`: email confirmations **on** (`enable_confirmations`, 0.7),
+      minimum password length 8, Google provider on, manual linking on (phase 7).
 - [ ] Environment variables, never committed (`.env*` in `.gitignore`, only the `.example` files are):
   - `web/.env.example` → `web/.env.local`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. The
     publishable key is meant to be public; RLS limits what it can do.
@@ -179,7 +188,9 @@ New pages under `web/src/pages/auth/`. All in the existing look (shadcn `Card`, 
       `user`, `profile`, `signOut()`. Wrapped around the app in `App.tsx`. Every component that needs
       the user calls `useAuth()`.
 - [ ] `/signup`: username (live "available" check), email, password (min. 8 characters, strength hint),
-      or "Continue with Google".
+      or "Continue with Google". After signing up: a "Check your inbox" screen with "Resend email"
+      (confirmation is required, 0.7). The link in the mail leads to `/auth/callback`, which signs you in.
+- [ ] Signing in with an unconfirmed email says so and offers to resend the mail.
 - [ ] `/signin`: email (later: email or username, 0.3), password, "Continue with Google", "Forgot
       password?".
 - [ ] `/auth/callback`: where Google and email links land; finishes the sign-in, then goes to
@@ -239,6 +250,8 @@ New pages under `web/src/pages/auth/`. All in the existing look (shadcn `Card`, 
     humans (online) or one human and three bots (today) are the same shape.
 - [ ] RLS: you can read a game if you have a seat in it. **No insert/update policies for users at all**:
       only the server writes (0.2).
+- [ ] What's saved: Play games with a signed-in human at the table. Watch and Replay games are never
+      saved (0.7).
 - [ ] `accounts/records.py`: an `Observer` (like `TableObserver`) that, at game end, writes the game and
       its seats in one transaction, with the LLN from the existing writer (`lln/`). Abandoned games
       (you left mid-game) are saved as `abandoned`, so quitting a losing game doesn't hide it.
@@ -297,15 +310,23 @@ None of this adds a feature you can see; it's what makes online play a matter of
       required under the GDPR as soon as real people sign up.
 - [ ] Rate limits: Supabase's own for sign-in; ours for `/api/auth/sign-in` and new WebSocket games.
 
-## Later: online play itself
+## 10. Online play (part of v1.3.0, its own plan later)
 
-Not planned in detail yet; listed so the phases above stay compatible.
+Not planned in detail yet: once phase 8 is done it gets its own roadmap (`docs/online-play.md`). The
+minimum for v1.3.0 is probably the first two points; the rest can come in later 1.3.x/1.4 versions.
 
 - Lobbies and invite links (long random tokens, expiring), "play with friends", fill empty seats with bots.
+- Spectating a live game (public info only: `redact` with no seat, as Watch already does). Possibly
+  saved to your history as "spectator", apart from your own games and outside your stats (0.7).
 - Matchmaking and ratings (Elo/Glicko per player, from `game_seats`).
-- Spectating a live game (public info only: `redact` with no seat, as Watch already does).
 - Friends, presence (Supabase Realtime), public profiles with career stats.
 - The bots' ladder page with human results next to bot results.
+
+## Release: v1.3.0
+
+- [ ] Phases 1–10 merged into `main` (each phase is its own `claude/` branch and PR, tested by the owner).
+- [ ] Deployed (phase 9) and online play works between two real accounts on the live site.
+- [ ] Version `1.3.0` in `web/package.json` and the header (`Header.tsx`), a short changelog in the PR.
 
 ---
 
