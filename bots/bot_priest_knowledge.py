@@ -17,7 +17,6 @@ class PriestKnowledge(FastCardCounterV2):
         self.family, self.version = "Priest Knowledge", "v1"
         self.name = "Priest Knowledge Bot"
         self.description = "Uses Priest seen info to confirm kills."
-        self.debug = False
 
     def possible_cards(self, view: PlayerView) -> dict[int, set[type[Card]]]:
         """A card I saw with a Priest stays known until its holder may have played

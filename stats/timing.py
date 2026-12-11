@@ -170,7 +170,7 @@ class TimedStrategy(Strategy):
         self.guess_ns: int | None = None
 
     def __getattr__(self, attr: str) -> Any:
-        # anything else (a bot's own settings, `human`, ...) is the bot's
+        # anything else (a bot's own settings, `family`, ...) is the bot's
         return getattr(self.__dict__["bot"], attr)
 
     def choose_card(self, player: Player, playable: list[Card]) -> Card:

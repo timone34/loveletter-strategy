@@ -107,7 +107,8 @@ Runs are saved in `simulations/` (one JSON file per run, plus a compressed `.lln
 | [engine/view.py](engine/view.py) | `PlayerView`: the information a player is allowed to see (hidden cards redacted) |
 | [engine/history.py](engine/history.py) | Records of every turn, showdown, round and game |
 | [engine/observer.py](engine/observer.py) | `Observer` base class: hooks into game events |
-| [bots/](bots/) | Bot strategies (see below), including `TerminalPlayer` for playing in the terminal |
+| [bots/](bots/) | Bot strategies (see below) |
+| [humans/](humans/) | Strategies played by a person: `TerminalPlayer`, for playing in the terminal |
 | [observers/](observers/) | Observer implementations; `ConsoleLogger` prints games to the terminal, `LLNWriter` saves them as `.lln` files |
 | [lln/](lln/) | Love Letter Notation: writing (`save_lln`) and parsing (`load_lln`) `.lln` files; `tools.py` checks LLN and finds moves for the Replay page |
 | [stats/](stats/) | `simulate()` / `iter_games()`, `Tally` (the stats the webapp shows), `Dataset`, metrics (`winrate`, `guard_accuracy`, ...) and plots |
@@ -126,7 +127,7 @@ Runs are saved in `simulations/` (one JSON file per run, plus a compressed `.lln
 | No Princess Bot (dumb) | `NoPrincessDumb` | Never plays the Princess; everything else random. |
 | No Princess Bot | `NoPrincess` | Never plays or discards the Princess voluntarily; everything else random. |
 | Card Counter Bot | `CardCounter` | Keeps track of which cards are still unseen and guesses the likeliest one with a Guard. |
-| Card Counter Bot v2 | `CardCounterV2`, `FastCardCounterV2` | The same odds, worked out jointly over all opponents (Fast: the exact same odds, much faster). |
+| Fast Card Counter Bot v2 | `FastCardCounterV2` | The odds worked out jointly over all opponents. Plays exactly like Card Counter (with nothing narrowed down the odds are the same); the base for bots that know more about a hand. The slow original, `CardCounterV2`, is now the reference in `tests/test_card_counter.py`. |
 | Priest Knowledge Bot | `PriestKnowledge` | Uses its Priest looks for its Guard guesses only. |
 | Card Counter Bot v3 | `CardCounterV3` | Card Counter v2's choices, but it lists every legal move first and then picks one: the base for the next bots ([docs/bots-roadmap.md](docs/bots-roadmap.md)). |
 

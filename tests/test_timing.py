@@ -110,7 +110,7 @@ def test_bots_keep_their_names_when_wrapped():
     timed = timed_lineup(lineup())
     assert [b.id for b in timed.values()] == ["CardCounter", "RandomChoice", "NoPrincess", "RandomChoice"]
     assert timed["Ann"].name == "Card Counter Bot"
-    assert timed["Ann"].debug is False  # anything else comes from the bot
+    assert timed["Ann"].family == "Card Counter"  # anything else comes from the bot
 
 
 def test_timings_summary_and_merge():
