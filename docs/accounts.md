@@ -13,6 +13,32 @@ knows who is at each seat, and only the server writes game results.
 
 Status markers: `[ ]` todo, `[~]` in progress, `[x]` done.
 
+### How to work on this (for agents)
+
+- Read `CLAUDE.md` first; its git rules apply. **One phase = one `claude/accounts-<phase>` branch from an
+  up-to-date `main` and one PR.** Phases go in order (each builds on the one before), except the
+  "Share settings" part of phase 11, which can be built any time.
+- Tick the boxes here in the same branch as the work. A decision that changes the plan goes into
+  section 0 with its date, so the next agent doesn't re-ask it.
+- CI (`.github/workflows/check.yml`) must stay green **without** Supabase or Docker: with no Supabase
+  settings, accounts are off (phase 1) and every test that needs a database is skipped.
+- Before asking to open a PR that touches auth, the database, the WebSocket or hosting: run
+  `/security-review` (or an equivalent review) and report the result. Then ask the owner to test.
+- Secrets never go in git or in the frontend bundle: only the publishable key may be in a `VITE_*`
+  variable. No hard-coded accounts, passwords or "admin" switches.
+- **Some steps need the owner's own accounts** (an agent can't and mustn't sign up or sign in for them):
+  stop and ask when a step needs one of these, and say exactly what to click or copy.
+
+  | When | What the owner does |
+  |---|---|
+  | Phase 1 | Docker Desktop running (installed already). |
+  | Phase 3 | Google Cloud Console: an OAuth client (type "Web application"); paste the client id and secret into `.env` / `supabase/.env`. |
+  | Phase 9 | Supabase Cloud: create the `loveletter` project (free plan) and run `npx supabase login`. |
+  | Phase 9 | Resend (or another SMTP provider): account + the DNS records it asks for on `timonevers.com`. |
+  | Phase 9 | Cloudflare: `npx wrangler login`; the custom domain `loveletter.timonevers.com`. |
+  | Phase 9 | Render: account, connect the GitHub repo, fill in the environment variables. |
+  | Phase 9 | Google OAuth client: add the live redirect URL. |
+
 ---
 
 ## 0. Decisions
@@ -260,6 +286,8 @@ New pages under `web/src/pages/auth/`. All in the existing look (shadcn `Card`, 
 - [ ] `/welcome`: "Choose a username" for Google sign-ups. Until one is chosen the account menu nags
       gently and online features (later) are blocked; local play still works.
 - [ ] `/reset-password`: request a link, then set a new password.
+- [ ] Follow-up (0.3, option 2): "Email or username" on `/signin`, through a rate-limited
+      `POST /api/auth/sign-in` on FastAPI that never sends the email to the browser.
 - [ ] Google: an OAuth client in Google Cloud Console, redirect URI
       `http://127.0.0.1:55321/auth/v1/callback` locally (the cloud project's URL later), client id and
       secret in `supabase/config.*` through `env(...)`. A Google account with the same verified email as
@@ -289,7 +317,10 @@ New pages under `web/src/pages/auth/`. All in the existing look (shadcn `Card`, 
 - [ ] `accounts/` package (repo root, next to `runs/` and `stats/`; **not** in `engine/`, which never
       learns about users):
   - `accounts/auth.py`: `verify(token) -> User | None`. Checks the JWT's signature with Supabase's public
-    keys (JWKS, fetched once and cached), expiry and audience. Returns the user id and username.
+    keys (JWKS at `<SUPABASE_URL>/auth/v1/.well-known/jwks.json`, fetched once and cached), expiry and
+    audience (`authenticated`). Returns the user id and username. Check first which signing keys the
+    local and cloud projects use: asymmetric keys (preferred, verify with the JWKS) or the legacy shared
+    secret (then verify with a `SUPABASE_JWT_SECRET`, server only). Support whichever is in use.
   - `accounts/db.py`: the Postgres connection (`DATABASE_URL`).
 - [ ] HTTP: a FastAPI dependency `current_user` reads `Authorization: Bearer <token>`; endpoints that
       need it use `Depends(current_user)`.
@@ -334,6 +365,8 @@ filter games quickly without parsing every file.
 - [ ] `/account/games`: your games, newest first: date, result, opponents (bot names with version),
       rounds. Filters: won/lost, opponent bot. Each game opens in **Replay** (it already plays LLN), so
       no new viewer is needed.
+- [ ] `/u/<username>`: a public profile page (username, avatar, member since, career stats). Other
+      people's game lists stay private (RLS); only the totals are public, through the view below.
 - [ ] Career stats on your profile: games, win rate, win rate per opponent bot, average rounds won;
       computed with a SQL view, so no stats are stored twice.
 - [ ] For the video: a script (`accounts/export.py`) that downloads all human games to a local
@@ -382,6 +415,11 @@ All free (0.8).
 - [ ] Email through a real SMTP provider with a free plan (e.g. Resend), sending from an address on
       `timonevers.com`; Supabase's built-in mailer is only for testing and sends very few emails per hour.
       Needed because confirmation is required (0.7).
+- [ ] **API address**: today the frontend calls `/api` and `/ws/play` on its own address and Vite's dev
+      proxy forwards them to FastAPI (`web/vite.config.ts`, `useGame.ts`). Hosted, the API lives
+      elsewhere: one helper (e.g. `web/src/lib/api.ts`) builds every HTTP and WebSocket URL from
+      `VITE_API_URL` (empty locally, so the proxy keeps working), and FastAPI gets CORS for
+      `ALLOWED_ORIGINS`.
 - [ ] **Frontend on Cloudflare**: a `web/wrangler.jsonc` like the personal site's, serving `web/dist`
       with the custom domain `loveletter.timonevers.com`. Unknown addresses fall back to `index.html`
       (the app's own router handles `/stats/...` etc.). Environment for the build: `VITE_API_URL`,
