@@ -427,7 +427,8 @@ minimum for v1.3.0 is probably the first two points; the rest can come in later 
 
 ## Release: v1.3.0
 
-- [ ] Phases 1–10 merged into `main` (phase 11 too, if it's ready; otherwise it follows in 1.3.x) (each phase is its own `claude/` branch and PR, tested by the owner).
+- [ ] Phases 1–10 merged into `main`, each as its own `claude/` branch and PR, tested by the owner.
+      Phase 11 too if it's ready; otherwise it follows in a 1.3.x version.
 - [ ] Deployed (phase 9) and online play works between two real accounts on the live site.
 - [ ] Version `1.3.0` in `web/package.json` and the header (`Header.tsx`), a short changelog in the PR.
 
