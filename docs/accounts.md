@@ -94,39 +94,40 @@ history, career stats, synced settings and (later) online play. This also keeps 
 CI free of Docker: with no Supabase settings in the environment, accounts are simply switched off
 (phase 1).
 
-### 0.5 What about simulations? **On every visitor's own computer, in their browser (owner's decision + recommended way)**
+### 0.5 What about simulations? **The server plays them, your browser keeps them (owner's decision)**
 
-Simulations are CPU-heavy, and their results (with `.lln.bz2` files) would fill a free server quickly.
-So a simulation always runs on the computer of whoever starts it, for **every** visitor, not only the
-owner, and its results stay there. The game server never runs or stores simulations on the hosted site.
+Simulations are CPU-heavy, and their results (with `.lln.bz2` files) would fill a free server's storage
+quickly. So, for every visitor:
 
-How a visitor's own computer can run Python bots without installing anything: **Pyodide**, Python
-compiled to WebAssembly, running in the browser. The simulation core is already plain Python with only
-the standard library (`engine/`, `bots/`, `stats/sim.py`, `stats/tally.py`, `stats/timing.py`,
-`runs/config.py`, `lln/`; only `stats/dataset.py`, `metrics.py` and `plots.py` use pandas/matplotlib), so
-the very same files run in the browser, and results are identical to the server's for the same seed.
-
-- A **Web Worker** (a background thread of the page, so the page doesn't freeze) loads Pyodide (~10 MB,
-  cached by the browser after the first visit) and the repo's Python files, then plays the run and
-  sends progress and the tally back, like the server's run queue does now.
-- Expect it to be a few times slower than native Python: roughly 1000 games in seconds, 100,000 in
-  minutes. The owner's big experiments keep running natively (`experiment.py`, `python dev.py`).
-- **History in the browser**: finished runs are saved in the browser's own database (IndexedDB), so the
-  History and Stats pages work the same, only reading from there instead of `/api/simulations`.
-  Clearing site data clears them; "Export run" / "Import run" (the run's `.json` + `.lln.bz2`) moves a
-  run to another browser or another person.
+- You start a simulation on the site; **the game server plays it** (the same `runs/` code as today) and
+  sends the stats and the LLN back (1000 games are ~650 KB, ~65 KB compressed).
+- **Your browser keeps the result** in its own database (IndexedDB), on your machine. The server forgets
+  the run once it's delivered; nothing goes into Supabase. History and Stats read from the browser on the
+  hosted site. Clearing site data clears them, so "Export run" / "Import run" (the run's `.json` +
+  `.lln.bz2`) moves a run to another browser or another person.
 - **Sharing a simulation's settings**: "Share settings" on a run's Stats page gives a small file / text
-  blob (`RunConfig` as JSON: lineup, games, seed, rounds to win, rotation) plus the app version and bot
-  versions it ran with. "Import settings" on the setup page fills in the form from it. With the same
-  seed and the same bot code, the other person gets exactly the same games. If their versions differ,
-  the import says so (the numbers may then differ).
-- **Running locally** (`python dev.py`) keeps today's server-side runs and the `simulations/` folder. The
-  frontend's `sims/api.ts` gets two back-ends behind the same functions (server / browser), so the
-  pages don't care which one runs.
-- Simulations aren't tied to an account. Maybe later: an opt-in "save to my account" for small results.
+  blob (`RunConfig` as JSON: lineup, games, seed, rounds to win, rotation) plus the app and bot versions
+  it ran with. "Import settings" on the setup page fills in the form from it. Same seed + same bot code =
+  exactly the same games; if the versions differ, the import says so.
+- **Running locally** (`python dev.py`) keeps today's `simulations/` folder on disk.
 
-This is a sizeable piece of its own (phase 11). Until it's built, the hosted site hides Simulate,
-History and Stats (the server runs in `hosted` mode without `/api/simulations*`).
+**The catch is CPU, not storage.** The hosted server's CPU is shared by everyone, and it's also running
+the live games:
+
+- Today a run plays on a thread *inside* the server process (`runs/history.py`). Python runs one thread
+  at a time (the GIL), so a big simulation would make everyone's games stutter. Fix: play runs in
+  **separate processes** (`concurrent.futures.ProcessPoolExecutor`). The game server stays responsive,
+  and each process has its own `random`, so seeded runs stay repeatable.
+- **Several runs at once is possible** that way: one process per run, as many as the machine has CPU
+  cores, the rest wait in the queue. Locally on a multi-core PC that's a real speed-up. On a free host
+  it isn't: Render's free plan gives a fraction of one core, so parallel runs just share that sliver.
+  1000 games take a couple of seconds on a normal PC core; expect many times longer there.
+- So the hosted site needs **limits**: e.g. at most 10,000 games per run, one run per visitor at a time,
+  a few in the queue overall, maybe only for signed-in accounts. Locally there are no limits.
+
+If the hosted server ever becomes too busy, the fallback is to play simulations in the visitor's own
+browser with Pyodide (Python in WebAssembly; the simulation core only needs the standard library), so
+their own CPU does the work. Not planned unless it's needed.
 
 ### 0.6 Usernames
 
@@ -391,8 +392,8 @@ All free (0.8).
       `api.loveletter.timonevers.com` pointing at it. **One instance**: running games live in memory.
 - [ ] Frontend handles a sleeping server: "Waking up the game server..." while the first request is
       slow, instead of the current "server unreachable" toast.
-- [ ] Hosted mode: the server refuses `/api/simulations*`; the frontend hides Simulate, History and Stats
-      until browser simulations (phase 11) are there.
+- [ ] Hosted mode: the simulation limits (0.5) on; the server doesn't save runs to disk. Until phase 11
+      is done, the frontend hides Simulate, History and Stats on the hosted site.
 - [ ] Test whether a long online game survives on Render's free plan; if not, decide between the
       Cloudflare Tunnel on your PC and a paid plan (0.8).
 - [ ] Keep an eye on the free Supabase project: it pauses after a week of too little activity.
@@ -412,18 +413,18 @@ minimum for v1.3.0 is probably the first two points; the rest can come in later 
 - Friends, presence (Supabase Realtime), public profiles with career stats.
 - The bots' ladder page with human results next to bot results.
 
-## 11. Simulations in the browser (0.5; its own plan, may come after v1.3.0)
+## 11. Simulations on the hosted site (0.5; may come after v1.3.0)
 
-- [ ] Make the simulation core importable without pandas/matplotlib (`stats/__init__.py` imports
-      `dataset`, `metrics`, `plots` eagerly; import those lazily or from their own modules).
-- [ ] `web/src/sims/worker.ts`: a Web Worker that loads Pyodide and the Python files (bundled at build
-      time), runs a `RunConfig` and posts progress + the tally.
-- [ ] Check that a seeded run gives **exactly** the same stats in the browser as on the server (pytest
-      can't run the browser; a script that compares both outputs for a few seeds).
-- [ ] Browser history in IndexedDB; History and Stats pages read from it on the hosted site.
-- [ ] "Share settings" / "Import settings" (also useful locally, can be built any time) and
+- [ ] Runs play in a **process pool** instead of a thread in the server process, so live games don't
+      stutter; several runs at once, up to the number of CPU cores (also faster locally).
+- [ ] Hosted mode: the server sends the finished run (stats + compressed LLN) to the browser and then
+      forgets it; nothing on disk, nothing in Supabase.
+- [ ] Browser history in IndexedDB (`web/src/sims/`); History and Stats read from it on the hosted site,
+      from `/api/simulations` locally, behind the same functions in `sims/api.ts`.
+- [ ] Limits on the hosted site: games per run, one run per visitor, queue length; maybe accounts only.
+- [ ] "Share settings" / "Import settings" (useful locally too, can be built any time) and
       "Export run" / "Import run".
-- [ ] Setup page's time estimate measured in the browser (it's slower than native).
+- [ ] The setup page's time estimate based on the hosted server's speed, not your PC's.
 
 ## Release: v1.3.0
 
