@@ -139,5 +139,8 @@ Chess-style minimax needs every card visible, so it doesn't fit Love Letter as i
   points and 10,000 games no longer separate signal from noise.
 - [ ] **One ladder experiment** function: bot in, win rate and confidence interval against a fixed field
   out.
+- [ ] **Think-time yardstick**: bots that narrow hands down need the joint-odds loop, so they think
+  longer. Their think time per cycle (Performance page) should stay under the slow CardCounterV2's,
+  which runs the full loop every turn (about 240 µs in cycle 1, falling to a few µs by cycle 5).
 - [ ] **Ratings from mixed tables** (Elo-style) next to the fixed field: a bot tuned against
   CardCounter may do worse against stronger bots.

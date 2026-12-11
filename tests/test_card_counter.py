@@ -1,46 +1,15 @@
 """The joint hand odds (bots/odds.py, used by FastCardCounterV2 and up) must be
-exactly CardCounterV2's: the original, slow way of working them out, kept here
-as the reference."""
+exactly CardCounterV2's: the original, slow way of working them out (slow_hand_odds)."""
 from __future__ import annotations
-
-import itertools
-from collections import Counter
-from collections.abc import Collection, Mapping
 
 import pytest
 
 from bots import CardCounter, FastCardCounterV2, RandomChoice
+from bots.bot_card_counter import slow_hand_odds
 from bots.bot_priest_knowledge import PriestKnowledge
-from bots.odds import opponent_seats, unseen
+from bots.odds import opponent_seats
 from engine.cards import CARD_TYPES, Baron, Card
-from engine.view import PlayerView
 from stats import iter_games
-
-
-def slow_hand_odds(view: PlayerView, possible: Mapping[int, Collection[type[Card]]]) -> dict[int, dict[type[Card], float]]:
-    """CardCounterV2.hand_odds: every combination of cards the opponents could
-    hold, weighted by how many ways the unseen cards allow it."""
-    seats = list(possible)
-    unseen_cards = unseen(view)
-
-    totals: dict[int, Counter[type[Card]]] = {s: Counter() for s in seats}
-    total_weight = 0
-
-    for combination in itertools.product(*(sorted(possible[s], key=lambda t: t.value) for s in seats)):
-        remaining = unseen_cards.copy()
-        weight = 1
-        for card_type in combination:
-            weight *= max(remaining[card_type], 0)
-            remaining[card_type] -= 1
-        if weight == 0:
-            continue
-        total_weight += weight
-        for seat, card_type in zip(seats, combination):
-            totals[seat][card_type] += weight
-
-    if total_weight == 0:
-        return {seat: {} for seat in seats}
-    return {seat: {card_type: w / total_weight for card_type, w in totals[seat].items()} for seat in seats}
 
 
 def assert_same_odds(fast: dict[int, dict[type[Card], float]], slow: dict[int, dict[type[Card], float]]) -> None:

@@ -2,7 +2,7 @@
 
     bot_random.py            RandomChoice
     bot_no_princess.py       NoPrincessDumb, NoPrincess
-    bot_card_counter.py      CardCounter, FastCardCounterV2
+    bot_card_counter.py      CardCounter, CardCounterV2 (slow), FastCardCounterV2
     bot_priest_knowledge.py  PriestKnowledge
     bot_card_counter_v3.py   CardCounterV3: plans the whole turn at once, the base for new bots
 
@@ -22,7 +22,7 @@ from engine import Strategy
 
 from .bot_random import RandomChoice
 from .bot_no_princess import NoPrincess, NoPrincessDumb
-from .bot_card_counter import CardCounter, FastCardCounterV2
+from .bot_card_counter import CardCounter, CardCounterV2, FastCardCounterV2
 from .bot_priest_knowledge import PriestKnowledge
 from .bot_card_counter_v3 import CardCounterV3
 
@@ -32,6 +32,7 @@ __all__ = [
   "NoPrincessDumb",
   "NoPrincess",
   "CardCounter",
+  "CardCounterV2",
   "FastCardCounterV2",
   "PriestKnowledge",
   "CardCounterV3",

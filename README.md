@@ -127,7 +127,7 @@ Runs are saved in `simulations/` (one JSON file per run, plus a compressed `.lln
 | No Princess Bot (dumb) | `NoPrincessDumb` | Never plays the Princess; everything else random. |
 | No Princess Bot | `NoPrincess` | Never plays or discards the Princess voluntarily; everything else random. |
 | Card Counter Bot | `CardCounter` | Keeps track of which cards are still unseen and guesses the likeliest one with a Guard. |
-| Fast Card Counter Bot v2 | `FastCardCounterV2` | The odds worked out jointly over all opponents. Plays exactly like Card Counter (with nothing narrowed down the odds are the same); the base for bots that know more about a hand. The slow original, `CardCounterV2`, is now the reference in `tests/test_card_counter.py`. |
+| Card Counter Bot v2 | `CardCounterV2`, `FastCardCounterV2` | The odds worked out jointly over all opponents. Plays exactly like Card Counter (with nothing narrowed down the odds are the same); Fast is the base for bots that know more about a hand. The slow one loops over every combination of hands: the reference for the odds, and a yardstick for think time. |
 | Priest Knowledge Bot | `PriestKnowledge` | Uses its Priest looks for its Guard guesses only. |
 | Card Counter Bot v3 | `CardCounterV3` | Card Counter v2's choices, but it lists every legal move first and then picks one: the base for the next bots ([docs/bots-roadmap.md](docs/bots-roadmap.md)). |
 
