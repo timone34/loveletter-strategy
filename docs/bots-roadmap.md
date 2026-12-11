@@ -30,6 +30,10 @@ Look at everything known before choosing which card to play, instead of picking 
 target and guess after. Every later bot builds on this "consider every legal move, then pick one" loop.
 Started on the `knowledge-bot` branch.
 
+---
+
+## B. Hand-written rules: play the information well
+
 ### 2. PriestKnowledgeV2: use every Priest chance `[ ]`
 
 CardCounterV3 plus remembering what a Priest showed, used for every decision, not only for Guard
@@ -50,10 +54,6 @@ forget, swap, out):
   against everyone still in.
 
 Build each source as a switch on one bot, so its value can be measured on its own.
-
----
-
-## B. Hand-written rules: play the information well
 
 ### 4. Defence: what do others know about me? `[ ]`
 
