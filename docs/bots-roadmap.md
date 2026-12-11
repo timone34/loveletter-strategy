@@ -28,7 +28,7 @@ to play a Guard, so about 1/3 of its chances. Keep it anyway: it's a good before
 
 Look at everything known before choosing which card to play, instead of picking the card first and the
 target and guess after. Every later bot builds on this "consider every legal move, then pick one" loop.
-Started on the `knowledge-bot` branch.
+A first attempt is archived on `archived/knowledge-bot`.
 
 ---
 
