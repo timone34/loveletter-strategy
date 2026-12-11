@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from .history import Outcome
@@ -147,6 +148,15 @@ GUESSABLE_TYPES: list[type[Card]] = [t for t in CARD_TYPES if t is not Guard]  #
 # The same types as a frozenset: hashable (usable as a cache key) and quick to compare,
 # e.g. "this player could be holding anything".
 ALL_TYPES: frozenset[type[Card]] = frozenset(CARD_TYPES)
+
+
+def playable(hand: Sequence[Card]) -> list[Card]:
+    """The cards of `hand` that may be played: all of them, unless the Countess
+    is held with a King or a Prince, then only the Countess."""
+    countess: list[Card] = [c for c in hand if isinstance(c, Countess)]
+    if countess and any(isinstance(c, (King, Prince)) for c in hand):
+        return countess
+    return list(hand)
 
 
 def all_cards() -> list[Card]:

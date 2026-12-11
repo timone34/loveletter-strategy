@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .cards import Card, Countess, King, Prince
+from .cards import Card, playable
 from .strategy import Strategy
 
 if TYPE_CHECKING:
@@ -37,9 +37,4 @@ class Player:
 
     @property
     def playable_cards(self) -> list[Card]:
-        countess: list[Card] = [c for c in self.hand if isinstance(c, Countess)]
-        prince = [c for c in self.hand if isinstance(c, Prince)]
-        king = [c for c in self.hand if isinstance(c, King)]
-        if countess and (prince or king):
-            return countess
-        return list(self.hand)
+        return playable(self.hand)

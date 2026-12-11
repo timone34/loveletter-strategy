@@ -19,21 +19,23 @@ from .cards import (
     CARD_TYPES,
     GUESSABLE_TYPES,
 )
+from .actions import Action, legal_actions
 from .deck import Deck
 from .game import Game, Round, Turn
 from .history import GameHistory, Outcome, RoundHistory, ShowdownHistory, TurnHistory
 from .observer import Observer, Observers
 from .player import Player
-from .strategy import Strategy
+from .strategy import PlanningStrategy, Strategy
 from .view import PlayerView, PublicPlayer, view_for
 
 __all__ = [
     "Baron", "Card", "Countess", "Guard", "Handmaid", "King", "Priest", "Prince", "Princess", "ALL_TYPES", "CARD_TYPES", "GUESSABLE_TYPES",
+    "Action", "legal_actions",
     "Deck",
     "Game", "Round", "Turn",
     "GameHistory", "Outcome", "RoundHistory", "ShowdownHistory", "TurnHistory",
     "Observer", "Observers",
     "Player",
-    "Strategy",
+    "PlanningStrategy", "Strategy",
     "PlayerView", "PublicPlayer", "view_for",
 ]

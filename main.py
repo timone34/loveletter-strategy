@@ -1,6 +1,7 @@
 import time
 
-from bots import RandomChoice, CardCounter, TerminalPlayer
+from bots import RandomChoice, CardCounter
+from humans import TerminalPlayer  # swap it in for a bot to play yourself
 from engine import Game, Strategy
 from observers import ConsoleLogger, LLNWriter
 

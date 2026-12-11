@@ -102,11 +102,13 @@ Runs are saved in `simulations/` (one JSON file per run, plus a compressed `.lln
 | [engine/game.py](engine/game.py) | `Game`, `Round` and `Turn`: the core game loop |
 | [engine/cards.py](engine/cards.py) | The eight card types and their effects |
 | [engine/deck.py](engine/deck.py), [engine/player.py](engine/player.py) | Deck and player state |
-| [engine/strategy.py](engine/strategy.py) | `Strategy` base class: the interface every bot implements |
+| [engine/strategy.py](engine/strategy.py) | `Strategy` base class: the interface every bot implements; `PlanningStrategy`: the same, as one `decide(view)` |
+| [engine/actions.py](engine/actions.py) | `Action` (card, target, guess) and `legal_actions(view)`: every move a player may make |
 | [engine/view.py](engine/view.py) | `PlayerView`: the information a player is allowed to see (hidden cards redacted) |
 | [engine/history.py](engine/history.py) | Records of every turn, showdown, round and game |
 | [engine/observer.py](engine/observer.py) | `Observer` base class: hooks into game events |
-| [bots/](bots/) | Bot strategies (see below), including `TerminalPlayer` for playing in the terminal |
+| [bots/](bots/) | Bot strategies (see below) |
+| [humans/](humans/) | Strategies played by a person: `TerminalPlayer`, for playing in the terminal |
 | [observers/](observers/) | Observer implementations; `ConsoleLogger` prints games to the terminal, `LLNWriter` saves them as `.lln` files |
 | [lln/](lln/) | Love Letter Notation: writing (`save_lln`) and parsing (`load_lln`) `.lln` files; `tools.py` checks LLN and finds moves for the Replay page |
 | [stats/](stats/) | `simulate()` / `iter_games()`, `Tally` (the stats the webapp shows), `Dataset`, metrics (`winrate`, `guard_accuracy`, ...) and plots |
@@ -125,32 +127,34 @@ Runs are saved in `simulations/` (one JSON file per run, plus a compressed `.lln
 | No Princess Bot (dumb) | `NoPrincessDumb` | Never plays the Princess; everything else random. |
 | No Princess Bot | `NoPrincess` | Never plays or discards the Princess voluntarily; everything else random. |
 | Card Counter Bot | `CardCounter` | Keeps track of which cards are still unseen and guesses the likeliest one with a Guard. |
-| Card Counter Bot v2 | `CardCounterV2`, `FastCardCounterV2` | The same odds, worked out jointly over all opponents (Fast: the exact same odds, much faster). |
+| Card Counter Bot v2 | `CardCounterV2`, `FastCardCounterV2` | The odds worked out jointly over all opponents. Plays exactly like Card Counter (with nothing narrowed down the odds are the same); Fast is the base for bots that know more about a hand. The slow one loops over every combination of hands: the reference for the odds, and a yardstick for think time. |
 | Priest Knowledge Bot | `PriestKnowledge` | Uses its Priest looks for its Guard guesses only. |
+| Card Counter Bot v3 | `CardCounterV3` | Card Counter v2's choices, but it lists every legal move first and then picks one: the base for the next bots ([docs/bots-roadmap.md](docs/bots-roadmap.md)). |
 
 ### Writing your own bot
 
-Subclass `Strategy` and implement the decision hooks. Besides `id`, `name` and `description`, a bot can set `family` and `version` (the setup page shows one card per family with a version dropdown) and `listed = False` (kept in the code, hidden from the library). During a turn, `player.view` holds a `PlayerView` with your hand, every player's public state (discards, protection, rejection), the number of cards left in the deck and a redacted log of the round so far.
+The simplest way: subclass `PlanningStrategy` and write one method, `decide`, which gets your `PlayerView` (your hand, every player's public state: discards, protection, rejection; the number of cards left in the deck and a redacted log of the round so far) and returns the whole move at once: an `Action(card, target, guess)`. `legal_actions(view)` lists every move you're allowed to make.
 
 ```python
-from engine.cards import *
-from engine.strategy import Strategy
+import random
 
-class MyBot(Strategy):
+from engine import Action, PlanningStrategy, legal_actions
+
+class MyBot(PlanningStrategy):
     def __init__(self):
+        self.id = "MyBot"
         self.name = "My Bot"
         self.description = "What this bot does."
 
-    def choose_card(self, player, playable): ...          # which card to play
-    def choose_guard_target(self, player, targets): ...   # one hook per targeting card
-    def choose_priest_target(self, player, targets): ...
-    def choose_baron_target(self, player, targets): ...
-    def choose_prince_target(self, player, targets): ...
-    def choose_king_target(self, player, targets): ...
-    def guard_guess(self, player, target): ...            # return a card from guessable()
+    def decide(self, view) -> Action:
+        return random.choice(legal_actions(view))  # e.g. Action(Guard, 2, Priest): Guard on seat 2, guessing Priest
 ```
 
-Add it to [bots/\_\_init\_\_.py](bots/__init__.py) and put it in the lineup in `main.py` or `experiment.py`. See [bots/bot_random.py](bots/bot_random.py) for the simplest complete example.
+[bots/bot_card_counter_v3.py](bots/bot_card_counter_v3.py) is a full example, with card counting (`bots/odds.py`) and what's known about each hand (`bots/knowledge.py`).
+
+The older bots subclass `Strategy` instead, where the engine asks one question at a time: `choose_card(player, playable)`, then from inside the card's effect `choose_<card>_target(player, targets)` and `guard_guess(player, target)` (`player.view` holds the view). See [bots/bot_random.py](bots/bot_random.py).
+
+Besides `id`, `name` and `description`, a bot can set `family` and `version` (the setup page shows one card per family with a version dropdown) and `listed = False` (kept in the code, hidden from the library). Add it to [bots/\_\_init\_\_.py](bots/__init__.py) and put it in the lineup in `main.py` or `experiment.py`.
 
 ## Rules
 
